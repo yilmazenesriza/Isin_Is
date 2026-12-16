@@ -205,6 +205,7 @@ Isin_Is/
 │       ├── pages/                          # ProfilePage, QueryPage, JobsPage, MatchPage
 │       └── styles.css
 ├── docs/screenshots/                       # Images used in this README
+├── docker-compose.yml                      # db + backend + frontend
 ├── .gitignore
 └── README.md
 ```
@@ -240,7 +241,7 @@ npm ci
 
 Backend dependencies are resolved by Maven on the first build.
 
-The repository does not include a `docker-compose.yml`. Both setup options below use plain `docker` commands.
+If you only use Docker Compose (Option A below), no local Java or Node installation is needed.
 
 ## 7. Configuration
 
@@ -252,6 +253,7 @@ The backend reads `backend/src/main/resources/application.yml`. No API keys or s
 | `SPRING_DATASOURCE_USERNAME` | `isinis` | Database user |
 | `SPRING_DATASOURCE_PASSWORD` | `isinis` | Database password |
 | `SERVER_PORT` | `8080` | Standard Spring Boot override for `server.port` |
+| `FRONTEND_PORT` | `8081` | Docker Compose only: host port for the web UI |
 
 Catalog crawl properties (milliseconds), overridable with standard Spring mechanisms such as `ISINIS_CATALOG_DELAY_MS`:
 
@@ -282,33 +284,27 @@ $env:SERVER_PORT = "18080"
 
 ## 8. Running the Application
 
-### Option A: Docker (backend, frontend, and database on one network)
+### Option A: Docker Compose (recommended)
 
-`frontend/nginx.conf` proxies to a host named `backend`, so the containers must share a network and the backend container must be named `backend`.
-
-```bash
-docker network create isinis-net
-
-docker run -d --name db --network isinis-net -e POSTGRES_DB=isinis -e POSTGRES_USER=isinis -e POSTGRES_PASSWORD=isinis -v isinis-pgdata:/var/lib/postgresql/data postgres:16-alpine
-
-docker build -t isinis-backend ./backend
-docker build -t isinis-frontend ./frontend
-
-docker run -d --name backend --network isinis-net -e SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/isinis -e SPRING_DATASOURCE_USERNAME=isinis -e SPRING_DATASOURCE_PASSWORD=isinis isinis-backend
-
-docker run -d --name frontend --network isinis-net -p 8080:80 isinis-frontend
-```
-
-Open http://localhost:8080. The API is reachable through the same origin at `http://localhost:8080/api`. The backend and database ports are not published.
-
-Clean up:
+Builds and starts PostgreSQL, the backend, and the Nginx-served frontend:
 
 ```bash
-docker rm -f frontend backend db
-docker network rm isinis-net
-docker volume rm isinis-pgdata
+docker compose up -d --build
 ```
 
+Open http://localhost:8081 (change the host port with `FRONTEND_PORT`, for example `FRONTEND_PORT=9000 docker compose up -d`). The API is available through the same origin at `http://localhost:8081/api`. The backend and database ports are not published to the host.
+
+Useful commands:
+
+```bash
+docker compose logs -f backend    # follow backend logs
+docker compose down               # stop (keeps the database volume)
+docker compose down -v            # stop and delete the database volume
+```
+
+> `frontend/nginx.conf` forwards the browser's `Host` header (`proxy_set_header Host $http_host`). Without it the backend's CORS check rejects same-origin `POST`/`PUT` requests with `403 Invalid CORS request`, which the UI shows as "İstek tamamlanamadı."
+
+> The first build downloads Maven and npm dependencies and can take a few minutes. If the port is already allocated, another container or process is using it; pick a different `FRONTEND_PORT`.
 ### Option B: Local development
 
 1. Start PostgreSQL on port `55432` (the default expected by `application.yml`):
@@ -350,7 +346,7 @@ cd frontend && npm run build
 
 ## 9. API Documentation
 
-Base path: `/api`. All endpoints exchange JSON and are unauthenticated. Errors are returned as `{ "message": "..." }` (in Turkish): `400` for invalid input or unknown identifiers, `500` for unexpected failures.
+Base path: `/api`. The examples below use the Docker Compose address `http://localhost:8081`; when running locally (Option B) use `http://localhost:18080` instead. All endpoints exchange JSON and are unauthenticated. Errors are returned as `{ "message": "..." }` (in Turkish): `400` for invalid input or unknown identifiers, `500` for unexpected failures.
 
 | Method | Endpoint | Description |
 |---|---|---|
@@ -382,7 +378,7 @@ Base path: `/api`. All endpoints exchange JSON and are unauthenticated. Errors a
 | `target` | enum | `KAMU`, `OZEL`, `HER_IKISI` (default) |
 
 ```bash
-curl -X PUT http://localhost:8080/api/profile \
+curl -X PUT http://localhost:8081/api/profile \
   -H "Content-Type: application/json" \
   -d '{
     "fullName": "Demo User",
@@ -537,7 +533,7 @@ These are suggestions based on gaps visible in the current code. None of them ar
 - **Test coverage:** only `CriteriaMatcher` and `Cities` have tests. Source parsers, `ListingIdentity`, `MatchStore`, and the REST layer are untested.
 - **Security and multi-user support:** the app assumes a single profile and has no authentication. Add accounts, per-user profiles, and stricter input validation (Bean Validation annotations are not used on `ProfileRequest`).
 - **Database migrations:** replace Hibernate `ddl-auto: update` with Flyway or Liquibase.
-- **Deployment:** add a `docker-compose.yml` so the three containers can be started with one command, and publish an OpenAPI specification.
+- **Deployment:** publish an OpenAPI specification and add a production-oriented configuration (secrets handling, TLS termination).
 - **Notifications:** alert users about new matches and approaching deadlines (not implemented).
 - **Asynchronous queries:** `POST /api/queries` blocks until all sources finish; a job/status model would avoid long-running HTTP requests.
 - **Observability:** add Spring Boot Actuator, health checks, and metrics.
