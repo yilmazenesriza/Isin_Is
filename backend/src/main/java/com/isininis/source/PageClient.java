@@ -1,0 +1,96 @@
+package com.isininis.source;
+
+import java.io.IOException;
+import java.net.CookieManager;
+import java.net.HttpCookie;
+import java.net.URI;
+import java.net.URLEncoder;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.util.Map;
+
+public final class PageClient {
+    public static final String USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+
+    private final CookieManager cookies = new CookieManager();
+    private final HttpClient http = HttpClient.newBuilder()
+            .followRedirects(HttpClient.Redirect.NORMAL)
+            .cookieHandler(cookies)
+            .connectTimeout(Duration.ofSeconds(12))
+            .build();
+
+    public String get(String url) throws IOException, InterruptedException {
+        return get(url, Map.of());
+    }
+
+    public String get(String url, Map<String, String> extraHeaders) throws IOException, InterruptedException {
+        HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(url))
+                .timeout(Duration.ofSeconds(22))
+                .header("User-Agent", USER_AGENT)
+                .header("Accept", "text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8")
+                .header("Accept-Language", "tr-TR,tr;q=0.9,en;q=0.8");
+        for (Map.Entry<String, String> header : extraHeaders.entrySet()) {
+            builder.header(header.getKey(), header.getValue());
+        }
+        return send(builder.GET().build());
+    }
+
+    public String postForm(String url, Map<String, String> form) throws IOException, InterruptedException {
+        String body = form.entrySet().stream()
+                .map(entry -> encode(entry.getKey()) + "=" + encode(entry.getValue() == null ? "" : entry.getValue()))
+                .reduce((a, b) -> a + "&" + b)
+                .orElse("");
+        HttpRequest request = HttpRequest.newBuilder(URI.create(url))
+                .timeout(Duration.ofSeconds(35))
+                .header("User-Agent", USER_AGENT)
+                .header("Accept", "text/html")
+                .header("Content-Type", "application/x-www-form-urlencoded")
+                .header("Referer", url)
+                .POST(HttpRequest.BodyPublishers.ofString(body))
+                .build();
+        return send(request);
+    }
+
+    public String postJson(String url, String json, String origin, String referer) throws IOException, InterruptedException {
+        return postJson(url, json, origin, referer, "application/json", "application/json, text/plain, */*");
+    }
+
+    public String postJson(String url, String json, String origin, String referer, String contentType, String accept)
+            throws IOException, InterruptedException {
+        HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(url))
+                .timeout(Duration.ofSeconds(25))
+                .header("User-Agent", USER_AGENT)
+                .header("Accept", accept)
+                .header("Content-Type", contentType)
+                .header("Origin", origin)
+                .header("Referer", referer)
+                .header("X-Requested-With", "XMLHttpRequest");
+        if (origin != null && origin.contains("ilan.gov.tr")) {
+            builder.header("x-request-origin", "IGT-UI");
+        }
+        String xsrf = cookies.getCookieStore().get(URI.create(url)).stream()
+                .filter(cookie -> "XSRF-TOKEN".equals(cookie.getName()))
+                .map(HttpCookie::getValue)
+                .findFirst()
+                .orElse("");
+        if (!xsrf.isBlank()) {
+            builder.header("X-XSRF-TOKEN", xsrf);
+        }
+        return send(builder.POST(HttpRequest.BodyPublishers.ofString(json)).build());
+    }
+
+    private String send(HttpRequest request) throws IOException, InterruptedException {
+        HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+        if (response.statusCode() >= 400) {
+            throw new IOException("HTTP " + response.statusCode());
+        }
+        return response.body();
+    }
+
+    public static String encode(String value) {
+        return URLEncoder.encode(value, StandardCharsets.UTF_8);
+    }
+}

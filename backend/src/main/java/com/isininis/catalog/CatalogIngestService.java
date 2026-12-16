@@ -1,0 +1,123 @@
+package com.isininis.catalog;
+
+import com.isininis.domain.Enums;
+import com.isininis.domain.JobPosting;
+import com.isininis.domain.Profile;
+import com.isininis.repo.JobPostingRepository;
+import com.isininis.source.FetchedJob;
+import com.isininis.source.ListingSource;
+import com.isininis.source.SourceBatch;
+import com.isininis.text.Cities;
+import com.isininis.text.TextKit;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+
+@Service
+public class CatalogIngestService {
+    private static final Logger log = LoggerFactory.getLogger(CatalogIngestService.class);
+
+    private final List<ListingSource> sources;
+    private final JobPostingRepository postings;
+    private volatile boolean running;
+
+    public CatalogIngestService(List<ListingSource> sources, JobPostingRepository postings) {
+        this.sources = sources;
+        this.postings = postings;
+    }
+
+    @Scheduled(fixedDelayString = "${isinis.catalog.delay-ms:3600000}", initialDelayString = "${isinis.catalog.initial-delay-ms:120000}")
+    public void hourly() {
+        if (running) {
+            return;
+        }
+        running = true;
+        try {
+            Profile probe = catalogProfile();
+            List<ListingSource> active = sources.stream()
+                    .filter(ListingSource::catalogCapable)
+                    .filter(source -> source.enabledFor(Enums.Target.KAMU))
+                    .toList();
+            ExecutorService pool = Executors.newFixedThreadPool(Math.max(1, active.size()));
+            try {
+                List<Future<SourceBatch>> futures = new ArrayList<>();
+                for (ListingSource source : active) {
+                    futures.add(pool.submit(() -> source.fetch(probe)));
+                }
+                List<FetchedJob> jobs = new ArrayList<>();
+                for (int i = 0; i < futures.size(); i++) {
+                    ListingSource source = active.get(i);
+                    try {
+                        SourceBatch batch = futures.get(i).get(55, TimeUnit.SECONDS);
+                        jobs.addAll(batch.jobs());
+                        log.info("Katalog {} → {} ilan ({})", source.kind(), batch.fetched(), batch.message());
+                    } catch (Exception ex) {
+                        log.warn("Katalog {} başarısız: {}", source.kind(), ex.toString());
+                    }
+                }
+                int saved = upsertAll(jobs);
+                log.info("Katalog taraması bitti. {} ilan yazıldı/güncellendi.", saved);
+            } finally {
+                pool.shutdownNow();
+            }
+        } finally {
+            running = false;
+        }
+    }
+
+    @Transactional
+    public int upsertAll(List<FetchedJob> jobs) {
+        Instant now = Instant.now();
+        int count = 0;
+        for (FetchedJob fetched : jobs) {
+            if (fetched.externalId() == null || fetched.externalId().isBlank() || fetched.title() == null || fetched.title().isBlank()) {
+                continue;
+            }
+            JobPosting posting = postings.findBySourceAndExternalId(fetched.source(), fetched.externalId())
+                    .orElseGet(JobPosting::new);
+            boolean fresh = posting.getId() == null;
+            posting.setSource(fetched.source());
+            posting.setExternalId(fetched.externalId());
+            posting.setTitle(fetched.title());
+            posting.setOrganization(fetched.organization());
+            posting.setCity(Cities.normalize(fetched.city()));
+            posting.setUrl(fetched.url());
+            posting.setPublishedAt(fetched.publishedAt());
+            posting.setDeadline(fetched.deadline());
+            if (fetched.summary() != null && !fetched.summary().isBlank()) {
+                posting.setSummary(TextKit.clip(fetched.summary(), 7000));
+            }
+            posting.setSector(fetched.sector());
+            posting.setMunicipality(fetched.municipality());
+            posting.setLastSeenAt(now);
+            if (fresh) {
+                posting.setFirstSeenAt(now);
+            }
+            postings.save(posting);
+            count++;
+        }
+        return count;
+    }
+
+    private Profile catalogProfile() {
+        Profile profile = new Profile();
+        profile.setTarget(Enums.Target.KAMU);
+        profile.setEducationLevel(Enums.EducationLevel.LISANS);
+        profile.setDepartment("");
+        profile.setPreferredCities(List.of());
+        profile.setSkills(List.of());
+        profile.setProgrammingLanguages(List.of());
+        profile.setKeywords(List.of());
+        return profile;
+    }
+}

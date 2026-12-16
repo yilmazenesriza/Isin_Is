@@ -1,0 +1,17 @@
+package com.isininis.repo;
+
+import com.isininis.domain.JobMatch;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface JobMatchRepository extends JpaRepository<JobMatch, Long> {
+    Optional<JobMatch> findByProfileIdAndJobId(Long profileId, Long jobId);
+
+    List<JobMatch> findByProfileId(Long profileId);
+
+    List<JobMatch> findByJobId(Long jobId);
+
+    long countByProfileId(Long profileId);
+}

@@ -1,0 +1,28 @@
+server:
+  port: 8080
+  tomcat:
+    connection-timeout: 120s
+
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:55432/isinis}
+    username: ${SPRING_DATASOURCE_USERNAME:isinis}
+    password: ${SPRING_DATASOURCE_PASSWORD:isinis}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+isinis:
+  catalog:
+    delay-ms: 3600000
+    initial-delay-ms: 90000
+
+logging:
+  level:
+    com.isininis: INFO

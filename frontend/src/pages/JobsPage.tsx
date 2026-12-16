@@ -1,0 +1,117 @@
+import { useEffect, useMemo, useState } from "react";
+import { api } from "../api";
+import { JobCard } from "../components/JobCard";
+import { SOURCE_LABEL, type JobSource, type Match, type Sector } from "../types";
+
+const sources: Array<JobSource | ""> = [
+  "", "KAMUILAN", "KARIYER_KAPISI", "RESMI_GAZETE", "CSB_YEREL", "ILAN_GOV", "ISKUR", "TUBITAK", "LINKEDIN", "KARIYER_NET"
+];
+
+function isIstanbulCity(value: string | null | undefined): boolean {
+  if (!value) return false;
+  return value.toLocaleLowerCase("tr").includes("istanbul");
+}
+
+export function JobsPage() {
+  const [sector, setSector] = useState<Sector | "">("");
+  const [source, setSource] = useState<JobSource | "">("");
+  const [city, setCity] = useState("");
+  const [query, setQuery] = useState("");
+  const [matches, setMatches] = useState<Match[]>([]);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    api.matches({
+      sector: sector || undefined,
+      source: source || undefined
+    }).then(setMatches).catch((err: Error) => setError(err.message));
+  }, [sector, source]);
+
+  const cities = useMemo(() => {
+    const names = new Set<string>();
+    let hasIstanbul = false;
+    for (const match of matches) {
+      const value = match.job.city;
+      if (!value) continue;
+      if (isIstanbulCity(value)) {
+        hasIstanbul = true;
+        continue;
+      }
+      names.add(value);
+    }
+    const list = [...names].sort((a, b) => a.localeCompare(b, "tr"));
+    if (hasIstanbul) {
+      list.unshift("İstanbul (tümü)");
+    }
+    return list;
+  }, [matches]);
+
+  const visible = useMemo(() => {
+    const needle = query.trim().toLocaleLowerCase("tr");
+    return matches
+      .filter((match) => {
+        if (!city) return true;
+        if (city === "İstanbul (tümü)") return isIstanbulCity(match.job.city);
+        return match.job.city === city;
+      })
+      .filter((match) => {
+        if (!needle) {
+          return true;
+        }
+        const hay = `${match.job.title} ${match.job.organization} ${match.job.city ?? ""}`.toLocaleLowerCase("tr");
+        return hay.includes(needle);
+      })
+      .sort((a, b) => {
+        const left = a.job.deadline ?? "9999-99-99";
+        const right = b.job.deadline ?? "9999-99-99";
+        return left.localeCompare(right) || b.score - a.score;
+      });
+  }, [matches, city, query]);
+
+  return (
+    <div className="page wide">
+      <header className="mast slim">
+        <div>
+          <p className="eyebrow">Eşleşen ilanlar</p>
+          <h1>Sana uyan ilanlar</h1>
+        </div>
+        <p className="count">{visible.length} ilan</p>
+      </header>
+      <div className="filters">
+        <label className="grow">
+          Ara
+          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Kurum, unvan veya şehir" />
+        </label>
+        <label>
+          Şehir
+          <select value={city} onChange={(event) => setCity(event.target.value)}>
+            <option value="">Tüm iller</option>
+            {cities.map((name) => <option key={name} value={name}>{name}</option>)}
+          </select>
+        </label>
+        <label>
+          Tür
+          <select value={sector} onChange={(event) => setSector(event.target.value as Sector | "")}>
+            <option value="">Hepsi</option>
+            <option value="KAMU">Kamu</option>
+            <option value="OZEL">Özel</option>
+          </select>
+        </label>
+        <label>
+          Kaynak
+          <select value={source} onChange={(event) => setSource(event.target.value as JobSource | "")}>
+            {sources.map((item) => (
+              <option key={item || "all"} value={item}>{item ? SOURCE_LABEL[item] : "Hepsi"}</option>
+            ))}
+          </select>
+        </label>
+      </div>
+      {error && <p className="banner">{error}</p>}
+      <section className="stack">
+        {visible.length === 0 ? <p className="empty">Bu süzgeçte ilan yok. Sorgulama sekmesinden tarama başlatabilirsin.</p> : visible.map((match) => (
+          <JobCard key={match.id} match={match} />
+        ))}
+      </section>
+    </div>
+  );
+}

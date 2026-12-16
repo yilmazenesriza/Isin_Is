@@ -1,0 +1,134 @@
+package com.isininis.domain;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+@Table(name = "profiles")
+public class Profile {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String fullName;
+    private LocalDate birthDate;
+
+    @Enumerated(EnumType.STRING)
+    private Enums.Gender gender = Enums.Gender.BELIRTILMEDI;
+
+    private String city;
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(columnDefinition = "jsonb")
+    private List<String> preferredCities = new ArrayList<>();
+
+    @Enumerated(EnumType.STRING)
+    private Enums.EducationLevel educationLevel = Enums.EducationLevel.LISANS;
+
+    private String department;
+    private String university;
+    private Integer graduationYear;
+    private Integer kpssP1;
+    private Integer kpssP2;
+    private Integer kpssP3;
+    private Integer kpssOnlisans;
+    private Integer kpssOrtaogretim;
+    private Integer experienceYears;
+
+    @Column(length = 2000)
+    private String experienceSummary;
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(columnDefinition = "jsonb")
+    private List<String> occupations = new ArrayList<>();
+
+    private Integer ydsScore;
+    private Integer alesScore;
+
+    /** Sürücü belgesi sınıfları (A, B, C…). null = bilinmiyor; boş liste = ehliyet yok. */
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(columnDefinition = "jsonb")
+    private List<String> licenses;
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(columnDefinition = "jsonb")
+    private List<String> skills = new ArrayList<>();
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(columnDefinition = "jsonb")
+    private List<String> programmingLanguages = new ArrayList<>();
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(columnDefinition = "jsonb")
+    private List<String> keywords = new ArrayList<>();
+
+    @Enumerated(EnumType.STRING)
+    private Enums.Target target = Enums.Target.HER_IKISI;
+
+    private Instant updatedAt = Instant.now();
+
+    public Long getId() { return id; }
+    public String getFullName() { return fullName; }
+    public void setFullName(String fullName) { this.fullName = fullName; }
+    public LocalDate getBirthDate() { return birthDate; }
+    public void setBirthDate(LocalDate birthDate) { this.birthDate = birthDate; }
+    public Enums.Gender getGender() { return gender; }
+    public void setGender(Enums.Gender gender) { this.gender = gender; }
+    public String getCity() { return city; }
+    public void setCity(String city) { this.city = city; }
+    public List<String> getPreferredCities() { return preferredCities; }
+    public void setPreferredCities(List<String> preferredCities) { this.preferredCities = preferredCities; }
+    public Enums.EducationLevel getEducationLevel() { return educationLevel; }
+    public void setEducationLevel(Enums.EducationLevel educationLevel) { this.educationLevel = educationLevel; }
+    public String getDepartment() { return department; }
+    public void setDepartment(String department) { this.department = department; }
+    public String getUniversity() { return university; }
+    public void setUniversity(String university) { this.university = university; }
+    public Integer getGraduationYear() { return graduationYear; }
+    public void setGraduationYear(Integer graduationYear) { this.graduationYear = graduationYear; }
+    public Integer getKpssP1() { return kpssP1; }
+    public void setKpssP1(Integer kpssP1) { this.kpssP1 = kpssP1; }
+    public Integer getKpssP2() { return kpssP2; }
+    public void setKpssP2(Integer kpssP2) { this.kpssP2 = kpssP2; }
+    public Integer getKpssP3() { return kpssP3; }
+    public void setKpssP3(Integer kpssP3) { this.kpssP3 = kpssP3; }
+    public Integer getKpssOnlisans() { return kpssOnlisans; }
+    public void setKpssOnlisans(Integer kpssOnlisans) { this.kpssOnlisans = kpssOnlisans; }
+    public Integer getKpssOrtaogretim() { return kpssOrtaogretim; }
+    public void setKpssOrtaogretim(Integer kpssOrtaogretim) { this.kpssOrtaogretim = kpssOrtaogretim; }
+    public Integer getExperienceYears() { return experienceYears; }
+    public void setExperienceYears(Integer experienceYears) { this.experienceYears = experienceYears; }
+    public String getExperienceSummary() { return experienceSummary; }
+    public void setExperienceSummary(String experienceSummary) { this.experienceSummary = experienceSummary; }
+    public List<String> getOccupations() { return occupations; }
+    public void setOccupations(List<String> occupations) { this.occupations = occupations; }
+    public Integer getYdsScore() { return ydsScore; }
+    public void setYdsScore(Integer ydsScore) { this.ydsScore = ydsScore; }
+    public Integer getAlesScore() { return alesScore; }
+    public void setAlesScore(Integer alesScore) { this.alesScore = alesScore; }
+    public List<String> getLicenses() { return licenses; }
+    public void setLicenses(List<String> licenses) { this.licenses = licenses; }
+    public List<String> getSkills() { return skills; }
+    public void setSkills(List<String> skills) { this.skills = skills; }
+    public List<String> getProgrammingLanguages() { return programmingLanguages; }
+    public void setProgrammingLanguages(List<String> programmingLanguages) { this.programmingLanguages = programmingLanguages; }
+    public List<String> getKeywords() { return keywords; }
+    public void setKeywords(List<String> keywords) { this.keywords = keywords; }
+    public Enums.Target getTarget() { return target; }
+    public void setTarget(Enums.Target target) { this.target = target; }
+    public Instant getUpdatedAt() { return updatedAt; }
+    public void setUpdatedAt(Instant updatedAt) { this.updatedAt = updatedAt; }
+}
