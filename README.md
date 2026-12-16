@@ -356,6 +356,7 @@ Base path: `/api`. The examples below use the Docker Compose address `http://loc
 | GET | `/api/queries/latest` | Latest query run (`204 No Content` if none) |
 | GET | `/api/matches` | List matches, highest score first |
 | GET | `/api/matches/{id}` | Get one match |
+| GET | `/api/open?url=...` | Open a Kamu İlan (`kamuilan.sbb.gov.tr`) announcement PDF through the backend |
 
 ### Profile
 
@@ -503,6 +504,12 @@ Response item (`summary` shortened here; the real value contains the announcemen
 ```
 
 `verdict` is `UYGUN` or `KONTROL`. `GET /api/matches/{id}` returns a single object of the same shape, or `400` with `{"message":"İlan kaydı bulunamadı."}` if the id does not exist.
+
+### Source documents
+
+**`GET /api/open?url=<url-encoded announcement link>`** exists because `kamuilan.sbb.gov.tr` answers announcement links with a 404 page unless the request carries a `Referer` from the site itself, which a browser clicking through from this app cannot send. The backend fetches the document with that header and streams the PDF back (`Content-Type: application/pdf`). The UI uses it automatically for Kamu İlan links.
+
+Only `https://kamuilan.sbb.gov.tr/ilanDetay.aspx` is accepted; any other URL returns `400` with `{"message":"Bu adres bu uç nokta üzerinden açılamaz."}`. The same `400` shape is returned if the site does not answer with a PDF.
 
 ## 10. Screenshots / Demo
 

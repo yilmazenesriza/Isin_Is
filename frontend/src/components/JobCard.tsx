@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { daysLeft } from "../days";
+import { openUrl } from "../links";
 import { SOURCE_LABEL, type Match, type Reason, type SourceLink } from "../types";
 
 function previewReasons(reasons: Reason[]): Reason[] {
@@ -80,7 +81,7 @@ export function JobCard({ match }: { match: Match }) {
             <p className="why-title">Yayımlandığı yer</p>
             <div className="place-links">
               {places.map((place) => (
-                <a key={place.source} href={place.url} target="_blank" rel="noreferrer">
+                <a key={place.source} href={openUrl(place.url)} target="_blank" rel="noreferrer">
                   {SOURCE_LABEL[place.source]}
                 </a>
               ))}
@@ -89,7 +90,7 @@ export function JobCard({ match }: { match: Match }) {
         )}
       </div>
       {primaryUrl && (
-        <a className="ghost" href={primaryUrl} target="_blank" rel="noreferrer">Kaynakta aç</a>
+        <a className="ghost" href={openUrl(primaryUrl)} target="_blank" rel="noreferrer">Kaynakta aç</a>
       )}
     </article>
   );

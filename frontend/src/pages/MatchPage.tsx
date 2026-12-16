@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { api } from "../api";
 import { EvaluationPanel } from "../components/EvaluationPanel";
 import { daysLeft } from "../days";
+import { openUrl } from "../links";
 import { SOURCE_LABEL, type Match, type SourceLink } from "../types";
 
 function format(date: string | null) {
@@ -63,7 +64,7 @@ export function MatchPage() {
           <p className="why-title">Yayımlandığı yer</p>
           <div className="place-links">
             {places.map((place) => (
-              <a key={place.source} href={place.url} target="_blank" rel="noreferrer">
+              <a key={place.source} href={openUrl(place.url)} target="_blank" rel="noreferrer">
                 {SOURCE_LABEL[place.source]}
               </a>
             ))}
@@ -72,7 +73,7 @@ export function MatchPage() {
       )}
       <EvaluationPanel match={match} />
       {primaryUrl && (
-        <a className="scan out" href={primaryUrl} target="_blank" rel="noreferrer">Kaynakta aç</a>
+        <a className="scan out" href={openUrl(primaryUrl)} target="_blank" rel="noreferrer">Kaynakta aç</a>
       )}
     </div>
   );

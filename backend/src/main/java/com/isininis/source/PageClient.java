@@ -38,6 +38,24 @@ public final class PageClient {
         return send(builder.GET().build());
     }
 
+    public record Binary(byte[] body, String contentType) {}
+
+    /** Raw download (PDF etc.). Extra headers such as Referer can be supplied. */
+    public Binary getBytes(String url, Map<String, String> extraHeaders) throws IOException, InterruptedException {
+        HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(url))
+                .timeout(Duration.ofSeconds(30))
+                .header("User-Agent", USER_AGENT)
+                .header("Accept-Language", "tr-TR,tr;q=0.9,en;q=0.8");
+        for (Map.Entry<String, String> header : extraHeaders.entrySet()) {
+            builder.header(header.getKey(), header.getValue());
+        }
+        HttpResponse<byte[]> response = http.send(builder.GET().build(), HttpResponse.BodyHandlers.ofByteArray());
+        if (response.statusCode() >= 400) {
+            throw new IOException("HTTP " + response.statusCode());
+        }
+        return new Binary(response.body(), response.headers().firstValue("Content-Type").orElse(""));
+    }
+
     public String postForm(String url, Map<String, String> form) throws IOException, InterruptedException {
         String body = form.entrySet().stream()
                 .map(entry -> encode(entry.getKey()) + "=" + encode(entry.getValue() == null ? "" : entry.getValue()))
