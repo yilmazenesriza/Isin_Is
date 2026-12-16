@@ -82,6 +82,10 @@ The user interface and the generated match explanations are in **Turkish**. This
 | LinkedIn, public guest search (`LINKEDIN`) | No | Yes | No |
 | Kariyer.net (`KARIYER_NET`) | No | Yes | No |
 
+Kamu İlan listings only carry a title and organisation, so the real conditions live in the announcement PDF. For each query the source downloads these PDFs (up to 70 per run, 6 in parallel, within a 32-second budget), reads the first pages with PDFBox, and caches the text so later queries are faster. Announcements whose PDF is a scanned image have no text layer and are matched on title only.
+
+To avoid false positives from long documents, the word ilgisayar only counts toward a department or occupation match when it is part of a role or field name (for example *bilgisayar mühendisi* or *bilgisayar işletmeni*), not in phrases such as *bilgisayar çıktısı*.
+
 ### Matching engine (`CriteriaMatcher`)
 
 - Evaluates a listing's text against the profile and produces a score (capped at 100) and a list of reasons.

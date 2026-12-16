@@ -236,7 +236,7 @@ public class CriteriaMatcher {
                 continue;
             }
             for (String alias : aliases(trimmed)) {
-                if (TextKit.containsTerm(hay, alias) || TextKit.tokenStartsWith(hay, alias)) {
+                if (wordPresent(hay, alias)) {
                     reasons.add(new Reason("MESLEK", trimmed,
                             "«" + trimmed + "» için ilanda «" + alias + "» geçiyor."));
                     hits++;
@@ -261,14 +261,14 @@ public class CriteriaMatcher {
             if (token.length() < 6 || GENERIC_DEPARTMENT.contains(token)) {
                 continue;
             }
-            if (TextKit.containsTerm(hay, token) || TextKit.tokenStartsWith(hay, token)) {
+            if (wordPresent(hay, token)) {
                 reasons.add(new Reason("BOLUM", "Bölüm",
                         "«" + department.trim() + "» için ilanda «" + word + "» geçiyor."));
                 return true;
             }
         }
         for (String alias : aliases(department)) {
-            if (TextKit.containsTerm(hay, alias) || TextKit.tokenStartsWith(hay, alias)) {
+            if (wordPresent(hay, alias)) {
                 reasons.add(new Reason("BOLUM", "Bölüm",
                         "«" + department.trim() + "» bölümüne yakın ifade: «" + alias + "»."));
                 return true;
@@ -277,6 +277,19 @@ public class CriteriaMatcher {
         return false;
     }
 
+    /**
+     * "bilgisayar" alone shows up in unrelated sentences of long announcement bodies ("KPSS sonuç belgesinin
+     * bilgisayar çıktısı"), so it only counts when it is part of a role or field name.
+     */
+    private static final Pattern COMPUTER_ROLE = Pattern.compile(
+            "\\bbilgisayar\\s+(muhendis|programci|isletmen|bilim|teknolog|sistem|teknik|destek|operator|uzman|donanim|ag\\b)");
+
+    private boolean wordPresent(String hay, String word) {
+        if ("bilgisayar".equals(TextKit.fold(word).trim())) {
+            return COMPUTER_ROLE.matcher(TextKit.fold(hay)).find();
+        }
+        return TextKit.containsTerm(hay, word) || TextKit.tokenStartsWith(hay, word);
+    }
     private static final Set<String> GENERIC_DEPARTMENT = Set.of(
             "muhendis", "muhendislik", "muhendisi", "fakult", "fakulte", "bolum", "lisans", "mezun", "universite"
     );

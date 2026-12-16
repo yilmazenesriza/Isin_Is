@@ -30,15 +30,24 @@ final class PdfText {
             if (response.statusCode() >= 400) {
                 return "";
             }
-            try (InputStream in = response.body(); PDDocument doc = Loader.loadPDF(in.readAllBytes())) {
-                if (doc.getNumberOfPages() == 0) {
-                    return "";
-                }
-                PDFTextStripper stripper = new PDFTextStripper();
-                stripper.setStartPage(1);
-                stripper.setEndPage(Math.min(maxPages, doc.getNumberOfPages()));
-                return stripper.getText(doc).replaceAll("\\s+", " ").trim();
+            try (InputStream in = response.body()) {
+                return fromBytes(in.readAllBytes(), maxPages);
             }
+        } catch (Exception ex) {
+            return "";
+        }
+    }
+
+    /** Extracts text from the first pages of an already downloaded PDF; empty when unreadable or image-only. */
+    static String fromBytes(byte[] data, int maxPages) {
+        try (PDDocument doc = Loader.loadPDF(data)) {
+            if (doc.getNumberOfPages() == 0) {
+                return "";
+            }
+            PDFTextStripper stripper = new PDFTextStripper();
+            stripper.setStartPage(1);
+            stripper.setEndPage(Math.min(maxPages, doc.getNumberOfPages()));
+            return stripper.getText(doc).replaceAll("\\s+", " ").trim();
         } catch (Exception ex) {
             return "";
         }

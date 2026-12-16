@@ -114,7 +114,10 @@ public class MatchStore {
         posting.setUrl(fetched.url());
         posting.setPublishedAt(fetched.publishedAt());
         posting.setDeadline(fetched.deadline());
-        posting.setSummary(TextKit.clip(fetched.summary(), 7000));
+        // Keep an earlier, richer body when this fetch did not manage to read one.
+        if (fetched.summary() != null && !fetched.summary().isBlank()) {
+            posting.setSummary(TextKit.clip(fetched.summary(), 7000));
+        }
         posting.setSector(fetched.sector());
         posting.setMunicipality(fetched.municipality());
         posting.setLastSeenAt(now);

@@ -11,14 +11,28 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 @Component
 @Order(1)
 public class KamuilanSource implements ListingSource {
     private static final String HOME = "https://kamuilan.sbb.gov.tr/";
+    private static final int POOL_SIZE = 6;
+    private static final int MAX_FETCHES_PER_RUN = 70;
+    private static final int MAX_CACHE = 800;
+    private static final int BUDGET_SECONDS = 32;
+    private static final int PDF_PAGES = 4;
+    private static final int SUMMARY_CHARS = 5000;
+
+    private final Map<String, String> summaries = new ConcurrentHashMap<>();
 
     @Override
     public Enums.JobSource kind() {
@@ -43,10 +57,10 @@ public class KamuilanSource implements ListingSource {
                 }
             }
             List<FetchedJob> list = new ArrayList<>(jobs.values());
-            int enriched = enrich(client, list, profile);
+            int enriched = enrich(list, profile);
             String message = list.size() + " güncel kamu ilanı okundu";
             if (enriched > 0) {
-                message += ", " + enriched + " ilanın gövdesine bakıldı";
+                message += ", " + enriched + " ilanın PDF metni okundu";
             }
             message += ". Belediye ve kurum alımları ile Resmi Gazete duyuruları bu listede.";
             return new SourceBatch(list, list.size(), message, true);
@@ -99,21 +113,61 @@ public class KamuilanSource implements ListingSource {
         return TextKit.clip("ki-" + Integer.toUnsignedString(raw.hashCode()), 80);
     }
 
-    private int enrich(PageClient client, List<FetchedJob> jobs, Profile profile) {
+    /**
+     * Announcement bodies are PDFs that the site only serves with its own Referer. They are fetched in parallel
+     * within a time budget; finished ones are cached so later runs pick up where this one stopped.
+     */
+    private int enrich(List<FetchedJob> jobs, Profile profile) {
         List<String> terms = SearchTerms.from(profile, 8);
-        int used = 0;
+        List<FetchedJob> pending = new ArrayList<>();
+        for (FetchedJob job : jobs) {
+            if (!summaries.containsKey(job.externalId())) {
+                pending.add(job);
+            }
+        }
+        // Listings that mention the profile's search terms go first.
+        pending.sort(Comparator.comparing((FetchedJob job) -> mentions(job, terms) ? 0 : 1));
+        if (pending.size() > MAX_FETCHES_PER_RUN) {
+            pending = new ArrayList<>(pending.subList(0, MAX_FETCHES_PER_RUN));
+        }
+        if (summaries.size() > MAX_CACHE) {
+            summaries.clear();
+        }
+
+        if (!pending.isEmpty()) {
+            ExecutorService pool = Executors.newFixedThreadPool(POOL_SIZE);
+            try {
+                for (FetchedJob job : pending) {
+                    pool.submit(() -> {
+                        String text = readDocument(job);
+                        if (text != null) {
+                            summaries.put(job.externalId(), text);
+                        }
+                    });
+                }
+                pool.shutdown();
+                pool.awaitTermination(BUDGET_SECONDS, TimeUnit.SECONDS);
+            } catch (InterruptedException ex) {
+                Thread.currentThread().interrupt();
+            } finally {
+                pool.shutdownNow();
+            }
+        }
+
+        int withText = 0;
         List<FetchedJob> updated = new ArrayList<>();
         for (FetchedJob job : jobs) {
-            if (used >= 12 || !mentions(job, terms)) {
+            String summary = summaries.get(job.externalId());
+            if (summary != null && !summary.isBlank()) {
+                updated.add(copy(job, summary));
+                withText++;
+            } else {
                 updated.add(job);
-                continue;
             }
-            updated.add(withSummary(client, job));
-            used++;
         }
         jobs.clear();
         jobs.addAll(updated);
-        return used;
+        return withText;
     }
 
     private boolean mentions(FetchedJob job, List<String> terms) {
@@ -125,19 +179,20 @@ public class KamuilanSource implements ListingSource {
         return false;
     }
 
-    private FetchedJob withSummary(PageClient client, FetchedJob job) {
+    /** PDF text; empty when the document has no usable text layer; null when it could not be fetched (retry later). */
+    private String readDocument(FetchedJob job) {
         try {
-            Document doc = Jsoup.parse(client.get(job.url()), job.url());
-            String text = doc.body() == null ? "" : doc.body().text();
-            if (text.length() < 180 || TextKit.fold(text).contains("sayfa bulunamadi")) {
-                return job;
+            PageClient.Binary document = new PageClient().getBytes(job.url(), Map.of("Referer", HOME));
+            if (!document.contentType().toLowerCase(Locale.ROOT).startsWith("application/pdf")) {
+                return null;
             }
-            return copy(job, TextKit.clip(text, 4000));
+            String text = PdfText.fromBytes(document.body(), PDF_PAGES);
+            return text.length() < 80 ? "" : TextKit.clip(text, SUMMARY_CHARS);
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
-            return job;
+            return null;
         } catch (Exception ex) {
-            return job;
+            return null;
         }
     }
 
@@ -145,7 +200,6 @@ public class KamuilanSource implements ListingSource {
         return new FetchedJob(job.source(), job.externalId(), job.title(), job.organization(), job.city(),
                 job.url(), job.publishedAt(), job.deadline(), summary, job.sector(), job.municipality());
     }
-
     private String text(Element element) {
         return element == null ? "" : element.text().replaceAll("\\s+", " ").trim();
     }

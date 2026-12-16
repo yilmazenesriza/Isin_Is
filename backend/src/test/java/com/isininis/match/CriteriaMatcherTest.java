@@ -143,6 +143,32 @@ class CriteriaMatcherTest {
         assertFalse(decision.listed());
     }
 
+    @Test
+    void doesNotMatchComputerEngineerFromTheWordComputerInAnUnrelatedSentence() {
+        Profile profile = profile();
+        profile.setOccupations(List.of("Bilgisayar Mühendisi"));
+        profile.setProgrammingLanguages(List.of());
+        profile.setSkills(List.of());
+        profile.setKeywords(List.of());
+        Decision decision = matcher.evaluate(profile, job(
+                "4 ZABITA MEMURU ALACAK",
+                "KPSS sonuç belgesinin ÖSYM web sitesinden alınan doğrulama kodlu bilgisayar çıktısı. Lise mezunu olmak."));
+        assertFalse(decision.reasons().stream().anyMatch(reason -> reason.code().equals("BOLUM") || reason.code().equals("MESLEK")));
+    }
+
+    @Test
+    void stillMatchesComputerOperatorTitles() {
+        Profile profile = profile();
+        profile.setProgrammingLanguages(List.of());
+        profile.setSkills(List.of());
+        profile.setKeywords(List.of());
+        Decision decision = matcher.evaluate(profile, job(
+                "Bilgisayar İşletmeni",
+                "KPSS P3 en az 70 puan. Ankara."));
+        assertTrue(decision.listed());
+        assertTrue(decision.reasons().stream().anyMatch(reason -> reason.code().equals("BOLUM")));
+    }
+
     private Profile profile() {
         Profile profile = new Profile();
         profile.setFullName("Ada");
