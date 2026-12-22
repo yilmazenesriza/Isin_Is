@@ -89,7 +89,7 @@ To avoid false positives from long documents, the word ilgisayar only counts to
 ### Matching engine (`CriteriaMatcher`)
 
 - Evaluates a listing's text against the profile and produces a score (capped at 100) and a list of reasons.
-- Criteria include department, occupation/title, programming languages and skills, KPSS minimum score, YDS requirement, driving licence, age limit, gender requirement, education level, minimum experience, and preferred city.
+- Criteria include department, occupation/title, programming languages and skills, KPSS minimum score, YDS requirement, driving licence, age limit, education level, minimum experience, and preferred city. A gender mention in the listing is flagged for manual check and is not used to exclude a candidate.
 - A listing is shown when its score is at least 28 and it has at least one reason.
 - Verdict is `UYGUN` (suitable) or `KONTROL` (needs a manual check, for example an unmet or unverifiable requirement such as a licence).
 - Turkish-aware text normalization, city normalization, and date parsing.
@@ -258,6 +258,16 @@ The backend reads `backend/src/main/resources/application.yml`. No API keys or s
 | `SPRING_DATASOURCE_PASSWORD` | `isinis` | Database password |
 | `SERVER_PORT` | `8080` | Standard Spring Boot override for `server.port` |
 | `FRONTEND_PORT` | `8081` | Docker Compose only: host port for the web UI |
+| `WORKFLOW_URL` | `http://localhost` | Docker Compose only: Workflow app URL baked into the frontend |
+| `SSO_SECRET` | `local-shared-sso-secret-change-me-32b` | Shared secret for the single login ticket used with Workflow; must match Workflow |
+| `PUBLIC_URL` | `http://localhost:8081` | Public site URL used in password-reset links |
+| `MAIL_HOST` | `srvm06.trwww.com` | SMTP host for password-reset mail |
+| `MAIL_PORT` | `465` | SMTP SSL port |
+| `MAIL_USERNAME` | `isinis@isinis.com.tr` | SMTP username |
+| `MAIL_PASSWORD` | empty | SMTP password; required before reset mail can be sent |
+| `MAIL_FROM` | `isinis@isinis.com.tr` | From address for password-reset mail |
+| `GOOGLE_CLIENT_ID` | empty | Google OAuth client id; login button works after this and the secret are set |
+| `GOOGLE_CLIENT_SECRET` | empty | Google OAuth client secret |
 
 Catalog crawl properties (milliseconds), overridable with standard Spring mechanisms such as `ISINIS_CATALOG_DELAY_MS`:
 

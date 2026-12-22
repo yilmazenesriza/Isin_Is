@@ -22,12 +22,23 @@ services:
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
+      SSO_SECRET: ${SSO_SECRET:-local-shared-sso-secret-change-me-32b}
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8081}
+      MAIL_HOST: ${MAIL_HOST:-srvm06.trwww.com}
+      MAIL_PORT: ${MAIL_PORT:-465}
+      MAIL_USERNAME: ${MAIL_USERNAME:-isinis@isinis.com.tr}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-isinis@isinis.com.tr}
+      CONTACT_TO: ${CONTACT_TO:-isinis@isinis.com.tr}
     depends_on:
       db:
         condition: service_healthy
 
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      args:
+        VITE_WORKFLOW_URL: ${WORKFLOW_URL:-http://localhost}
     ports:
       - "${FRONTEND_PORT:-8081}:80"
     depends_on:

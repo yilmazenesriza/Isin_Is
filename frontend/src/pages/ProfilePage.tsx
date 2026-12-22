@@ -1,18 +1,41 @@
 import { useEffect, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useNavigate } from "react-router-dom";
 import { api } from "../api";
+import { useAuth } from "../auth";
 import { CITIES, DEPARTMENTS, KEYWORDS, LICENSE_CLASSES, OCCUPATIONS, SKILLS } from "../catalog";
-import { EMPTY_PROFILE, type EducationLevel, type Gender, type Profile, type Target } from "../types";
+import { loadProfileDraft, saveProfileDraft } from "../draft";
+import { registerPath } from "../next";
+import { EMPTY_PROFILE, type EducationLevel, type Profile, type Target } from "../types";
 
 export function ProfilePage() {
+  const { user, loading } = useAuth();
+  const navigate = useNavigate();
   const [profile, setProfile] = useState<Profile>(EMPTY_PROFILE);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const [cityPick, setCityPick] = useState("");
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    api.profile().then(setProfile).catch((err: Error) => setError(err.message));
-  }, []);
+    if (loading) return;
+    setReady(false);
+    if (!user) {
+      setProfile(loadProfileDraft() ?? EMPTY_PROFILE);
+      setReady(true);
+      return;
+    }
+    api.profile()
+      .then(setProfile)
+      .catch((err: Error) => setError(err.message))
+      .finally(() => setReady(true));
+  }, [user, loading]);
+
+  useEffect(() => {
+    if (ready && !user) {
+      saveProfileDraft(profile);
+    }
+  }, [profile, ready, user]);
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -20,6 +43,11 @@ export function ProfilePage() {
     setError("");
     setMessage("");
     try {
+      if (!user) {
+        saveProfileDraft(profile);
+        navigate(registerPath("/sorgula"));
+        return;
+      }
       const saved = await api.saveProfile(profile);
       setProfile(saved);
       setMessage("Profil kaydedildi. Sorgulama sekmesinden ilanları tarayabilirsin.");
@@ -54,9 +82,9 @@ export function ProfilePage() {
         <div>
           <p className="eyebrow">1. Profil</p>
           <h1>Bilgilerini kaydet</h1>
-          <p className="lede">Meslek, bölüm ve şehir yeter. Öğretmen, hemşire, şoför, memur veya başka bir iş arıyor olabilirsin; KPSS, ehliyet ve deneyim ilan şartlarıyla karşılaştırılır.</p>
+          <p className="lede">Meslek, bölüm ve şehir yeter. Öğretmen, hemşire, şoför, memur veya başka bir iş arıyor olabilirsin; KPSS, ehliyet ve deneyim ilan şartlarıyla karşılaştırılır. Sağlık, engellilik, sendika, adli sicil veya kimlik belgesi yazma; bunlar istenmez. Serbest metne de ekleme. Ayrıntı: <a href="/kvkk">KVKK</a>.</p>
         </div>
-        <button className="scan" type="submit" disabled={saving}>{saving ? "Kaydediliyor…" : "Kaydet"}</button>
+        <button className="scan" type="submit" disabled={saving || !ready}>{saving ? "Kaydediliyor…" : user ? "Kaydet" : "Üye ol ve sorgula"}</button>
       </header>
       {message && <p className="banner ok">{message}</p>}
       {error && <p className="banner">{error}</p>}
@@ -66,13 +94,6 @@ export function ProfilePage() {
         <div className="grid">
           <label>Ad<input value={profile.fullName} onChange={(event) => setProfile((current) => ({ ...current, fullName: event.target.value }))} /></label>
           <label>Doğum tarihi<input type="date" value={profile.birthDate ?? ""} onChange={(event) => setProfile((current) => ({ ...current, birthDate: event.target.value || null }))} /></label>
-          <label>Cinsiyet
-            <select value={profile.gender} onChange={(event) => setProfile((current) => ({ ...current, gender: event.target.value as Gender }))}>
-              <option value="BELIRTILMEDI">Belirtmek istemiyorum</option>
-              <option value="KADIN">Kadın</option>
-              <option value="ERKEK">Erkek</option>
-            </select>
-          </label>
           <label>Yaşadığın şehir
             <select value={profile.city} onChange={(event) => setProfile((current) => ({ ...current, city: event.target.value }))}>
               <option value="">Seçin…</option>

@@ -169,11 +169,22 @@ class CriteriaMatcherTest {
         assertTrue(decision.reasons().stream().anyMatch(reason -> reason.code().equals("BOLUM")));
     }
 
+    @Test
+    void keepsListingWhenAnnouncementMentionsGenderAndFlagsReview() {
+        Decision decision = matcher.evaluate(profile(), job(
+                "Java geliştirici",
+                "Kadın adaylar başvurabilir. Ankara ofisinde Java ve Spring Boot ile çalışacak ekip arkadaşı arıyoruz."));
+        assertTrue(decision.listed());
+        assertTrue(decision.needsReview());
+        assertTrue(decision.reasons().stream().anyMatch(reason ->
+                reason.code().equals("KONTROL") && reason.detail().contains("cinsiyet")));
+    }
+
     private Profile profile() {
         Profile profile = new Profile();
         profile.setFullName("Ada");
         profile.setBirthDate(LocalDate.now().minusYears(27));
-        profile.setGender(Enums.Gender.KADIN);
+        profile.setGender(Enums.Gender.ERKEK);
         profile.setCity("Ankara");
         profile.setPreferredCities(List.of("Ankara"));
         profile.setEducationLevel(Enums.EducationLevel.LISANS);

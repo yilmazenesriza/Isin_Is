@@ -1,6 +1,7 @@
 package com.isininis.web;
 
 import com.isininis.auth.AuthService;
+import com.isininis.auth.PasswordResetService;
 import com.isininis.domain.UserAccount;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -18,21 +19,38 @@ import java.util.Map;
 @RequestMapping("/api/auth")
 public class AuthController {
     private final AuthService auth;
+    private final PasswordResetService resets;
     private final ObjectProvider<ClientRegistrationRepository> googleClients;
 
-    public AuthController(AuthService auth, ObjectProvider<ClientRegistrationRepository> googleClients) {
+    public AuthController(AuthService auth, PasswordResetService resets,
+                          ObjectProvider<ClientRegistrationRepository> googleClients) {
         this.auth = auth;
+        this.resets = resets;
         this.googleClients = googleClients;
     }
 
     @PostMapping("/register")
     public Map<String, Object> register(@RequestBody Credentials body, HttpServletRequest request, HttpServletResponse response) {
-        return session(auth.register(body.email(), body.password(), request, response));
+        return session(auth.register(body.email(), body.password(),
+                Boolean.TRUE.equals(body.acceptPrivacy()), Boolean.TRUE.equals(body.acceptTerms()),
+                request, response));
     }
 
     @PostMapping("/login")
     public Map<String, Object> login(@RequestBody Credentials body, HttpServletRequest request, HttpServletResponse response) {
         return session(auth.login(body.email(), body.password(), request, response));
+    }
+
+    @PostMapping("/forgot-password")
+    public Map<String, String> forgot(@RequestBody Credentials body) {
+        resets.requestReset(body.email());
+        return Map.of("message", "Hesap varsa sıfırlama bağlantısı e-postana gönderildi.");
+    }
+
+    @PostMapping("/reset-password")
+    public Map<String, String> reset(@RequestBody ResetBody body) {
+        resets.reset(body.token(), body.password());
+        return Map.of("message", "Şifre güncellendi. Giriş yapabilirsin.");
     }
 
     @PostMapping("/logout")
@@ -51,13 +69,29 @@ public class AuthController {
         return Map.of("google", googleClients.getIfAvailable() != null);
     }
 
+    @PostMapping("/consent-intent")
+    public Map<String, String> consentIntent(@RequestBody Credentials body, HttpServletRequest request) {
+        AuthService.requireConsent(Boolean.TRUE.equals(body.acceptPrivacy()), Boolean.TRUE.equals(body.acceptTerms()));
+        auth.rememberConsent(request);
+        return Map.of("message", "Onay kaydedildi.");
+    }
+
+    @PostMapping("/accept-legal")
+    public Map<String, Object> acceptLegal() {
+        return session(auth.acceptLegalNow());
+    }
+
     private Map<String, Object> session(UserAccount account) {
         return Map.of(
                 "email", account.getEmail(),
                 "google", account.getGoogleSubject() != null && !account.getGoogleSubject().isBlank(),
-                "password", account.getPasswordHash() != null && !account.getPasswordHash().isBlank()
+                "password", account.getPasswordHash() != null && !account.getPasswordHash().isBlank(),
+                "privacyAccepted", account.getPrivacyAcceptedAt() != null,
+                "termsAccepted", account.getTermsAcceptedAt() != null
         );
     }
 
-    public record Credentials(String email, String password) {}
+    public record Credentials(String email, String password, Boolean acceptPrivacy, Boolean acceptTerms) {}
+
+    public record ResetBody(String token, String password) {}
 }

@@ -27,6 +27,10 @@ public class UserAccount {
 
     private Instant createdAt = Instant.now();
 
+    private Instant privacyAcceptedAt;
+
+    private Instant termsAcceptedAt;
+
     public Long getId() { return id; }
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
@@ -36,4 +40,8 @@ public class UserAccount {
     public void setGoogleSubject(String googleSubject) { this.googleSubject = googleSubject; }
     public Instant getCreatedAt() { return createdAt; }
     public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
+    public Instant getPrivacyAcceptedAt() { return privacyAcceptedAt; }
+    public void setPrivacyAcceptedAt(Instant privacyAcceptedAt) { this.privacyAcceptedAt = privacyAcceptedAt; }
+    public Instant getTermsAcceptedAt() { return termsAcceptedAt; }
+    public void setTermsAcceptedAt(Instant termsAcceptedAt) { this.termsAcceptedAt = termsAcceptedAt; }
 }

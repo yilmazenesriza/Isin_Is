@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { workflowJobUrl } from "../apps";
 import { api } from "../api";
 import { EvaluationPanel } from "../components/EvaluationPanel";
 import { daysLeft } from "../days";
@@ -72,9 +73,24 @@ export function MatchPage() {
         </section>
       )}
       <EvaluationPanel match={match} />
-      {primaryUrl && (
-        <a className="scan out" href={openUrl(primaryUrl)} target="_blank" rel="noreferrer">Kaynakta aç</a>
-      )}
+      <div className="match-actions">
+        {primaryUrl && (
+          <a className="scan out" href={openUrl(primaryUrl)} target="_blank" rel="noreferrer">Kaynakta aç</a>
+        )}
+        <a
+          className="ghost"
+          href={workflowJobUrl({
+            organization: match.job.organization,
+            title: match.job.title,
+            city: match.job.city,
+            url: primaryUrl,
+            score: match.score
+          })}
+        >
+          Başvuru olarak ekle
+        </a>
+      </div>
+      <p className="quiet">Bu sonuç otomatik eşleştirmedir; başvuru kararı değildir. İtiraz için ilan bağlantısını <a href="mailto:isinis@isinis.com.tr?subject=Eşleşme%20itirazı">isinis@isinis.com.tr</a> adresine yazabilirsin. Ayrıntı: <a href="/kvkk">KVKK</a>.</p>
     </div>
   );
 }

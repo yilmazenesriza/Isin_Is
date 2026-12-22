@@ -1,29 +1,54 @@
-import { NavLink, Outlet } from "react-router-dom";
+import { Link, NavLink, Navigate, Outlet, useLocation } from "react-router-dom";
+import { workflowEnterUrl, workflowLogoutUrl } from "../apps";
 import { useAuth } from "../auth";
+import { Brand } from "./Brand";
 
-const links = [
-  { to: "/", label: "Profil" },
-  { to: "/sorgula", label: "Sorgulama" },
-  { to: "/ilanlar", label: "Eşleşen ilanlar" }
-];
+const OPEN_WHEN_PENDING = new Set(["/kvkk", "/gizlilik", "/kosullar", "/cerez", "/hesap-silme", "/iletisim"]);
 
 export function Shell() {
   const { user, logout } = useAuth();
+  const location = useLocation();
+  if (user && (!user.privacyAccepted || !user.termsAccepted) && !OPEN_WHEN_PENDING.has(location.pathname)) {
+    return <Navigate to="/onay" replace />;
+  }
 
   return (
     <div className="shell">
       <header className="top">
-        <a className="brand" href="/">İşin İş</a>
+        <Brand />
         <nav>
-          {links.map((link) => (
-            <NavLink key={link.to} to={link.to} end={link.to === "/"}>
-              {link.label}
-            </NavLink>
-          ))}
+          {!user && <NavLink to="/" end>Nasıl çalışır</NavLink>}
+          <NavLink to="/profil">Profil</NavLink>
+          <NavLink to="/sorgula">Sorgulama</NavLink>
+          <NavLink to="/ilanlar">Eşleşen ilanlar</NavLink>
+          {user
+            ? <a href={workflowEnterUrl("/")}>Kişisel Çalışma ve İş Takibi</a>
+            : <NavLink to="/calisma">Kişisel Çalışma ve İş Takibi</NavLink>}
+          <NavLink to="/iletisim">Bize ulaşın</NavLink>
         </nav>
         <div className="account">
-          <span>{user?.email}</span>
-          <button className="ghost" type="button" onClick={() => logout()}>Çıkış</button>
+          {user ? (
+            <>
+              <NavLink to="/hesap">Hesap</NavLink>
+              <span>{user.email}</span>
+              <button
+                className="ghost"
+                type="button"
+                onClick={() => {
+                  logout().finally(() => {
+                    window.location.replace(workflowLogoutUrl());
+                  });
+                }}
+              >
+                Çıkış
+              </button>
+            </>
+          ) : (
+            <>
+              <a className="ghost" href="/giris">Giriş</a>
+              <a className="scan compact" href="/kayit">Üye ol</a>
+            </>
+          )}
         </div>
       </header>
       <main>
@@ -31,6 +56,20 @@ export function Shell() {
       </main>
       <footer className="foot">
         Resmî bir kurum değildir. Şartlar ilan metninden okunur; başvurmadan önce ilanın kendi sayfasını kontrol et.
+        {" "}
+        <Link to="/iletisim">Bize ulaşın</Link>
+        {" · "}
+        <a href="mailto:isinis@isinis.com.tr">isinis@isinis.com.tr</a>
+        {" · "}
+        <Link to="/kvkk">KVKK</Link>
+        {" · "}
+        <Link to="/gizlilik">Gizlilik</Link>
+        {" · "}
+        <Link to="/kosullar">Koşullar</Link>
+        {" · "}
+        <Link to="/cerez">Çerezler</Link>
+        {" · "}
+        <Link to="/hesap-silme">Hesap silme</Link>
       </footer>
     </div>
   );

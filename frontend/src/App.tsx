@@ -1,26 +1,63 @@
-import { Route, Routes } from "react-router-dom";
-import { RequireAuth } from "./auth";
+import { Navigate, Route, Routes } from "react-router-dom";
+import { useAuth } from "./auth";
+import { MembershipGate } from "./components/MembershipGate";
 import { Shell } from "./components/Shell";
+import { ForgotPasswordPage } from "./pages/ForgotPasswordPage";
 import { JobsPage } from "./pages/JobsPage";
 import { LoginPage } from "./pages/LoginPage";
+import { LogoutPage } from "./pages/LogoutPage";
 import { MatchPage } from "./pages/MatchPage";
 import { ProfilePage } from "./pages/ProfilePage";
 import { QueryPage } from "./pages/QueryPage";
 import { RegisterPage } from "./pages/RegisterPage";
+import { ResetPasswordPage } from "./pages/ResetPasswordPage";
+import { SsoContinuePage } from "./pages/SsoContinuePage";
+import { ContactPage } from "./pages/ContactPage";
+import { WelcomePage } from "./pages/WelcomePage";
+import { WorkflowPage } from "./pages/WorkflowPage";
+import { CookieNotice } from "./components/CookieNotice";
+import { AccountPage } from "./pages/AccountPage";
+import { ConsentPage } from "./pages/ConsentPage";
+import { LegalPage } from "./pages/LegalPage";
+import { cookieDoc, deletionDoc, kvkkDoc, privacyDoc, termsDoc } from "./legal";
+
+function Home() {
+  const { user, loading } = useAuth();
+  if (loading) {
+    return <div className="page"><p className="wait">Oturum kontrol ediliyor…</p></div>;
+  }
+  return user ? <Navigate to="/profil" replace /> : <WelcomePage />;
+}
 
 export function App() {
   return (
-    <Routes>
-      <Route path="/giris" element={<LoginPage />} />
-      <Route path="/kayit" element={<RegisterPage />} />
-      <Route element={<RequireAuth />}>
+    <>
+      <Routes>
+        <Route path="/giris" element={<LoginPage />} />
+        <Route path="/kayit" element={<RegisterPage />} />
+        <Route path="/sifremi-unuttum" element={<ForgotPasswordPage />} />
+        <Route path="/sifre-yenile" element={<ResetPasswordPage />} />
+        <Route path="/cikis" element={<LogoutPage />} />
+        <Route path="/sso/devam" element={<SsoContinuePage />} />
+        <Route path="/onay" element={<ConsentPage />} />
         <Route element={<Shell />}>
-          <Route index element={<ProfilePage />} />
-          <Route path="sorgula" element={<QueryPage />} />
-          <Route path="ilanlar" element={<JobsPage />} />
-          <Route path="ilanlar/:id" element={<MatchPage />} />
+          <Route index element={<Home />} />
+          <Route path="profil" element={<ProfilePage />} />
+          <Route path="sorgula" element={<MembershipGate><QueryPage /></MembershipGate>} />
+          <Route path="ilanlar" element={<MembershipGate><JobsPage /></MembershipGate>} />
+          <Route path="ilanlar/:id" element={<MembershipGate><MatchPage /></MembershipGate>} />
+          <Route path="calisma" element={<MembershipGate><WorkflowPage /></MembershipGate>} />
+          <Route path="workflow" element={<Navigate to="/calisma" replace />} />
+          <Route path="iletisim" element={<ContactPage />} />
+          <Route path="hesap" element={<MembershipGate><AccountPage /></MembershipGate>} />
+          <Route path="kvkk" element={<LegalPage doc={kvkkDoc} />} />
+          <Route path="gizlilik" element={<LegalPage doc={privacyDoc} />} />
+          <Route path="kosullar" element={<LegalPage doc={termsDoc} />} />
+          <Route path="cerez" element={<LegalPage doc={cookieDoc} />} />
+          <Route path="hesap-silme" element={<LegalPage doc={deletionDoc} />} />
         </Route>
-      </Route>
-    </Routes>
+      </Routes>
+      <CookieNotice />
+    </>
   );
 }

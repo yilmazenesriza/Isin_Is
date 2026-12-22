@@ -29,8 +29,12 @@ public class GoogleLoginSuccessHandler implements AuthenticationSuccessHandler {
             return;
         }
         try {
-            auth.loginWithGoogle(user.getSubject(), user.getEmail(), request, response);
-            response.sendRedirect("/");
+            var account = auth.loginWithGoogle(user.getSubject(), user.getEmail(), request, response);
+            if (account.getPrivacyAcceptedAt() == null || account.getTermsAcceptedAt() == null) {
+                response.sendRedirect("/onay");
+            } else {
+                response.sendRedirect("/");
+            }
         } catch (RuntimeException ex) {
             response.sendRedirect("/giris?hata=google");
         }

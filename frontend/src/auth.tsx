@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { Navigate, Outlet, useLocation } from "react-router-dom";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { api, type SessionUser } from "./api";
+import { applyProfileDraft } from "./draft";
+import { safeInternalPath } from "./next";
 
 interface AuthState {
   user: SessionUser | null;
@@ -16,6 +18,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<SessionUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [googleEnabled, setGoogleEnabled] = useState(false);
+  const navigate = useNavigate();
 
   async function refresh() {
     try {
@@ -31,6 +34,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       api.providers().then((providers) => setGoogleEnabled(providers.google)).catch(() => setGoogleEnabled(false))
     ]).finally(() => setLoading(false));
   }, []);
+
+  useEffect(() => {
+    if (!user) return;
+    applyProfileDraft().catch(() => undefined);
+    const next = safeInternalPath(sessionStorage.getItem("isinis_next"), "");
+    if (!next) return;
+    sessionStorage.removeItem("isinis_next");
+    navigate(next, { replace: true });
+  }, [user, navigate]);
 
   const value = useMemo<AuthState>(() => ({
     user,
@@ -54,25 +66,18 @@ export function useAuth() {
   return value;
 }
 
-export function RequireAuth() {
-  const { user, loading } = useAuth();
-  const location = useLocation();
-  if (loading) {
-    return <div className="page"><p className="wait">Oturum kontrol ediliyor…</p></div>;
-  }
-  if (!user) {
-    return <Navigate to="/giris" replace state={{ from: location.pathname }} />;
-  }
-  return <Outlet />;
-}
-
 export function RedirectIfAuthed({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
+  const location = useLocation();
+  const next = safeInternalPath(new URLSearchParams(location.search).get("next"));
   if (loading) {
     return <div className="page"><p className="wait">Oturum kontrol ediliyor…</p></div>;
   }
   if (user) {
-    return <Navigate to="/" replace />;
+    if (!user.privacyAccepted || !user.termsAccepted) {
+      return <Navigate to="/onay" replace />;
+    }
+    return <Navigate to={next} replace />;
   }
   return children;
 }

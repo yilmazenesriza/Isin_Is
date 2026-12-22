@@ -17,6 +17,7 @@ import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.Locale;
 import java.util.regex.Pattern;
 
@@ -41,15 +42,18 @@ public class AuthService {
     }
 
     @Transactional
-    public UserAccount register(String email, String password, HttpServletRequest request, HttpServletResponse response) {
+    public UserAccount register(String email, String password, boolean acceptPrivacy, boolean acceptTerms,
+                                HttpServletRequest request, HttpServletResponse response) {
         String normalized = normalizeEmail(email);
         validatePassword(password);
+        requireConsent(acceptPrivacy, acceptTerms);
         if (users.existsByEmail(normalized)) {
             throw new IllegalArgumentException("Bu e-posta ile kayıt zaten var. Giriş yapmayı dene.");
         }
         UserAccount account = new UserAccount();
         account.setEmail(normalized);
         account.setPasswordHash(passwords.encode(password));
+        acceptLegal(account);
         users.save(account);
         createProfile(account);
         login(normalized, password, request, response);
@@ -90,6 +94,10 @@ public class AuthService {
             }
             account.setGoogleSubject(subject);
         }
+        if (Boolean.TRUE.equals(request.getSession(true).getAttribute("LEGAL_CONSENT"))) {
+            acceptLegal(account);
+            request.getSession().removeAttribute("LEGAL_CONSENT");
+        }
         users.save(account);
         if (profiles.findByUserId(account.getId()).isEmpty()) {
             createProfile(account);
@@ -110,6 +118,33 @@ public class AuthService {
 
     public UserAccount me() {
         return currentUser.require();
+    }
+
+    @Transactional
+    public UserAccount acceptLegalNow() {
+        UserAccount account = currentUser.require();
+        acceptLegal(account);
+        return users.save(account);
+    }
+
+    public void rememberConsent(HttpServletRequest request) {
+        request.getSession(true).setAttribute("LEGAL_CONSENT", Boolean.TRUE);
+    }
+
+    public static void requireConsent(boolean acceptPrivacy, boolean acceptTerms) {
+        if (!acceptPrivacy || !acceptTerms) {
+            throw new IllegalArgumentException("Kayıt için aydınlatma metnini okuman ve kullanım koşullarını kabul etmen gerekir.");
+        }
+    }
+
+    private static void acceptLegal(UserAccount account) {
+        Instant now = Instant.now();
+        if (account.getPrivacyAcceptedAt() == null) {
+            account.setPrivacyAcceptedAt(now);
+        }
+        if (account.getTermsAcceptedAt() == null) {
+            account.setTermsAcceptedAt(now);
+        }
     }
 
     private void createProfile(UserAccount account) {

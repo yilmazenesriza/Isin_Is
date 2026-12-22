@@ -4,6 +4,8 @@ export interface SessionUser {
   email: string;
   google: boolean;
   password: boolean;
+  privacyAccepted: boolean;
+  termsAccepted: boolean;
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -28,11 +30,24 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 export const api = {
   me: () => request<SessionUser>("/api/auth/me"),
   providers: () => request<{ google: boolean }>("/api/auth/providers"),
-  register: (email: string, password: string) =>
-    request<SessionUser>("/api/auth/register", { method: "POST", body: JSON.stringify({ email, password }) }),
+  register: (email: string, password: string, acceptPrivacy: boolean, acceptTerms: boolean) =>
+    request<SessionUser>("/api/auth/register", { method: "POST", body: JSON.stringify({ email, password, acceptPrivacy, acceptTerms }) }),
+  consentIntent: (acceptPrivacy: boolean, acceptTerms: boolean) =>
+    request<{ message: string }>("/api/auth/consent-intent", { method: "POST", body: JSON.stringify({ acceptPrivacy, acceptTerms }) }),
+  acceptLegal: () => request<SessionUser>("/api/auth/accept-legal", { method: "POST" }),
+  exportAccount: () => request<Record<string, unknown>>("/api/account/export"),
+  deleteAccount: (email: string) =>
+    request<{ message: string }>("/api/account", { method: "DELETE", body: JSON.stringify({ email }) }),
   login: (email: string, password: string) =>
     request<SessionUser>("/api/auth/login", { method: "POST", body: JSON.stringify({ email, password }) }),
   logout: () => request<{ message: string }>("/api/auth/logout", { method: "POST" }),
+  forgotPassword: (email: string) =>
+    request<{ message: string }>("/api/auth/forgot-password", { method: "POST", body: JSON.stringify({ email }) }),
+  resetPassword: (token: string, password: string) =>
+    request<{ message: string }>("/api/auth/reset-password", { method: "POST", body: JSON.stringify({ token, password }) }),
+  contact: (name: string, email: string, message: string) =>
+    request<{ message: string }>("/api/contact", { method: "POST", body: JSON.stringify({ name, email, message }) }),
+  ssoTicket: () => request<{ ticket: string }>("/api/sso/ticket", { method: "POST" }),
   profile: () => request<Profile>("/api/profile"),
   saveProfile: (profile: Profile) =>
     request<Profile>("/api/profile", { method: "PUT", body: JSON.stringify(profile) }),

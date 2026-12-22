@@ -20,4 +20,10 @@ class AuthServiceTest {
     void rejectsShortPassword() {
         assertThrows(IllegalArgumentException.class, () -> AuthService.validatePassword("short"));
     }
+
+    @Test
+    void rejectsRegisterWithoutLegalConsent() {
+        assertThrows(IllegalArgumentException.class, () -> AuthService.requireConsent(false, true));
+        assertThrows(IllegalArgumentException.class, () -> AuthService.requireConsent(true, false));
+    }
 }

@@ -59,7 +59,7 @@ public final class ApiResponses {
                     profile.getId(),
                     empty(profile.getFullName()),
                     profile.getBirthDate(),
-                    profile.getGender() == null ? Enums.Gender.BELIRTILMEDI : profile.getGender(),
+                    Enums.Gender.BELIRTILMEDI,
                     empty(profile.getCity()),
                     profile.getPreferredCities() == null ? List.of() : profile.getPreferredCities(),
                     profile.getEducationLevel() == null ? Enums.EducationLevel.LISANS : profile.getEducationLevel(),

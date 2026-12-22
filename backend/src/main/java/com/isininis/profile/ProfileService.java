@@ -37,7 +37,7 @@ public class ProfileService {
         Profile profile = profiles.findByUserId(user.getId()).orElseGet(() -> createEmpty(user));
         profile.setFullName(clean(request.fullName(), 80));
         profile.setBirthDate(request.birthDate());
-        profile.setGender(request.gender() == null ? Enums.Gender.BELIRTILMEDI : request.gender());
+        profile.setGender(Enums.Gender.BELIRTILMEDI);
         profile.setCity(clean(request.city(), 40));
         profile.setPreferredCities(TextKit.cleanList(request.preferredCities(), 8));
         profile.setEducationLevel(request.educationLevel() == null ? Enums.EducationLevel.LISANS : request.educationLevel());

@@ -1,0 +1,297 @@
+export const LEGAL_UPDATED = "22 Aralık 2026";
+export const CONTACT_EMAIL = "isinis@isinis.com.tr";
+export const SITE_NAME = "İşin İş";
+export const SITE_DOMAIN = "isinis.com.tr";
+
+export interface LegalSection {
+  title: string;
+  paragraphs: string[];
+  table?: { headers: string[]; rows: string[][] };
+}
+
+export interface LegalDoc {
+  slug: string;
+  title: string;
+  eyebrow: string;
+  intro: string;
+  sections: LegalSection[];
+}
+
+export const kvkkDoc: LegalDoc = {
+  slug: "kvkk",
+  title: "KVKK Aydınlatma Metni",
+  eyebrow: "Kişisel veriler",
+  intro: "Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamında İşin İş hizmetinde kişisel verilerin nasıl işlendiğini açıklar. Aydınlatma metnini okumak veya kullanım koşullarını kabul etmek, isteğe bağlı işlemlere açık rıza verdiğin anlamına gelmez.",
+  sections: [
+    {
+      title: "1. Veri sorumlusu",
+      paragraphs: [
+        "Hizmet adı: İşin İş. Alan adı: isinis.com.tr. Başvuru, destek ve KVKK talepleri için elektronik adres: isinis@isinis.com.tr.",
+        "Veri sorumlusu, bu hizmeti işleten gerçek veya tüzel kişidir. KVKK m. 10 uyarınca veri sorumlusunun adı veya unvanı ile tebligata elverişli açık adresi bu bölümde yayımlanmadan hizmet herkese açık olarak işletilmez. Şirket varsa unvan, MERSİS ve vergi bilgisi; VERBİS yükümlülüğü doğmuşsa kayıt bilgisi de aynı bölüme yazılır. Bu kimlik bilgileri henüz yayımlanmamıştır.",
+        "Kanuni başvuru için kayıtlı e-posta adresinden isinis@isinis.com.tr adresine yazabilirsin. Kimlik doğrulaması için yalnızca gerekli bilgi istenir. Veri sorumlusunun adı ve adresi yayımlandığında başvuru o kimliğe yapılır."
+      ]
+    },
+    {
+      title: "2. İşlenen veriler",
+      paragraphs: [
+        "Hesap açmadan karşılama sayfasını ve profil taslağını görebilirsin. Taslak, tarayıcının oturum deposunda (sessionStorage, anahtar: isinis_profile_draft) tutulur; üye olunca hesaba yazılır. Sekme kapanınca tarayıcı bu taslağı siler.",
+        "Hesap: e-posta adresi, şifrenin geri döndürülemez özeti, hesap oluşturma zamanı, aydınlatma metninin okunduğu ve kullanım koşullarının kabul edildiği zaman. Google ile giriş kapalıdır; Google hesap kimliği toplanmaz.",
+        "Profil: ad, doğum tarihi, şehir, tercih edilen iller, öğrenim, bölüm, üniversite, mezuniyet yılı, KPSS ve diğer sınav puanları, sürücü belgesi, deneyim, meslek, yetenek ve anahtar kelimeler. Cinsiyet istenmez, saklanmaz ve eşleştirmede kullanılmaz.",
+        "Sağlık, engellilik, sendika üyeliği, din, siyasi düşünce, adli sicil, cinsel hayat, biyometrik veya genetik veri istenmez. Deneyim özeti ve anahtar kelime gibi serbest metinlere bunları yazma. Yazılmışsa profilinden silebilir veya silinmesini isteyebilirsin. Bu tür bir kayıt eşleştirme için gerekli değildir.",
+        "Eşleştirme: profiline göre üretilen ilan eşleşmeleri, puan, uygunluk sonucu ve gerekçeler; sorgulama zamanı ve kaynak tarama özeti.",
+        "İletişim ve destek: bize ulaşın formundaki ad, e-posta ve mesaj. Form içeriği uygulama veritabanına yazılmaz. Aynı isinis.com.tr posta hizmeti üzerinden isinis@isinis.com.tr kutusuna e-posta olarak gider.",
+        "Teknik kayıtlar: oturumun kurulması ve güvenliğin sağlanması için IP adresi, tarayıcı bilgisi ve istek zamanı sunucu kayıtlarında işlenebilir."
+      ]
+    },
+    {
+      title: "3. Amaç, hukuki sebep ve açık rıza sınırı",
+      paragraphs: [
+        "Hesap açma, oturum, profil kaydı, ilan eşleştirme ve kişisel çalışma alanına aynı hesapla geçiş: sözleşmenin kurulması ve ifası, KVKK m. 5/2-c.",
+        "Şifre sıfırlama, iletişim formu ve KVKK başvurularını yanıtlama: talebin üzerine sözleşmenin ifası veya hukuki yükümlülük, KVKK m. 5/2-c ve m. 5/2-ç.",
+        "Yetkisiz erişimi önleme, kötüye kullanımı sınırlama ve hizmet güvenliği: temel haklarına zarar vermemek kaydıyla meşru menfaat, KVKK m. 5/2-f.",
+        "Kayıt sırasında istenen iki onay birbirinden ayrıdır: aydınlatma metnini okuduğunun kaydı ve kullanım koşullarının kabulü. İkisi de pazarlama, reklam veya yurt dışı aktarım için açık rıza değildir.",
+        "İşin İş, profilini kamu kurumlarına veya işverenlere başvuru olarak göndermez. Başvuru, ilanın kendi sayfasında yapılır.",
+        "Pazarlama e-postası, reklam profili veya üçüncü kişilere veri satışı yapılmaz. İleride böyle bir faaliyet eklenirse ayrı açık rıza alınır. Aydınlatma metninin okunması bu rızanın yerine geçmez."
+      ]
+    },
+    {
+      title: "4. Toplama yöntemi",
+      paragraphs: [
+        "Veriler; kayıt ve giriş formları, profil formu, sorgulama işlemi, iletişim formu ve sunucu istekleri üzerinden elektronik ortamda toplanır.",
+        "Google ile giriş şu an kapalıdır. Kapalı olduğu sürece Google’a kimlik doğrulama verisi gönderilmez. Hesap e-posta ve şifre ile açılır."
+      ]
+    },
+    {
+      title: "5. Aktarım ve yurt dışı",
+      paragraphs: [
+        "Alıcı grupları: alan adı ve DNS, e-posta ve iletişim formu için posta hizmeti, aynı işletmecinin Kişisel Çalışma ve İş Takibi uygulaması, kanunen yetkili kamu kurumları. Uygulama herkese açık bir üretim sunucusuna alındığında barındırma sağlayıcısı da alıcı grubuna eklenir ve bu bölümde adı ile ülkesi yazılır.",
+        "Kişisel çalışma ve iş takibi ayrı bir uygulamadır. Geçişte e-posta adresi, 90 saniye geçerli ve tek kullanımlık bir giriş biletiyle o uygulamaya iletilir. Bilet; e-posta, varsa görünen ad, son kullanma zamanı ve tekil kimlik taşır. Şifre, profil veya eşleşme sonucu bu biletle gönderilmez.",
+        "Alan adının DNS hizmeti Turhost üzerindedir. Turhost markası Çizgi Telekomünikasyon Anonim Şirketi tarafından işletilir.",
+        "E-posta gönderimi, şifre sıfırlama iletisi ve bize ulaşın formu aynı posta yolunu kullanır. Posta sunucusu srvm06.trwww.com olup Turhost / Çizgi Telekomünikasyon A.Ş. altyapısındadır. Bu sunucunun adresi 185.15.41.181’dir ve İstanbul, Türkiye’de barınır. Form ve posta kutusu ayrı bir yurt dışı işleyiciye gitmez.",
+        "Uygulama şu an herkese açık bir üretim sunucusunda yayımlanmış değildir. Üretim sunucusunun sağlayıcısı ve ülkesi, site herkese açılmadan önce bu bölüme yazılır. Sağlayıcı yurt dışındaysa KVKK m. 9’daki aktarım mekanizması kurulmadan yayın yapılmaz.",
+        "Google ile giriş kapalıdır. Kapalı olduğu sürece Google kimlik doğrulaması nedeniyle yurt dışı aktarım yapılmaz. Google ile giriş, KVKK m. 9’daki mekanizma kurulmadan açılmaz. Sayfa yazı tipleri yerel sistem yazı tipiyle gösterilir; Google Fonts kullanılmaz. Bu metni okumak, yurt dışı aktarıma açık rıza değildir.",
+        "Yetkili kamu kurumlarına, kanunen zorunlu bir talep olduğunda ve talep edilen kapsamda aktarım yapılabilir.",
+        "İşin İş kullanıcı profillerini diğer kullanıcılara açmaz."
+      ]
+    },
+    {
+      title: "6. Saklama ve silme",
+      paragraphs: [
+        "Süre dolunca veri silinir, yok edilir veya kimliği belirlenemeyecek hale getirilir. Hesap silme işlemi Hesap sayfasından veya e-posta talebiyle yapılır."
+      ],
+      table: {
+        headers: ["Kayıt", "Süre", "Süre sonunda"],
+        rows: [
+          ["Hesap ve profil", "Hesap açık olduğu sürece", "Hesap silinince aktif veritabanından kaldırılır"],
+          ["Eşleşme ve sorgulama kayıtları", "Hesap açık olduğu sürece", "Hesap silinince kaldırılır"],
+          ["Şifre sıfırlama kaydı", "Bağlantı 30 dakika geçerlidir", "Hesap silinince kaldırılır; süresi dolan bağlantı kullanılamaz"],
+          ["Oturum çerezi ISINIS_SESSION", "Çıkışa veya tarayıcı oturumunun bitimine kadar", "Çıkışta geçersiz olur"],
+          ["Giriş bileti", "90 saniye, tek kullanım", "Süre dolunca veya kullanılınca geçersiz olur"],
+          ["Profil taslağı (sessionStorage)", "Tarayıcı sekmesi açıkken", "Sekme kapanınca silinir"],
+          ["İletişim formu e-postası", "Talebin kapanmasından sonra en fazla 12 ay", "Süre sonunda posta kutusundan silinir; uyuşmazlık varsa uyuşmazlık bitene kadar tutulabilir"],
+          ["KVKK başvuru yazışması", "Başvurunun sonuçlanmasından sonra en fazla 2 yıl", "Süre sonunda silinir; kanuni saklama varsa o süre uygulanır"],
+          ["Teknik güvenlik kayıtları", "En fazla 90 gün", "Süre sonunda silinir veya kimliksizleştirilir"],
+          ["Yedek", "Yedek alınırsa en fazla 30 gün", "Süre sonunda silinir; silinen hesap yedekte bu süre boyunca kalabilir"]
+        ]
+      }
+    },
+    {
+      title: "7. Otomatik eşleştirme ve itiraz",
+      paragraphs: [
+        "İlan eşleştirmesi otomatik yapılır. Sistem, profil alanlarını ilan metnindeki şartlarla karşılaştırır; puan, uygun veya kontrol gerekli sonucu ve gerekçe üretir. Cinsiyet karşılaştırmaya girmez. İlan metninde cinsiyet şartı geçerse ilan elenmez; sonuç kontrol gerekli olarak işaretlenir. Bu şartı ilanın kendi sayfasından kendin değerlendirirsin.",
+        "Bu sonuç işe yerleştirme, sınav sonucu veya başvuru kabulü kararı değildir. Başvuruyu sen, ilanın kendi sayfasında yaparsın. Eşleşme sonucu işverenlere gönderilmez.",
+        "Sonucun yanlış olduğunu düşünürsen ilan sayfasındaki kaynak metni kontrol et, profilini düzelt ve yeniden sorgula. İnsan incelemesi için hesap e-postandan isinis@isinis.com.tr adresine ilan bağlantısını, gördüğün sonucu ve itiraz nedenini yaz. Başvuru en geç 30 gün içinde yanıtlanır.",
+        "KVKK m. 11 uyarınca münhasıran otomatik sistemle aleyhine bir sonuç doğmasına itiraz edebilirsin."
+      ]
+    },
+    {
+      title: "8. Hakların",
+      paragraphs: [
+        "KVKK m. 11 kapsamında; verilerinin işlenip işlenmediğini öğrenme, işlenmişse bilgi isteme, amacına uygun kullanılıp kullanılmadığını öğrenme, yurt içinde veya yurt dışında aktarıldığı üçüncü kişileri bilme, eksik veya yanlış işlenmişse düzeltilmesini isteme, şartları oluştuğunda silinmesini veya yok edilmesini isteme, bu işlemlerin aktarıldığı üçüncü kişilere bildirilmesini isteme, münhasıran otomatik sistemlerle aleyhine bir sonuç çıkmasına itiraz etme ve kanuna aykırı işleme nedeniyle zararın giderilmesini talep etme hakların vardır.",
+        "Başvurunu, sistemde kayıtlı e-posta adresinden isinis@isinis.com.tr adresine yazabilirsin. Kimliğini doğrulamak için yalnızca gerekli bilgi istenir. Şifre, kimlik belgesi görüntüsü veya ödeme bilgisi gönderme.",
+        "Başvurular en kısa sürede ve en geç 30 gün içinde yanıtlanır. Başvuru kural olarak ücretsizdir. Yanıt yetersiz kalırsa Kişisel Verileri Koruma Kurulu’na şikâyet hakkın saklıdır."
+      ]
+    },
+    {
+      title: "9. Güncelleme",
+      paragraphs: [
+        "Güncel metin sitede yayımlanır. Aydınlatma metninin değişmesi, yeni bir açık rıza gerektiren faaliyet için kendiliğinden rıza oluşturmaz."
+      ]
+    }
+  ]
+};
+
+export const privacyDoc: LegalDoc = {
+  slug: "gizlilik",
+  title: "Gizlilik Politikası",
+  eyebrow: "Gizlilik",
+  intro: "İşin İş, kamu kurumu değildir. İlanları kamuya açık kaynaklardan okur, profilinle karşılaştırır. Bu politika, sitede hangi bilgilerin tutulduğunu ve nasıl korunduğunu özetler. Ayrıntılı aydınlatma KVKK metnindedir.",
+  sections: [
+    {
+      title: "Ne yapılır, ne yapılmaz",
+      paragraphs: [
+        "İşin İş resmî bir kurum adına hizmet vermez. Profilin işverenlere veya kamu kurumlarına iletilmez.",
+        "Eşleşme sonucu başvuru garantisi değildir. İlandaki şartları kaynağın kendi sayfasından kontrol etmen gerekir.",
+        "Hesap bilgilerin diğer kullanıcılara gösterilmez. Sitede herkese açık profil, yorum veya kullanıcılar arası mesajlaşma yoktur."
+      ]
+    },
+    {
+      title: "Hesap ve güvenlik",
+      paragraphs: [
+        "Şifreler düz metin olarak saklanmaz. Oturum, tarayıcıda HttpOnly çerez ile tutulur.",
+        "Şifre sıfırlama bağlantısı 30 dakika geçerlidir ve tek kullanımlıktır. Sıfırlama isteğinde hesabın olup olmadığı dışarıya açıklanmaz.",
+        "Google ile giriş kapalıdır. Hesap e-posta ve şifre ile açılır."
+      ]
+    },
+    {
+      title: "Profil taslağı",
+      paragraphs: [
+        "Üye olmadan doldurduğun profil, tarayıcının oturum deposunda kalır. Üye olduktan sonra hesaba yazılır. Ortak kullanılan bir cihazda işin bitince çıkış yap ve sekmeyi kapat."
+      ]
+    },
+    {
+      title: "Çocuklar",
+      paragraphs: [
+        "Hizmet 18 yaşından küçükler için tasarlanmamıştır. 18 yaşından küçüksen hesap açma ve profil bilgisi girme."
+      ]
+    },
+    {
+      title: "İletişim",
+      paragraphs: [
+        "Gizlilik soruları için isinis@isinis.com.tr adresine yazabilirsin."
+      ]
+    }
+  ]
+};
+
+export const termsDoc: LegalDoc = {
+  slug: "kosullar",
+  title: "Kullanım Koşulları",
+  eyebrow: "Koşullar",
+  intro: "İşin İş’i kullanarak bu koşulları kabul etmiş olursun. Koşullar, hizmetin ne olduğunu ve sorumluluk sınırını açıklar. Koşulların kabulü, aydınlatma metninin yerine geçmez ve açık rıza sayılmaz.",
+  sections: [
+    {
+      title: "Hizmet",
+      paragraphs: [
+        "İşin İş, kamuya açık ilan kaynaklarını tarar ve girdiğin profil bilgileriyle karşılaştırır. Sonuç, hangi şartın uyduğunu veya kontrol gerektiğini gösterir.",
+        "Hizmet resmî başvuru kanalı değildir. Başvuru, ilanı yayımlayan kurumun veya işverenin kendi sayfasından yapılır.",
+        "Kaynak sitelerdeki gecikme, eksik metin veya değişen şartlar sonuca yansıyabilir. Doğrulanamayan bir şart uygun sayılmaz; yine de ilanın güncel hâlini kendin kontrol etmelisin.",
+        "Eşleşme sonucuna itiraz için ilan bağlantısını ve gerekçeni isinis@isinis.com.tr adresine yazabilirsin."
+      ]
+    },
+    {
+      title: "Hesap",
+      paragraphs: [
+        "Sorgulama, eşleşen ilanlar ve kişisel çalışma alanı için üyelik gerekir. Hesap bilgilerinin doğru ve güncel olmasından sen sorumlusun.",
+        "Hesabını başkasıyla paylaşma. Şüpheli bir giriş görürsen şifreni değiştir ve bize yaz.",
+        "Hizmeti bozacak otomatik tarama, yetkisiz erişim veya başkasının hesabını kullanma yasaktır."
+      ]
+    },
+    {
+      title: "İçerik",
+      paragraphs: [
+        "İlan metinleri kaynak sitelere aittir. İşin İş bu metinleri eşleştirme amacıyla okur; kaynak sitedeki koşullar geçerlidir.",
+        "Profile sağlık, engellilik, sendika, adli sicil veya kimlik belgesi gibi özel nitelikli bilgi yazma."
+      ]
+    },
+    {
+      title: "Sorumluluk",
+      paragraphs: [
+        "Eşleşme sonucu işe yerleşme, sınav sonucu veya başvuru kabulü garantisi vermez.",
+        "Hizmet, bakım veya kaynak sitelerdeki kesinti nedeniyle geçici olarak durabilir.",
+        "Kanunun izin verdiği ölçüde, dolaylı zararlardan sorumluluk kabul edilmez. Tüketici mevzuatından doğan hakların saklıdır."
+      ]
+    },
+    {
+      title: "Hesabı kapatma",
+      paragraphs: [
+        "Hesabını Hesap sayfasından silebilirsin. Silme sonrası aynı e-posta ile yeniden kayıt olabilirsin; önceki eşleşmeler geri gelmez."
+      ]
+    }
+  ]
+};
+
+export const cookieDoc: LegalDoc = {
+  slug: "cerez",
+  title: "Çerez Politikası",
+  eyebrow: "Çerezler",
+  intro: "İşin İş, reklam, ölçüm veya analitik çerez kullanmaz. Zorunlu oturum çerezi ile tarayıcı depolaması birbirinden ayrıdır.",
+  sections: [
+    {
+      title: "Zorunlu ve isteğe bağlı ayrımı",
+      paragraphs: [
+        "Zorunlu olan tek çerez oturum çerezidir. Analitik, reklam veya üçüncü taraf izleme çerezi yoktur. Bu yüzden ayrı bir analitik aç/kapa tercihi sunulmaz.",
+        "Çerez bildirimindeki Anladım düğmesi bilgilendirmeyi kapatır; yeni bir izleme izni vermez."
+      ]
+    },
+    {
+      title: "Zorunlu oturum çerezi",
+      paragraphs: [
+        "Giriş yaptığında ISINIS_SESSION adlı çerez oluşur. Bu çerez oturumu tanır, HttpOnly’dir, SameSite=Lax olarak gönderilir ve reklam amacıyla kullanılmaz.",
+        "Çerezi tarayıcıdan silersen veya engellersen giriş yapılamaz. Çıkış yapınca oturum kapanır."
+      ]
+    },
+    {
+      title: "Oturum deposu ve yerel depolama",
+      paragraphs: [
+        "sessionStorage çerez değildir; yalnızca açık sekmede durur. isinis_profile_draft üye olmadan doldurulan profil taslağını tutar. isinis_next girişten sonra dönülecek iç sayfayı tutar.",
+        "localStorage içinde yalnızca isinis_cookie_notice kaydı vardır. Bu kayıt çerez bildiriminin kapatıldığını hatırlar; e-posta, profil veya kimlik bilgisi içermez.",
+        "Taslağı silmek için sekmeyi kapatman yeterlidir. Yerel kaydı tarayıcı ayarlarından silebilirsin; bildirim yeniden görünür."
+      ]
+    },
+    {
+      title: "İki uygulama arasındaki geçiş",
+      paragraphs: [
+        "Kişisel Çalışma ve İş Takibi’ne geçişte 90 saniyelik, tek kullanımlık bir giriş bileti üretilir. Bilet çerez değildir. İçinde e-posta ve kısa ömürlü kimlik bilgisi vardır; şifre ve profil yoktur.",
+        "O uygulamadaki oturum, o uygulamanın kendi saklama kuralına tabidir. İşin İş’ten çıkış, o uygulamadaki oturumu da kapatacak şekilde zincirlenir."
+      ]
+    },
+    {
+      title: "Üçüncü taraf",
+      paragraphs: [
+        "Sayfa yazı tipleri yerel sistem yazı tipiyle gösterilir; Google Fonts çağrılmaz.",
+        "Google ile giriş kapalıdır. Kapalı olduğu sürece Google kimlik doğrulama çerezi oluşmaz.",
+        "İlanın kaynak sayfasına geçtiğinde o sitenin çerez politikası uygulanır."
+      ]
+    },
+    {
+      title: "Kontrol",
+      paragraphs: [
+        "Tarayıcı ayarlarından çerezleri ve site verilerini silebilirsin. Oturum çerezi silinince yeniden giriş gerekir. Ortak cihazda işin bitince çıkış yap."
+      ]
+    }
+  ]
+};
+
+export const deletionDoc: LegalDoc = {
+  slug: "hesap-silme",
+  title: "Hesap ve Veri Silme",
+  eyebrow: "Hesap silme",
+  intro: "Hesabını ve İşin İş’te tutulan kişisel verilerini silebilirsin. Silme geri alınamaz.",
+  sections: [
+    {
+      title: "Siteden silme",
+      paragraphs: [
+        "Giriş yaptıktan sonra Hesap sayfasını aç. Verilerini indirebilir veya hesap e-postanı yazarak silmeyi onaylayabilirsin.",
+        "Başarılı silmede hesap, profil, eşleşmeler, sorgulama kayıtları ve şifre sıfırlama kayıtları aktif veritabanından kaldırılır. Oturum kapanır."
+      ]
+    },
+    {
+      title: "Siteye giremiyorsan",
+      paragraphs: [
+        "Hesabındaki e-posta adresinden isinis@isinis.com.tr adresine “Hesap silme talebi” konusuyla yaz. Talebini açıkça belirt. Şifre veya kimlik belgesi gönderme.",
+        "Talepler en geç 30 gün içinde sonuçlandırılır."
+      ]
+    },
+    {
+      title: "Silmenin sınırları",
+      paragraphs: [
+        "Kişisel çalışma ve iş takibi ayrı bir uygulamada tutulur. İşin İş hesabını silmek, o uygulamadaki kayıtları kendiliğinden silmeyebilir. Aynı e-posta ile oradaki verilerin silinmesini de isinis@isinis.com.tr adresinden isteyebilirsin.",
+        "İletişim ve KVKK yazışmaları posta kutusunda, aydınlatma metnindeki saklama süreleri boyunca kalabilir. Güvenlik kayıtları en fazla 90 gün tutulur.",
+        "Silmeden önce alınmış yedeklerde veriler en fazla 30 gün daha bulunabilir."
+      ]
+    }
+  ]
+};
+
+export const legalDocs = [kvkkDoc, privacyDoc, termsDoc, cookieDoc, deletionDoc];

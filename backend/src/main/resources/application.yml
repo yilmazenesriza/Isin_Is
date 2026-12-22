@@ -24,8 +24,24 @@ spring:
   jackson:
     serialization:
       write-dates-as-timestamps: false
+  mail:
+    host: ${MAIL_HOST:srvm06.trwww.com}
+    port: ${MAIL_PORT:465}
+    username: ${MAIL_USERNAME:isinis@isinis.com.tr}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.ssl.enable: true
+      mail.smtp.starttls.enable: false
+      mail.smtp.socketFactory.port: ${MAIL_PORT:465}
+      mail.smtp.socketFactory.class: javax.net.ssl.SSLSocketFactory
 
 isinis:
+  sso-secret: ${SSO_SECRET:local-shared-sso-secret-change-me-32b}
+  public-url: ${PUBLIC_URL:http://localhost:8081}
+  mail-from: ${MAIL_FROM:isinis@isinis.com.tr}
+  mail-password: ${MAIL_PASSWORD:}
+  contact-to: ${CONTACT_TO:isinis@isinis.com.tr}
   catalog:
     delay-ms: 3600000
     initial-delay-ms: 90000

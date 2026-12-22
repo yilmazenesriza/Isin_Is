@@ -6,3 +6,5 @@ dist/
 _probe*.py
 _ilan.json
 .DS_Store
+.env
+postabilgileri.txt

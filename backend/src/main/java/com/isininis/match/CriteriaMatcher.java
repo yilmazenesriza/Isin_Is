@@ -33,7 +33,7 @@ public class CriteriaMatcher {
         }
 
         List<Reason> reasons = new ArrayList<>();
-        if (blockedByAge(profile, folded) || blockedByGender(profile, folded)
+        if (blockedByAge(profile, folded)
                 || blockedByEducation(profile, folded) || blockedByExperience(profile, folded)
                 || blockedByKpss(profile, folded)) {
             return Decision.none();
@@ -48,7 +48,6 @@ public class CriteriaMatcher {
         boolean education = addEducation(reasons, profile, folded);
         boolean experience = addExperience(reasons, profile, folded);
         boolean age = addAge(reasons, profile, folded);
-        boolean gender = addGender(reasons, profile, folded);
         boolean city = addCity(reasons, profile, job);
 
         if (skillHits + keywordHits + occupationHits == 0 && !department) {
@@ -83,9 +82,6 @@ public class CriteriaMatcher {
         if (age) {
             score += 6;
         }
-        if (gender) {
-            score += 4;
-        }
         boolean licenseOk = addLicense(reasons, profile, folded);
         boolean ydsOk = addYds(reasons, profile, folded);
         if (licenseOk) {
@@ -94,12 +90,17 @@ public class CriteriaMatcher {
         if (ydsOk) {
             score += 10;
         }
-        boolean needsReview = needsManualCheck(folded, reasons, profile);
-        if (needsReview) {
+        boolean genderReview = mentionsGender(folded);
+        boolean extraReview = needsManualCheck(folded, profile);
+        if (genderReview) {
+            reasons.add(new Reason("KONTROL", "Kontrol gerekli",
+                    "İlanda cinsiyet şartı geçiyor. Eşleştirme cinsiyete göre eleme yapmaz; şartı ilanın kendi sayfasından kontrol et."));
+        }
+        if (extraReview) {
             reasons.add(new Reason("KONTROL", "Kontrol gerekli",
                     "İlanda ehliyet, sertifika, ruhsat veya benzeri ek şart var; profilde doğrulanamadı."));
         }
-        return Decision.match(Math.min(100, score), reasons, needsReview);
+        return Decision.match(Math.min(100, score), reasons, genderReview || extraReview);
     }
 
     private boolean addLicense(List<Reason> reasons, Profile profile, String folded) {
@@ -149,20 +150,22 @@ public class CriteriaMatcher {
         return true;
     }
 
-    private boolean needsManualCheck(String folded, List<Reason> reasons, Profile profile) {
+    private boolean mentionsGender(String folded) {
+        return TextKit.containsTerm(folded, "kadin")
+                || TextKit.containsTerm(folded, "bayan")
+                || TextKit.containsTerm(folded, "erkek");
+    }
+
+    private boolean needsManualCheck(String folded, Profile profile) {
         boolean licenseMention = folded.contains("ehliyet") || folded.contains("surucu belgesi");
-        boolean licenseCovered = reasons.stream().anyMatch(reason -> "EHLIYET".equals(reason.code()));
-        boolean extra = (licenseMention && !licenseCovered && profile.getLicenses() == null)
+        boolean extra = (licenseMention && profile.getLicenses() == null)
                 || folded.contains("sertifika")
                 || folded.contains("ruhsatname")
                 || folded.contains("ruhsat")
                 || folded.contains("boyu")
                 || folded.contains("silahli")
                 || folded.contains("ozel guvenlik");
-        if (!extra) {
-            return false;
-        }
-        return reasons.stream().noneMatch(reason -> "KONTROL".equals(reason.code()));
+        return extra;
     }
 
     private int addTermReasons(List<Reason> reasons, String code, List<String> terms, String hay, String tail,
@@ -459,34 +462,6 @@ public class CriteriaMatcher {
             return true;
         }
         return false;
-    }
-
-    private boolean blockedByGender(Profile profile, String folded) {
-        Enums.Gender gender = profile.getGender();
-        if (gender == null || gender == Enums.Gender.BELIRTILMEDI) {
-            return false;
-        }
-        boolean women = TextKit.containsTerm(folded, "kadin") || TextKit.containsTerm(folded, "bayan");
-        boolean men = TextKit.containsTerm(folded, "erkek");
-        if (women && men) {
-            return false;
-        }
-        return (women && gender == Enums.Gender.ERKEK) || (men && gender == Enums.Gender.KADIN);
-    }
-
-    private boolean addGender(List<Reason> reasons, Profile profile, String folded) {
-        Enums.Gender gender = profile.getGender();
-        if (gender == null || gender == Enums.Gender.BELIRTILMEDI) {
-            return false;
-        }
-        boolean women = TextKit.containsTerm(folded, "kadin") || TextKit.containsTerm(folded, "bayan");
-        boolean men = TextKit.containsTerm(folded, "erkek");
-        if (women == men) {
-            return false;
-        }
-        String label = gender == Enums.Gender.KADIN ? "kadın" : "erkek";
-        reasons.add(new Reason("CINSIYET", "Cinsiyet", "İlan " + label + " aday belirtiyor, profilin bununla uyumlu."));
-        return true;
     }
 
     private boolean blockedByEducation(Profile profile, String folded) {
