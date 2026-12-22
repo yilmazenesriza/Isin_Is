@@ -64,11 +64,11 @@ export const kvkkDoc: LegalDoc = {
     {
       title: "5. Aktarım ve yurt dışı",
       paragraphs: [
-        "Alıcı grupları: alan adı ve DNS, e-posta ve iletişim formu için posta hizmeti, aynı işletmecinin Kişisel Çalışma ve İş Takibi uygulaması, kanunen yetkili kamu kurumları. Uygulama herkese açık bir üretim sunucusuna alındığında barındırma sağlayıcısı da alıcı grubuna eklenir ve bu bölümde adı ile ülkesi yazılır.",
+        "Alıcı grupları: alan adı ve DNS, e-posta ve iletişim formu için posta hizmeti, uygulama sunucusu ve veritabanı barındırması, aynı işletmecinin Kişisel Çalışma ve İş Takibi uygulaması, kanunen yetkili kamu kurumları.",
         "Kişisel çalışma ve iş takibi ayrı bir uygulamadır. Geçişte e-posta adresi, 90 saniye geçerli ve tek kullanımlık bir giriş biletiyle o uygulamaya iletilir. Bilet; e-posta, varsa görünen ad, son kullanma zamanı ve tekil kimlik taşır. Şifre, profil veya eşleşme sonucu bu biletle gönderilmez.",
         "Alan adının DNS hizmeti Turhost üzerindedir. Turhost markası Çizgi Telekomünikasyon Anonim Şirketi tarafından işletilir.",
         "E-posta gönderimi, şifre sıfırlama iletisi ve bize ulaşın formu aynı posta yolunu kullanır. Posta sunucusu srvm06.trwww.com olup Turhost / Çizgi Telekomünikasyon A.Ş. altyapısındadır. Bu sunucunun adresi 185.15.41.181’dir ve İstanbul, Türkiye’de barınır. Form ve posta kutusu ayrı bir yurt dışı işleyiciye gitmez.",
-        "Uygulama şu an herkese açık bir üretim sunucusunda yayımlanmış değildir. Üretim sunucusunun sağlayıcısı ve ülkesi, site herkese açılmadan önce bu bölüme yazılır. Sağlayıcı yurt dışındaysa KVKK m. 9’daki aktarım mekanizması kurulmadan yayın yapılmaz.",
+        "Uygulama sunucusu ve veritabanı Turhost / Çizgi Telekomünikasyon A.Ş. tarafından sağlanan VPS üzerinde Türkiye’de barınır. Sunucu adresi 92.119.78.38’dir. Turhost’un yayımladığı konum İstanbul’dur. Bu barındırma yurt dışı aktarım değildir.",
         "Google ile giriş kapalıdır. Kapalı olduğu sürece Google kimlik doğrulaması nedeniyle yurt dışı aktarım yapılmaz. Google ile giriş, KVKK m. 9’daki mekanizma kurulmadan açılmaz. Sayfa yazı tipleri yerel sistem yazı tipiyle gösterilir; Google Fonts kullanılmaz. Bu metni okumak, yurt dışı aktarıma açık rıza değildir.",
         "Yetkili kamu kurumlarına, kanunen zorunlu bir talep olduğunda ve talep edilen kapsamda aktarım yapılabilir.",
         "İşin İş kullanıcı profillerini diğer kullanıcılara açmaz."
