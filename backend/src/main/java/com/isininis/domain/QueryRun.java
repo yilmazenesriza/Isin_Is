@@ -33,6 +33,9 @@ public class QueryRun {
     private int newMatchCount;
     private int totalMatchCount;
 
+    @Column(length = 8)
+    private String publishedWindow = "";
+
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(columnDefinition = "jsonb")
     private List<SourceReport> sources = new ArrayList<>();
@@ -52,4 +55,6 @@ public class QueryRun {
     public void setTotalMatchCount(int totalMatchCount) { this.totalMatchCount = totalMatchCount; }
     public List<SourceReport> getSources() { return sources; }
     public void setSources(List<SourceReport> sources) { this.sources = sources; }
+    public String getPublishedWindow() { return publishedWindow; }
+    public void setPublishedWindow(String publishedWindow) { this.publishedWindow = publishedWindow; }
 }

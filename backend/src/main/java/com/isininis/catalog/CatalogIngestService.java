@@ -80,18 +80,19 @@ public class CatalogIngestService {
         Instant now = Instant.now();
         int count = 0;
         for (FetchedJob fetched : jobs) {
-            if (fetched.externalId() == null || fetched.externalId().isBlank() || fetched.title() == null || fetched.title().isBlank()) {
+            if (fetched.externalId() == null || TextKit.clip(fetched.externalId(), 180).isBlank()
+                    || fetched.title() == null || TextKit.clip(fetched.title(), 300).isBlank()) {
                 continue;
             }
             JobPosting posting = postings.findBySourceAndExternalId(fetched.source(), fetched.externalId())
                     .orElseGet(JobPosting::new);
             boolean fresh = posting.getId() == null;
             posting.setSource(fetched.source());
-            posting.setExternalId(fetched.externalId());
-            posting.setTitle(fetched.title());
-            posting.setOrganization(fetched.organization());
-            posting.setCity(Cities.normalize(fetched.city()));
-            posting.setUrl(fetched.url());
+            posting.setExternalId(TextKit.clip(fetched.externalId(), 180));
+            posting.setTitle(TextKit.clip(fetched.title(), 300));
+            posting.setOrganization(TextKit.clip(fetched.organization(), 200));
+            posting.setCity(Cities.normalize(TextKit.stored(fetched.city())));
+            posting.setUrl(TextKit.clip(fetched.url(), 1000));
             posting.setPublishedAt(fetched.publishedAt());
             posting.setDeadline(fetched.deadline());
             if (fetched.summary() != null && !fetched.summary().isBlank()) {

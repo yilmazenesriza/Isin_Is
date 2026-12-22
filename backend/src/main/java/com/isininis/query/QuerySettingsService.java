@@ -3,6 +3,7 @@ package com.isininis.query;
 import com.isininis.auth.AdminAccounts;
 import com.isininis.auth.CurrentUser;
 import com.isininis.domain.AppSetting;
+import com.isininis.domain.Enums;
 import com.isininis.domain.Profile;
 import com.isininis.domain.QueryRun;
 import com.isininis.domain.UserAccount;
@@ -62,7 +63,9 @@ public class QuerySettingsService {
         UserAccount user = admins.sync(currentUser.require());
         int minutes = cooldownMinutes();
         Profile profile = profiles.current();
-        QueryRun latest = profile.getId() == null ? null : runs.findTopByProfileIdOrderByIdDesc(profile.getId()).orElse(null);
+        QueryRun latest = profile.getId() == null
+                ? null
+                : runs.findTopByProfileIdAndStatusOrderByIdDesc(profile.getId(), Enums.QueryStatus.DONE).orElse(null);
         Instant nextAllowedAt = nextAllowedAt(user, latest, minutes);
         long remaining = nextAllowedAt == null ? 0 : Math.max(0, Duration.between(Instant.now(), nextAllowedAt).getSeconds());
         return new QueryLimit(user.isAdmin(), minutes, nextAllowedAt, remaining);
@@ -77,7 +80,7 @@ public class QuerySettingsService {
         if (minutes <= 0 || profileId == null) {
             return;
         }
-        QueryRun latest = runs.findTopByProfileIdOrderByIdDesc(profileId).orElse(null);
+        QueryRun latest = runs.findTopByProfileIdAndStatusOrderByIdDesc(profileId, Enums.QueryStatus.DONE).orElse(null);
         Instant nextAllowedAt = nextAllowedAt(synced, latest, minutes);
         if (nextAllowedAt != null && Instant.now().isBefore(nextAllowedAt)) {
             throw new IllegalArgumentException(waitMessage(nextAllowedAt));
@@ -105,8 +108,9 @@ public class QuerySettingsService {
 
     private String waitMessage(Instant nextAllowedAt) {
         long seconds = Math.max(1, Duration.between(Instant.now(), nextAllowedAt).getSeconds());
-        long hours = seconds / 3600;
-        long minutes = (seconds % 3600) / 60;
+        long totalMinutes = Math.max(1, (seconds + 59) / 60);
+        long hours = totalMinutes / 60;
+        long minutes = totalMinutes % 60;
         if (hours > 0 && minutes > 0) {
             return "Yeni sorgulama için " + hours + " saat " + minutes + " dakika beklemen gerekiyor.";
         }

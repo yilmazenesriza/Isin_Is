@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../api";
 import { JobCard } from "../components/JobCard";
-import { isExpired, publishedWithin, type PublishedWindow } from "../days";
+import { isExpired, PUBLISHED_OPTIONS, publishedWithin, type PublishedWindow } from "../days";
 import { SOURCE_LABEL, type JobSource, type Match, type Sector } from "../types";
 
 const sources: Array<JobSource | ""> = [
@@ -112,13 +112,9 @@ export function JobsPage() {
         <label>
           Yayın tarihi
           <select value={published} onChange={(event) => setPublished(event.target.value as PublishedWindow)}>
-            <option value="">Tümü</option>
-            <option value="1d">Son 24 saat</option>
-            <option value="7d">Son 1 hafta</option>
-            <option value="30d">Son 1 ay</option>
-            <option value="90d">Son 3 ay</option>
-            <option value="180d">Son 6 ay</option>
-            <option value="365d">Son 1 yıl</option>
+            {PUBLISHED_OPTIONS.map((option) => (
+              <option key={option.value || "all"} value={option.value}>{option.label}</option>
+            ))}
           </select>
         </label>
       </div>

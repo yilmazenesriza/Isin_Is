@@ -44,10 +44,16 @@ public class MatchStore {
 
     @Transactional
     public SaveResult save(Long profileId, QueryRun run, List<FetchedJob> jobs) {
+        return save(profileId, run, jobs, run == null ? "" : run.getPublishedWindow());
+    }
+
+    @Transactional
+    public SaveResult save(Long profileId, QueryRun run, List<FetchedJob> jobs, String publishedWindow) {
         Profile profile = profiles.findById(profileId).orElseThrow();
         Map<String, FetchedJob> unique = new LinkedHashMap<>();
         for (FetchedJob job : jobs) {
-            if (job.externalId() == null || job.externalId().isBlank() || job.title() == null || job.title().isBlank()) {
+            if (job.externalId() == null || TextKit.clip(job.externalId(), 180).isBlank()
+                    || job.title() == null || TextKit.clip(job.title(), 300).isBlank()) {
                 continue;
             }
             unique.putIfAbsent(job.source().name() + ":" + job.externalId(), job);
@@ -77,6 +83,9 @@ public class MatchStore {
                 continue;
             }
             if (!Deadlines.stillOpen(posting.getDeadline())) {
+                continue;
+            }
+            if (!PublishedWindows.includes(posting.getPublishedAt(), publishedWindow)) {
                 continue;
             }
             if (!Cities.allowed(profile.getPreferredCities(), posting.getCity(), postingText(posting))) {
@@ -113,12 +122,14 @@ public class MatchStore {
                 .orElseGet(JobPosting::new);
         boolean fresh = posting.getId() == null;
         posting.setSource(fetched.source());
-        posting.setExternalId(fetched.externalId());
-        posting.setTitle(fetched.title());
-        posting.setOrganization(fetched.organization());
-        posting.setCity(Cities.normalize(fetched.city()));
-        posting.setUrl(fetched.url());
-        posting.setPublishedAt(fetched.publishedAt());
+        posting.setExternalId(TextKit.clip(fetched.externalId(), 180));
+        posting.setTitle(TextKit.clip(fetched.title(), 300));
+        posting.setOrganization(TextKit.clip(fetched.organization(), 200));
+        posting.setCity(Cities.normalize(TextKit.stored(fetched.city())));
+        posting.setUrl(TextKit.clip(fetched.url(), 1000));
+        if (fetched.publishedAt() != null || posting.getPublishedAt() == null) {
+            posting.setPublishedAt(fetched.publishedAt());
+        }
         posting.setDeadline(fetched.deadline());
         // Keep an earlier, richer body when this fetch did not manage to read one.
         if (fetched.summary() != null && !fetched.summary().isBlank()) {

@@ -145,6 +145,26 @@ public class Profile {
         }
         return new java.util.ArrayList<>(merged);
     }
+
+    /** KPSS isteğe bağlıdır. Özel sektör için şehir, bölüm, meslek, yetenek veya anahtar kelime yeter. */
+    public boolean readyToQuery() {
+        return notBlank(city)
+                || hasItems(preferredCities)
+                || notBlank(department)
+                || hasItems(occupations)
+                || !skillSignals().isEmpty()
+                || hasItems(keywords)
+                || kpssP1 != null || kpssP2 != null || kpssP3 != null
+                || kpssOnlisans != null || kpssOrtaogretim != null;
+    }
+
+    private static boolean notBlank(String value) {
+        return value != null && !value.isBlank();
+    }
+
+    private static boolean hasItems(List<String> values) {
+        return values != null && !values.isEmpty();
+    }
     public List<String> getKeywords() { return keywords; }
     public void setKeywords(List<String> keywords) { this.keywords = keywords; }
     public Enums.Target getTarget() { return target; }

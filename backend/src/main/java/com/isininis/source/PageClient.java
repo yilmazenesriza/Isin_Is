@@ -26,6 +26,17 @@ public final class PageClient {
         return get(url, Map.of());
     }
 
+    public String getJson(String url) throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create(url))
+                .timeout(Duration.ofSeconds(22))
+                .header("User-Agent", USER_AGENT)
+                .header("Accept", "application/json")
+                .header("Accept-Language", "tr-TR,tr;q=0.9,en;q=0.8")
+                .GET()
+                .build();
+        return send(request);
+    }
+
     public String get(String url, Map<String, String> extraHeaders) throws IOException, InterruptedException {
         HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(url))
                 .timeout(Duration.ofSeconds(22))
@@ -68,6 +79,17 @@ public final class PageClient {
                 .header("Content-Type", "application/x-www-form-urlencoded")
                 .header("Referer", url)
                 .POST(HttpRequest.BodyPublishers.ofString(body))
+                .build();
+        return send(request);
+    }
+
+    public String postJson(String url, String json) throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create(url))
+                .timeout(Duration.ofSeconds(25))
+                .header("User-Agent", USER_AGENT)
+                .header("Accept", "application/json")
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(json))
                 .build();
         return send(request);
     }

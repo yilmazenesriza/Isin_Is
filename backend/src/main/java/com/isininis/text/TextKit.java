@@ -111,11 +111,27 @@ public final class TextKit {
         return new ArrayList<>(unique);
     }
 
+    /** PostgreSQL UTF8 metninde 0x00 kabul etmez; PDF ve sayfa metninden gelen boş baytları atar. */
+    public static String stored(String value) {
+        if (value == null || value.isEmpty()) {
+            return value == null ? "" : value;
+        }
+        StringBuilder out = new StringBuilder(value.length());
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            if (c == 0 || (c < 32 && c != '\n' && c != '\r' && c != '\t')) {
+                continue;
+            }
+            out.append(c);
+        }
+        return out.toString();
+    }
+
     public static String clip(String value, int max) {
         if (value == null) {
             return "";
         }
-        String compact = value.replaceAll("\\s+", " ").trim();
+        String compact = stored(value).replaceAll("\\s+", " ").trim();
         if (compact.length() <= max) {
             return compact;
         }

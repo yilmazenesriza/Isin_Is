@@ -44,17 +44,7 @@ public final class ApiResponses {
             boolean ready
     ) {
         public static ProfileResponse from(Profile profile) {
-            boolean ready = profile.getId() != null && (
-                    notBlank(profile.getDepartment())
-                            || profile.getKpssP3() != null
-                            || profile.getKpssP1() != null
-                            || profile.getKpssP2() != null
-                            || profile.getKpssOnlisans() != null
-                            || profile.getKpssOrtaogretim() != null
-                            || (profile.getOccupations() != null && !profile.getOccupations().isEmpty())
-                            || !profile.skillSignals().isEmpty()
-                            || (profile.getKeywords() != null && !profile.getKeywords().isEmpty())
-            );
+            boolean ready = profile.getId() != null && profile.readyToQuery();
             return new ProfileResponse(
                     profile.getId(),
                     empty(profile.getFullName()),
@@ -170,7 +160,8 @@ public final class ApiResponses {
             Enums.QueryStatus status,
             int newMatchCount,
             int totalMatchCount,
-            List<SourceReport> sources
+            List<SourceReport> sources,
+            String publishedWindow
     ) {
         public static QueryResponse from(QueryRun run) {
             if (run == null) {
@@ -178,7 +169,8 @@ public final class ApiResponses {
             }
             return new QueryResponse(run.getId(), run.getStartedAt(), run.getFinishedAt(), run.getStatus(),
                     run.getNewMatchCount(), run.getTotalMatchCount(),
-                    run.getSources() == null ? List.of() : run.getSources());
+                    run.getSources() == null ? List.of() : run.getSources(),
+                    run.getPublishedWindow() == null ? "" : run.getPublishedWindow());
         }
     }
 }

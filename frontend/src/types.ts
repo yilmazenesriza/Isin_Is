@@ -96,6 +96,7 @@ export interface QueryRun {
   newMatchCount: number;
   totalMatchCount: number;
   sources: SourceReport[];
+  publishedWindow?: string;
 }
 
 export const SOURCE_LABEL: Record<JobSource, string> = {

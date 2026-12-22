@@ -452,6 +452,11 @@ textarea { resize: vertical; }
 }
 .reasons.full b { color: var(--ok); }
 .out { display: inline-block; margin-top: 18px; }
+.last-query { margin: 0 0 16px; }
+.source-pick { margin-bottom: 16px; }
+.source-pick h2 { margin-bottom: 10px; }
+.source-pick .check { margin-bottom: 8px; }
+.query-window { max-width: 240px; margin-bottom: 14px; }
 .after-scan { margin-top: 8px; }
 .after-scan a { color: var(--yellow); font-weight: 600; }
 .back { display: inline-block; margin-bottom: 12px; text-decoration: none; }

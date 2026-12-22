@@ -69,14 +69,8 @@ public class ProfileService {
         UserAccount user = currentUser.require();
         Profile profile = profiles.findByUserId(user.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Önce profilini kaydet."));
-        boolean signal = notBlank(profile.getDepartment())
-                || profile.getKpssP1() != null || profile.getKpssP2() != null || profile.getKpssP3() != null
-                || profile.getKpssOnlisans() != null || profile.getKpssOrtaogretim() != null
-                || (profile.getOccupations() != null && !profile.getOccupations().isEmpty())
-                || !profile.skillSignals().isEmpty()
-                || !profile.getKeywords().isEmpty();
-        if (!signal) {
-            throw new IllegalArgumentException("Eşleştirme için bölüm, meslek, KPSS puanı, yetenek veya anahtar kelime gerekli.");
+        if (!profile.readyToQuery()) {
+            throw new IllegalArgumentException("Eşleştirme için şehir, bölüm, meslek, yetenek veya anahtar kelime gerekli. KPSS isteğe bağlıdır.");
         }
         return profile;
     }

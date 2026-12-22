@@ -59,7 +59,8 @@ export const api = {
   profile: () => request<Profile>("/api/profile"),
   saveProfile: (profile: Profile) =>
     request<Profile>("/api/profile", { method: "PUT", body: JSON.stringify(profile) }),
-  query: () => request<QueryRun>("/api/queries", { method: "POST" }),
+  query: (sources: string[], publishedWindow: string) =>
+    request<QueryRun>("/api/queries", { method: "POST", body: JSON.stringify({ sources, publishedWindow }) }),
   latestQuery: () => request<QueryRun | null>("/api/queries/latest"),
   queryLimit: () => request<QueryLimit>("/api/queries/limit"),
   adminSettings: () => request<{ queryCooldownMinutes: number }>("/api/admin/settings"),

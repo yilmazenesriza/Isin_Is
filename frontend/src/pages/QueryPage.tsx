@@ -1,7 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, type QueryLimit } from "../api";
-import { SOURCE_LABEL, type Profile, type QueryRun } from "../types";
+import { PUBLISHED_OPTIONS, publishedLabel, queryWhen, type PublishedWindow } from "../days";
+import { SOURCE_LABEL, type JobSource, type Profile, type QueryRun } from "../types";
+
+const ALL_SOURCES: JobSource[] = [
+  "KAMUILAN", "KARIYER_KAPISI", "RESMI_GAZETE", "CSB_YEREL", "ILAN_GOV", "ISKUR", "TUBITAK", "LINKEDIN", "KARIYER_NET"
+];
 
 const STATUS_LABEL: Record<string, string> = {
   TAMAM: "Tamam",
@@ -10,15 +15,20 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 function waitLabel(seconds: number): string {
-  const hours = Math.floor(seconds / 3600);
-  const minutes = Math.ceil((seconds % 3600) / 60);
+  const totalMinutes = Math.max(1, Math.ceil(seconds / 60));
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
   if (hours > 0 && minutes > 0) {
     return `${hours} saat ${minutes} dakika`;
   }
   if (hours > 0) {
     return `${hours} saat`;
   }
-  return `${Math.max(1, minutes)} dakika`;
+  return `${minutes} dakika`;
+}
+
+function pause(ms: number) {
+  return new Promise((resolve) => window.setTimeout(resolve, ms));
 }
 
 export function QueryPage() {
@@ -28,33 +38,100 @@ export function QueryPage() {
   const [running, setRunning] = useState(false);
   const [error, setError] = useState("");
   const [checked, setChecked] = useState(false);
+  const [picked, setPicked] = useState<JobSource[]>(ALL_SOURCES);
+  const [published, setPublished] = useState<PublishedWindow>("");
+  const watching = useRef(false);
+  const alive = useRef(true);
 
   useEffect(() => {
+    alive.current = true;
     Promise.all([api.profile(), api.latestQuery(), api.queryLimit()])
       .then(([nextProfile, nextQuery, nextLimit]) => {
+        if (!alive.current) return;
         setProfile(nextProfile);
         setQuery(nextQuery);
         setLimit(nextLimit);
+        if (nextQuery?.publishedWindow === "1d" || nextQuery?.publishedWindow === "7d"
+          || nextQuery?.publishedWindow === "30d" || nextQuery?.publishedWindow === "90d"
+          || nextQuery?.publishedWindow === "180d" || nextQuery?.publishedWindow === "365d") {
+          setPublished(nextQuery.publishedWindow);
+        }
+        if (nextQuery?.status === "RUNNING") {
+          setRunning(true);
+          void watch();
+        }
       })
-      .catch((err: Error) => setError(err.message))
-      .finally(() => setChecked(true));
+      .catch((err: Error) => {
+        if (alive.current) setError(err.message);
+      })
+      .finally(() => {
+        if (alive.current) setChecked(true);
+      });
+    return () => {
+      alive.current = false;
+    };
   }, []);
+
+  async function watch() {
+    if (watching.current) return;
+    watching.current = true;
+    try {
+      while (alive.current) {
+        await pause(1500);
+        if (!alive.current) return;
+        const latest = await api.latestQuery();
+        if (!alive.current) return;
+        setQuery(latest);
+        if (!latest || latest.status !== "RUNNING") {
+          if (latest?.status === "FAILED") {
+            setError("Sorgulama tamamlanamadı. Yeniden deneyebilirsin.");
+          }
+          setLimit(await api.queryLimit());
+          setRunning(false);
+          return;
+        }
+      }
+    } catch (err) {
+      if (alive.current) {
+        setError(err instanceof Error ? err.message : "Sorgulama tamamlanamadı.");
+        setRunning(false);
+      }
+    } finally {
+      watching.current = false;
+    }
+  }
 
   async function scan() {
     setRunning(true);
     setError("");
     try {
-      setQuery(await api.query());
-      setLimit(await api.queryLimit());
+      const started = await api.query(picked, published);
+      setQuery(started);
+      if (started.status === "RUNNING") {
+        await watch();
+      } else {
+        setLimit(await api.queryLimit());
+        setRunning(false);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Sorgulama tamamlanamadı.");
       api.queryLimit().then(setLimit).catch(() => undefined);
-    } finally {
       setRunning(false);
     }
   }
 
   const waiting = Boolean(limit && !limit.admin && limit.remainingSeconds > 0);
+  const allSelected = picked.length === ALL_SOURCES.length;
+
+  function toggleAll() {
+    setPicked(allSelected ? [] : ALL_SOURCES);
+  }
+
+  function toggleSource(source: JobSource) {
+    setPicked((current) => current.includes(source)
+      ? current.filter((item) => item !== source)
+      : [...current, source]);
+  }
 
   return (
     <div className="page">
@@ -72,31 +149,67 @@ export function QueryPage() {
               : ""}
           </p>
         </div>
-        <button className="scan" type="button" onClick={scan} disabled={running || !profile?.ready || waiting}>
+        <button className="scan" type="button" onClick={scan} disabled={running || !profile?.ready || waiting || picked.length === 0}>
           {running ? "Taranıyor…" : waiting ? "Bekle" : "Sorgula"}
         </button>
       </header>
+
+      <section className="panel source-pick">
+        <h2>Kaynaklar</h2>
+        <label className="query-window">
+          Yayın tarihi
+          <select
+            value={published}
+            disabled={running}
+            onChange={(event) => setPublished(event.target.value as PublishedWindow)}
+          >
+            {PUBLISHED_OPTIONS.map((option) => (
+              <option key={option.value || "all"} value={option.value}>{option.label}</option>
+            ))}
+          </select>
+        </label>
+        <label className="check">
+          <input type="checkbox" checked={allSelected} onChange={toggleAll} />
+          Tümünü seç
+        </label>
+        <div className="license-row">
+          {ALL_SOURCES.map((source) => (
+            <label key={source} className="check">
+              <input type="checkbox" checked={picked.includes(source)} onChange={() => toggleSource(source)} />
+              {SOURCE_LABEL[source]}
+            </label>
+          ))}
+        </div>
+      </section>
 
       {error && <p className="banner">{error}</p>}
       {waiting && limit && (
         <p className="banner">Yeni sorgulama için {waitLabel(limit.remainingSeconds)} beklemen gerekiyor.</p>
       )}
 
+      {checked && (
+        <p className="quiet last-query">
+          {query
+            ? `Son sorgulama: ${queryWhen(query.finishedAt ?? query.startedAt)} · ${publishedLabel(query.publishedWindow)}`
+            : "Henüz sorgulama yapılmadı."}
+        </p>
+      )}
+
       {checked && !profile?.ready && (
         <section className="callout">
           <h2>Önce profilini kaydet</h2>
-          <p>Bölüm, meslek, KPSS, yetenek veya anahtar kelime olmadan eşleştirme yapılmaz.</p>
-          <Link to="/">Profil sekmesine git</Link>
+          <p>Şehir, bölüm, meslek, yetenek veya anahtar kelime kaydetmen yeterli. KPSS isteğe bağlıdır; puanın yoksa özel sektör ilanları yine taranır.</p>
+          <Link to="/profil">Profil sekmesine git</Link>
         </section>
       )}
 
       {running && (
         <p className="wait">
-          Kariyer Kapısı, Kamu İlan, Resmî Gazete, ÇŞB, ilan.gov.tr, İŞKUR, TÜBİTAK, LinkedIn ve Kariyer.net okunuyor. Bu bir dakika sürebilir.
+          Kariyer Kapısı, Kamu İlan, Resmî Gazete, ÇŞB, ilan.gov.tr, İŞKUR, TÜBİTAK, LinkedIn ve Kariyer.net okunuyor. Bu bir dakika sürebilir. Başka sekmeye geçsen de tarama sürer.
         </p>
       )}
 
-      {query && (
+      {query && query.status !== "RUNNING" && (
         <>
           <section className="stats">
             <div><b>{query.totalMatchCount}</b><span>Eşleşen ilan</span></div>

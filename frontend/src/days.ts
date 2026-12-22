@@ -20,7 +20,39 @@ export function isExpired(deadline: string | null): boolean {
   return daysLeft(deadline) === "Süresi geçti";
 }
 
+export function queryWhen(iso: string | null | undefined): string {
+  if (!iso) {
+    return "";
+  }
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) {
+    return "";
+  }
+  return new Intl.DateTimeFormat("tr-TR", {
+    timeZone: "Europe/Istanbul",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit"
+  }).format(date);
+}
+
 export type PublishedWindow = "" | "1d" | "7d" | "30d" | "90d" | "180d" | "365d";
+
+export const PUBLISHED_OPTIONS: { value: PublishedWindow; label: string }[] = [
+  { value: "", label: "Tümü" },
+  { value: "1d", label: "Son 24 saat" },
+  { value: "7d", label: "Son 1 hafta" },
+  { value: "30d", label: "Son 1 ay" },
+  { value: "90d", label: "Son 3 ay" },
+  { value: "180d", label: "Son 6 ay" },
+  { value: "365d", label: "Son 1 yıl" }
+];
+
+export function publishedLabel(window: string | null | undefined): string {
+  return PUBLISHED_OPTIONS.find((option) => option.value === (window ?? ""))?.label ?? "Tümü";
+}
 
 const WINDOW_DAYS: Record<Exclude<PublishedWindow, "">, number> = {
   "1d": 1,
