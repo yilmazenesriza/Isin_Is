@@ -9,6 +9,8 @@ import java.util.Optional;
 public interface JobMatchRepository extends JpaRepository<JobMatch, Long> {
     Optional<JobMatch> findByProfileIdAndJobId(Long profileId, Long jobId);
 
+    Optional<JobMatch> findByIdAndProfileId(Long id, Long profileId);
+
     List<JobMatch> findByProfileId(Long profileId);
 
     List<JobMatch> findByJobId(Long jobId);

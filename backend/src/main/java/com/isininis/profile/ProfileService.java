@@ -1,7 +1,9 @@
 package com.isininis.profile;
 
+import com.isininis.auth.CurrentUser;
 import com.isininis.domain.Enums;
 import com.isininis.domain.Profile;
+import com.isininis.domain.UserAccount;
 import com.isininis.repo.ProfileRepository;
 import com.isininis.text.TextKit;
 import com.isininis.web.ProfileRequest;
@@ -16,19 +18,23 @@ import java.util.List;
 @Service
 public class ProfileService {
     private final ProfileRepository profiles;
+    private final CurrentUser currentUser;
 
-    public ProfileService(ProfileRepository profiles) {
+    public ProfileService(ProfileRepository profiles, CurrentUser currentUser) {
         this.profiles = profiles;
+        this.currentUser = currentUser;
     }
 
     @Transactional(readOnly = true)
     public Profile current() {
-        return profiles.findTopByOrderByIdAsc().orElseGet(Profile::new);
+        UserAccount user = currentUser.require();
+        return profiles.findByUserId(user.getId()).orElseGet(Profile::new);
     }
 
     @Transactional
     public Profile save(ProfileRequest request) {
-        Profile profile = profiles.findTopByOrderByIdAsc().orElseGet(Profile::new);
+        UserAccount user = currentUser.require();
+        Profile profile = profiles.findByUserId(user.getId()).orElseGet(() -> createEmpty(user));
         profile.setFullName(clean(request.fullName(), 80));
         profile.setBirthDate(request.birthDate());
         profile.setGender(request.gender() == null ? Enums.Gender.BELIRTILMEDI : request.gender());
@@ -60,7 +66,8 @@ public class ProfileService {
 
     @Transactional(readOnly = true)
     public Profile requireReady() {
-        Profile profile = profiles.findTopByOrderByIdAsc()
+        UserAccount user = currentUser.require();
+        Profile profile = profiles.findByUserId(user.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Önce profilini kaydet."));
         boolean signal = notBlank(profile.getDepartment())
                 || profile.getKpssP1() != null || profile.getKpssP2() != null || profile.getKpssP3() != null
@@ -73,6 +80,12 @@ public class ProfileService {
             throw new IllegalArgumentException("Eşleştirme için bölüm, meslek, KPSS puanı, yetenek, programlama dili veya anahtar kelime gerekli.");
         }
         return profile;
+    }
+
+    private Profile createEmpty(UserAccount user) {
+        Profile profile = new Profile();
+        profile.setUser(user);
+        return profiles.save(profile);
     }
 
     private void validate(Profile profile) {

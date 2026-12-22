@@ -2,6 +2,13 @@ server:
   port: 8080
   tomcat:
     connection-timeout: 120s
+  servlet:
+    session:
+      cookie:
+        name: ISINIS_SESSION
+        http-only: true
+        same-site: lax
+        secure: ${SESSION_COOKIE_SECURE:false}
 
 spring:
   datasource:

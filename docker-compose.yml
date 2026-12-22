@@ -19,6 +19,9 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/isinis
       SPRING_DATASOURCE_USERNAME: isinis
       SPRING_DATASOURCE_PASSWORD: isinis
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
     depends_on:
       db:
         condition: service_healthy

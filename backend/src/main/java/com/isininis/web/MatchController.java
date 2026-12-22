@@ -58,12 +58,14 @@ public class MatchController {
     @GetMapping("/{id}")
     @Transactional(readOnly = true)
     public ApiResponses.MatchResponse one(@PathVariable Long id) {
-        JobMatch match = matches.findById(id).orElseThrow(() -> new IllegalArgumentException("İlan kaydı bulunamadı."));
-        Long latestId = queries.latest() == null ? null : queries.latest().getId();
-        Long profileId = match.getProfile() == null ? null : match.getProfile().getId();
-        if (profileId == null) {
-            return ApiResponses.MatchResponse.from(match, latestId);
+        var profile = profiles.current();
+        if (profile.getId() == null) {
+            throw new IllegalArgumentException("İlan kaydı bulunamadı.");
         }
+        JobMatch match = matches.findByIdAndProfileId(id, profile.getId())
+                .orElseThrow(() -> new IllegalArgumentException("İlan kaydı bulunamadı."));
+        Long latestId = queries.latest() == null ? null : queries.latest().getId();
+        Long profileId = profile.getId();
         List<JobMatch> siblings = matches.findByProfileId(profileId);
         for (Cluster cluster : mergeClusters(siblings)) {
             if (cluster.members.stream().anyMatch(m -> id.equals(m.getId()))) {

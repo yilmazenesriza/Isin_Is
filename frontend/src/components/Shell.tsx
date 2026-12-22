@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from "react-router-dom";
+import { useAuth } from "../auth";
 
 const links = [
   { to: "/", label: "Profil" },
@@ -7,6 +8,8 @@ const links = [
 ];
 
 export function Shell() {
+  const { user, logout } = useAuth();
+
   return (
     <div className="shell">
       <header className="top">
@@ -18,6 +21,10 @@ export function Shell() {
             </NavLink>
           ))}
         </nav>
+        <div className="account">
+          <span>{user?.email}</span>
+          <button className="ghost" type="button" onClick={() => logout()}>Çıkış</button>
+        </div>
       </header>
       <main>
         <Outlet />

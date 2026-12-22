@@ -17,9 +17,11 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 
 @Service
@@ -29,6 +31,8 @@ public class QueryService {
     private final JobMatchRepository matches;
     private final MatchStore store;
     private final List<ListingSource> sources;
+    private final ConcurrentHashMap<Long, Boolean> runningProfiles = new ConcurrentHashMap<>();
+    private final Semaphore slots = new Semaphore(2);
 
     public QueryService(ProfileService profiles, QueryRunRepository runs, JobMatchRepository matches,
                         MatchStore store, List<ListingSource> sources) {
@@ -41,9 +45,19 @@ public class QueryService {
 
     public QueryRun execute() {
         Profile profile = profiles.requireReady();
-        QueryRun run = runs.save(new QueryRun());
-        ExecutorService pool = Executors.newFixedThreadPool(Math.max(1, sources.size()));
+        if (runningProfiles.putIfAbsent(profile.getId(), Boolean.TRUE) != null) {
+            throw new IllegalArgumentException("Bu profil için tarama zaten sürüyor.");
+        }
+        if (!slots.tryAcquire()) {
+            runningProfiles.remove(profile.getId());
+            throw new IllegalArgumentException("Şu anda başka taramalar sürüyor. Biraz sonra yeniden dene.");
+        }
+        QueryRun run = new QueryRun();
+        run.setProfileId(profile.getId());
+        ExecutorService pool = null;
         try {
+            run = runs.save(run);
+            pool = Executors.newFixedThreadPool(Math.max(1, sources.size()));
             List<ListingSource> active = new ArrayList<>();
             List<Future<SourceBatch>> futures = new ArrayList<>();
             List<SourceReport> reports = new ArrayList<>();
@@ -90,16 +104,26 @@ public class QueryService {
             run.setFinishedAt(Instant.now());
             return runs.save(run);
         } catch (RuntimeException ex) {
-            run.setStatus(Enums.QueryStatus.FAILED);
-            run.setFinishedAt(Instant.now());
-            runs.save(run);
+            if (run.getId() != null) {
+                run.setStatus(Enums.QueryStatus.FAILED);
+                run.setFinishedAt(Instant.now());
+                runs.save(run);
+            }
             throw ex;
         } finally {
-            pool.shutdownNow();
+            if (pool != null) {
+                pool.shutdownNow();
+            }
+            slots.release();
+            runningProfiles.remove(profile.getId());
         }
     }
 
     public QueryRun latest() {
-        return runs.findTopByOrderByIdDesc().orElse(null);
+        Profile profile = profiles.current();
+        if (profile.getId() == null) {
+            return null;
+        }
+        return runs.findTopByProfileIdOrderByIdDesc(profile.getId()).orElse(null);
     }
 }

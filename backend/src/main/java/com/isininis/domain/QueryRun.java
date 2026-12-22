@@ -22,6 +22,8 @@ public class QueryRun {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    private Long profileId;
+
     private Instant startedAt = Instant.now();
     private Instant finishedAt;
 
@@ -36,6 +38,8 @@ public class QueryRun {
     private List<SourceReport> sources = new ArrayList<>();
 
     public Long getId() { return id; }
+    public Long getProfileId() { return profileId; }
+    public void setProfileId(Long profileId) { this.profileId = profileId; }
     public Instant getStartedAt() { return startedAt; }
     public void setStartedAt(Instant startedAt) { this.startedAt = startedAt; }
     public Instant getFinishedAt() { return finishedAt; }
