@@ -131,7 +131,7 @@ public class CriteriaMatcher {
     }
 
     private boolean addYds(List<Reason> reasons, Profile profile, String folded) {
-        Integer score = profile.getYdsScore();
+        Double score = profile.getYdsScore();
         if (score == null) {
             return false;
         }
@@ -357,7 +357,7 @@ public class CriteriaMatcher {
             return false;
         }
         Integer required = requiredKpss(folded);
-        Integer score = scoreFor(profile, folded);
+        Double score = scoreFor(profile, folded);
         if (required != null && score != null && score >= required) {
             reasons.add(new Reason("KPSS", "KPSS",
                     "KPSS en az " + required + " · puanın " + score));
@@ -373,7 +373,7 @@ public class CriteriaMatcher {
 
     private boolean blockedByKpss(Profile profile, String folded) {
         Integer required = requiredKpss(folded);
-        Integer score = scoreFor(profile, folded);
+        Double score = scoreFor(profile, folded);
         return required != null && score != null && score < required;
     }
 
@@ -398,7 +398,7 @@ public class CriteriaMatcher {
         }
     }
 
-    private Integer scoreFor(Profile profile, String folded) {
+    private Double scoreFor(Profile profile, String folded) {
         if (folded.contains("p93") || folded.contains("onlisans")) {
             return profile.getKpssOnlisans();
         }
@@ -424,8 +424,8 @@ public class CriteriaMatcher {
                 profile.getKpssOnlisans(), profile.getKpssOrtaogretim());
     }
 
-    private Integer firstNonNull(Integer... values) {
-        for (Integer value : values) {
+    private Double firstNonNull(Double... values) {
+        for (Double value : values) {
             if (value != null) {
                 return value;
             }

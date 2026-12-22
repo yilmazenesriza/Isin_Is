@@ -27,11 +27,21 @@ class CriteriaMatcherTest {
     @Test
     void dropsListingWhenKpssIsBelowTheBar() {
         Profile profile = profile();
-        profile.setKpssP3(60);
+        profile.setKpssP3(60.0);
         Decision decision = matcher.evaluate(profile, job(
                 "Uzman yardımcısı",
                 "KPSS P3 puanı 70 ve üzeri olan bilgisayar mühendisliği mezunları başvurabilir."));
         assertFalse(decision.listed());
+    }
+
+    @Test
+    void keepsDecimalKpssWhenItClearsTheBar() {
+        Profile profile = profile();
+        profile.setKpssP3(70.5);
+        Decision decision = matcher.evaluate(profile, job(
+                "Bilişim personeli",
+                "KPSS P3 70 puan şartı vardır. Bilgisayar mühendisliği mezunları değerlendirilecektir."));
+        assertTrue(decision.listed());
     }
 
     @Test
@@ -211,7 +221,7 @@ class CriteriaMatcherTest {
         profile.setPreferredCities(List.of("Ankara"));
         profile.setEducationLevel(Enums.EducationLevel.LISANS);
         profile.setDepartment("Bilgisayar Mühendisliği");
-        profile.setKpssP3(78);
+        profile.setKpssP3(78.0);
         profile.setExperienceYears(3);
         profile.setSkills(List.of("Spring Boot"));
         profile.setProgrammingLanguages(List.of("Java"));

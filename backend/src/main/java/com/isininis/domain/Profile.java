@@ -48,11 +48,11 @@ public class Profile {
     private String department;
     private String university;
     private Integer graduationYear;
-    private Integer kpssP1;
-    private Integer kpssP2;
-    private Integer kpssP3;
-    private Integer kpssOnlisans;
-    private Integer kpssOrtaogretim;
+    private Double kpssP1;
+    private Double kpssP2;
+    private Double kpssP3;
+    private Double kpssOnlisans;
+    private Double kpssOrtaogretim;
     private Integer experienceYears;
 
     @Column(length = 2000)
@@ -62,8 +62,8 @@ public class Profile {
     @Column(columnDefinition = "jsonb")
     private List<String> occupations = new ArrayList<>();
 
-    private Integer ydsScore;
-    private Integer alesScore;
+    private Double ydsScore;
+    private Double alesScore;
 
     /** Sürücü belgesi sınıfları (A, B, C…). null = bilinmiyor; boş liste = ehliyet yok. */
     @JdbcTypeCode(SqlTypes.JSON)
@@ -108,26 +108,26 @@ public class Profile {
     public void setUniversity(String university) { this.university = university; }
     public Integer getGraduationYear() { return graduationYear; }
     public void setGraduationYear(Integer graduationYear) { this.graduationYear = graduationYear; }
-    public Integer getKpssP1() { return kpssP1; }
-    public void setKpssP1(Integer kpssP1) { this.kpssP1 = kpssP1; }
-    public Integer getKpssP2() { return kpssP2; }
-    public void setKpssP2(Integer kpssP2) { this.kpssP2 = kpssP2; }
-    public Integer getKpssP3() { return kpssP3; }
-    public void setKpssP3(Integer kpssP3) { this.kpssP3 = kpssP3; }
-    public Integer getKpssOnlisans() { return kpssOnlisans; }
-    public void setKpssOnlisans(Integer kpssOnlisans) { this.kpssOnlisans = kpssOnlisans; }
-    public Integer getKpssOrtaogretim() { return kpssOrtaogretim; }
-    public void setKpssOrtaogretim(Integer kpssOrtaogretim) { this.kpssOrtaogretim = kpssOrtaogretim; }
+    public Double getKpssP1() { return kpssP1; }
+    public void setKpssP1(Double kpssP1) { this.kpssP1 = kpssP1; }
+    public Double getKpssP2() { return kpssP2; }
+    public void setKpssP2(Double kpssP2) { this.kpssP2 = kpssP2; }
+    public Double getKpssP3() { return kpssP3; }
+    public void setKpssP3(Double kpssP3) { this.kpssP3 = kpssP3; }
+    public Double getKpssOnlisans() { return kpssOnlisans; }
+    public void setKpssOnlisans(Double kpssOnlisans) { this.kpssOnlisans = kpssOnlisans; }
+    public Double getKpssOrtaogretim() { return kpssOrtaogretim; }
+    public void setKpssOrtaogretim(Double kpssOrtaogretim) { this.kpssOrtaogretim = kpssOrtaogretim; }
     public Integer getExperienceYears() { return experienceYears; }
     public void setExperienceYears(Integer experienceYears) { this.experienceYears = experienceYears; }
     public String getExperienceSummary() { return experienceSummary; }
     public void setExperienceSummary(String experienceSummary) { this.experienceSummary = experienceSummary; }
     public List<String> getOccupations() { return occupations; }
     public void setOccupations(List<String> occupations) { this.occupations = occupations; }
-    public Integer getYdsScore() { return ydsScore; }
-    public void setYdsScore(Integer ydsScore) { this.ydsScore = ydsScore; }
-    public Integer getAlesScore() { return alesScore; }
-    public void setAlesScore(Integer alesScore) { this.alesScore = alesScore; }
+    public Double getYdsScore() { return ydsScore; }
+    public void setYdsScore(Double ydsScore) { this.ydsScore = ydsScore; }
+    public Double getAlesScore() { return alesScore; }
+    public void setAlesScore(Double alesScore) { this.alesScore = alesScore; }
     public List<String> getLicenses() { return licenses; }
     public void setLicenses(List<String> licenses) { this.licenses = licenses; }
     public List<String> getSkills() { return skills; }

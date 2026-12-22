@@ -109,11 +109,14 @@ public class ProfileService {
         }
     }
 
-    private Integer score(Integer value, String label) {
-        if (value != null && (value < 0 || value > 100)) {
+    private Double score(Double value, String label) {
+        if (value == null) {
+            return null;
+        }
+        if (value < 0 || value > 100) {
             throw new IllegalArgumentException(label + " 0 ile 100 arasında olmalı.");
         }
-        return value;
+        return Math.round(value * 100_000d) / 100_000d;
     }
 
     private Integer years(Integer value) {

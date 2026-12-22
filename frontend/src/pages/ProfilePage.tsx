@@ -5,6 +5,7 @@ import { useAuth } from "../auth";
 import { CITIES, DEPARTMENTS, KEYWORDS, LICENSE_CLASSES, OCCUPATIONS, SKILLS } from "../catalog";
 import { loadProfileDraft, saveProfileDraft } from "../draft";
 import { registerPath } from "../next";
+import { decimalValue, integerValue, sanitizeDecimal, sanitizeInteger } from "../numbers";
 import { EMPTY_PROFILE, type EducationLevel, type Profile, type Target } from "../types";
 
 export function ProfilePage() {
@@ -16,6 +17,7 @@ export function ProfilePage() {
   const [saving, setSaving] = useState(false);
   const [cityPick, setCityPick] = useState("");
   const [ready, setReady] = useState(false);
+  const [numberDrafts, setNumberDrafts] = useState<Partial<Record<NumberKey, string>>>({});
 
   useEffect(() => {
     if (loading) return;
@@ -26,7 +28,10 @@ export function ProfilePage() {
       return;
     }
     api.profile()
-      .then(setProfile)
+      .then((next) => {
+        setProfile(next);
+        setNumberDrafts({});
+      })
       .catch((err: Error) => setError(err.message))
       .finally(() => setReady(true));
   }, [user, loading]);
@@ -50,6 +55,7 @@ export function ProfilePage() {
       }
       const saved = await api.saveProfile(profile);
       setProfile(saved);
+      setNumberDrafts({});
       setMessage("Profil kaydedildi. Sorgulama sekmesinden ilanları tarayabilirsin.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Kayıt olmadı.");
@@ -58,8 +64,30 @@ export function ProfilePage() {
     }
   }
 
-  function numberField(key: keyof Profile, value: string) {
-    setProfile((current) => ({ ...current, [key]: value === "" ? null : Number(value) }));
+  function shownNumber(key: NumberKey, value: number | null) {
+    return numberDrafts[key] ?? (value == null ? "" : String(value));
+  }
+
+  function decimalField(key: ScoreKey, raw: string) {
+    const next = sanitizeDecimal(raw);
+    setNumberDrafts((current) => ({ ...current, [key]: next }));
+    setProfile((current) => ({ ...current, [key]: decimalValue(next) }));
+  }
+
+  function integerField(key: IntegerKey, raw: string) {
+    const next = sanitizeInteger(raw);
+    setNumberDrafts((current) => ({ ...current, [key]: next }));
+    setProfile((current) => ({ ...current, [key]: integerValue(next) }));
+  }
+
+  function settleInteger(key: IntegerKey) {
+    const raw = numberDrafts[key];
+    if (raw == null) {
+      return;
+    }
+    const value = integerValue(raw);
+    setNumberDrafts((current) => ({ ...current, [key]: value == null ? "" : String(value) }));
+    setProfile((current) => ({ ...current, [key]: value }));
   }
 
   function addCity() {
@@ -162,14 +190,14 @@ export function ProfilePage() {
             </datalist>
           </label>
           <label>Üniversite<input value={profile.university} onChange={(event) => setProfile((current) => ({ ...current, university: event.target.value }))} /></label>
-          <label>Mezuniyet yılı<input inputMode="numeric" value={profile.graduationYear ?? ""} onChange={(event) => numberField("graduationYear", event.target.value)} /></label>
-          <label>KPSS P1<input inputMode="numeric" value={profile.kpssP1 ?? ""} onChange={(event) => numberField("kpssP1", event.target.value)} /></label>
-          <label>KPSS P2<input inputMode="numeric" value={profile.kpssP2 ?? ""} onChange={(event) => numberField("kpssP2", event.target.value)} /></label>
-          <label>KPSS P3<input inputMode="numeric" value={profile.kpssP3 ?? ""} onChange={(event) => numberField("kpssP3", event.target.value)} /></label>
-          <label>Önlisans P93<input inputMode="numeric" value={profile.kpssOnlisans ?? ""} onChange={(event) => numberField("kpssOnlisans", event.target.value)} /></label>
-          <label>Ortaöğretim P94<input inputMode="numeric" value={profile.kpssOrtaogretim ?? ""} onChange={(event) => numberField("kpssOrtaogretim", event.target.value)} /></label>
-          <label>YDS / e-YDS / YÖKDİL<input inputMode="numeric" value={profile.ydsScore ?? ""} onChange={(event) => numberField("ydsScore", event.target.value)} /></label>
-          <label>ALES<input inputMode="numeric" value={profile.alesScore ?? ""} onChange={(event) => numberField("alesScore", event.target.value)} /></label>
+          <label>Mezuniyet yılı<input inputMode="numeric" value={shownNumber("graduationYear", profile.graduationYear)} onChange={(event) => integerField("graduationYear", event.target.value)} onBlur={() => settleInteger("graduationYear")} /></label>
+          <label>KPSS P1<input inputMode="decimal" value={shownNumber("kpssP1", profile.kpssP1)} onChange={(event) => decimalField("kpssP1", event.target.value)} /></label>
+          <label>KPSS P2<input inputMode="decimal" value={shownNumber("kpssP2", profile.kpssP2)} onChange={(event) => decimalField("kpssP2", event.target.value)} /></label>
+          <label>KPSS P3<input inputMode="decimal" value={shownNumber("kpssP3", profile.kpssP3)} onChange={(event) => decimalField("kpssP3", event.target.value)} /></label>
+          <label>Önlisans P93<input inputMode="decimal" value={shownNumber("kpssOnlisans", profile.kpssOnlisans)} onChange={(event) => decimalField("kpssOnlisans", event.target.value)} /></label>
+          <label>Ortaöğretim P94<input inputMode="decimal" value={shownNumber("kpssOrtaogretim", profile.kpssOrtaogretim)} onChange={(event) => decimalField("kpssOrtaogretim", event.target.value)} /></label>
+          <label>YDS / e-YDS / YÖKDİL<input inputMode="decimal" value={shownNumber("ydsScore", profile.ydsScore)} onChange={(event) => decimalField("ydsScore", event.target.value)} /></label>
+          <label>ALES<input inputMode="decimal" value={shownNumber("alesScore", profile.alesScore)} onChange={(event) => decimalField("alesScore", event.target.value)} /></label>
           <fieldset className="span license-box">
             <legend>Sürücü belgesi</legend>
             <div className="license-row">
@@ -203,7 +231,7 @@ export function ProfilePage() {
       <section className="panel">
         <h2>Deneyim ve yetenekler</h2>
         <div className="grid">
-          <label>Deneyim (yıl)<input inputMode="numeric" value={profile.experienceYears ?? ""} onChange={(event) => numberField("experienceYears", event.target.value)} /></label>
+          <label>Deneyim (yıl)<input inputMode="numeric" value={shownNumber("experienceYears", profile.experienceYears)} onChange={(event) => integerField("experienceYears", event.target.value)} onBlur={() => settleInteger("experienceYears")} /></label>
           <label className="span">Deneyim özeti
             <textarea
               rows={4}
@@ -233,6 +261,10 @@ export function ProfilePage() {
     </form>
   );
 }
+
+type ScoreKey = "kpssP1" | "kpssP2" | "kpssP3" | "kpssOnlisans" | "kpssOrtaogretim" | "ydsScore" | "alesScore";
+type IntegerKey = "graduationYear" | "experienceYears";
+type NumberKey = ScoreKey | IntegerKey;
 
 function SuggestChips({ label, values, onChange, placeholder, suggestions, hint }: {
   label: string;
