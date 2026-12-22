@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../api";
 import { JobCard } from "../components/JobCard";
+import { isExpired } from "../days";
 import { SOURCE_LABEL, type JobSource, type Match, type Sector } from "../types";
 
 const sources: Array<JobSource | ""> = [
@@ -49,6 +50,7 @@ export function JobsPage() {
   const visible = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase("tr");
     return matches
+      .filter((match) => !isExpired(match.job.deadline))
       .filter((match) => {
         if (!city) return true;
         if (city === "İstanbul (tümü)") return isIstanbulCity(match.job.city);

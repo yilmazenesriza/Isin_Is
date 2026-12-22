@@ -170,6 +170,28 @@ class CriteriaMatcherTest {
     }
 
     @Test
+    void dropsListingOutsidePreferredCities() {
+        Profile profile = profile();
+        profile.setPreferredCities(List.of("İstanbul", "Bursa"));
+        Decision decision = matcher.evaluate(profile, job(
+                "Java geliştirici",
+                "Ankara ofisinde Java ve Spring Boot ile çalışacak ekip arkadaşı arıyoruz.",
+                "Ankara"));
+        assertFalse(decision.listed());
+    }
+
+    @Test
+    void keepsListingInAPreferredCity() {
+        Profile profile = profile();
+        profile.setPreferredCities(List.of("İstanbul", "Bursa"));
+        Decision decision = matcher.evaluate(profile, job(
+                "Java geliştirici",
+                "İstanbul ofisinde Java ve Spring Boot ile çalışacak ekip arkadaşı arıyoruz.",
+                "İstanbul(Asya)"));
+        assertTrue(decision.listed());
+    }
+
+    @Test
     void keepsListingWhenAnnouncementMentionsGenderAndFlagsReview() {
         Decision decision = matcher.evaluate(profile(), job(
                 "Java geliştirici",
@@ -199,7 +221,11 @@ class CriteriaMatcherTest {
     }
 
     private FetchedJob job(String title, String summary) {
-        return new FetchedJob(Enums.JobSource.KARIYER_NET, "1", title, "Örnek", "Ankara",
+        return job(title, summary, "Ankara");
+    }
+
+    private FetchedJob job(String title, String summary, String city) {
+        return new FetchedJob(Enums.JobSource.KARIYER_NET, "1", title, "Örnek", city,
                 "https://example.test", null, null, summary, Enums.Sector.OZEL, false);
     }
 }

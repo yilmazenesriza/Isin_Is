@@ -99,7 +99,7 @@ public class QueryService {
             }
             run.setSources(new ArrayList<>(reports));
             run.setNewMatchCount(saved.freshCount());
-            run.setTotalMatchCount((int) matches.countByProfileId(profile.getId()));
+            run.setTotalMatchCount((int) matches.countOpenByProfileId(profile.getId(), Deadlines.today()));
             run.setStatus(Enums.QueryStatus.DONE);
             run.setFinishedAt(Instant.now());
             return runs.save(run);

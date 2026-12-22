@@ -79,14 +79,15 @@ public class IskurSource implements ListingSource {
 
     private int fetchKamuMemur(PageClient client, Profile profile, Map<String, FetchedJob> jobs) throws Exception {
         Set<String> cities = new LinkedHashSet<>();
-        if (profile.getCity() != null && !profile.getCity().isBlank()) {
-            cities.add(profile.getCity());
-        }
-        if (profile.getPreferredCities() != null) {
+        if (profile.getPreferredCities() != null && !profile.getPreferredCities().isEmpty()) {
             cities.addAll(profile.getPreferredCities());
+        } else {
+            if (profile.getCity() != null && !profile.getCity().isBlank()) {
+                cities.add(profile.getCity());
+            }
+            cities.add("Ankara");
+            cities.add("İstanbul");
         }
-        cities.add("Ankara");
-        cities.add("İstanbul");
         int before = jobs.size();
         for (String city : cities) {
             if (city == null || city.isBlank()) {

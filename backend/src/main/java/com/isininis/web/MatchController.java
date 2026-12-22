@@ -4,9 +4,11 @@ import com.isininis.domain.Enums;
 import com.isininis.domain.JobMatch;
 import com.isininis.domain.JobPosting;
 import com.isininis.profile.ProfileService;
+import com.isininis.query.Deadlines;
 import com.isininis.query.ListingIdentity;
 import com.isininis.query.QueryService;
 import com.isininis.repo.JobMatchRepository;
+import com.isininis.text.Cities;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -45,6 +47,8 @@ public class MatchController {
         }
         Long latestId = queries.latest() == null ? null : queries.latest().getId();
         List<JobMatch> all = matches.findByProfileId(profile.getId()).stream()
+                .filter(match -> Deadlines.stillOpen(match.getJob().getDeadline()))
+                .filter(match -> allowedCity(profile, match.getJob()))
                 .sorted(Comparator.comparingInt(JobMatch::getScore).reversed()
                         .thenComparing(JobMatch::getLastSeenAt, Comparator.nullsLast(Comparator.reverseOrder())))
                 .toList();
@@ -64,9 +68,15 @@ public class MatchController {
         }
         JobMatch match = matches.findByIdAndProfileId(id, profile.getId())
                 .orElseThrow(() -> new IllegalArgumentException("İlan kaydı bulunamadı."));
+        if (!Deadlines.stillOpen(match.getJob().getDeadline()) || !allowedCity(profile, match.getJob())) {
+            throw new IllegalArgumentException("İlan kaydı bulunamadı.");
+        }
         Long latestId = queries.latest() == null ? null : queries.latest().getId();
         Long profileId = profile.getId();
-        List<JobMatch> siblings = matches.findByProfileId(profileId);
+        List<JobMatch> siblings = matches.findByProfileId(profileId).stream()
+                .filter(item -> Deadlines.stillOpen(item.getJob().getDeadline()))
+                .filter(item -> allowedCity(profile, item.getJob()))
+                .toList();
         for (Cluster cluster : mergeClusters(siblings)) {
             if (cluster.members.stream().anyMatch(m -> id.equals(m.getId()))) {
                 return toResponse(cluster, latestId);
@@ -117,6 +127,14 @@ public class MatchController {
             links.add(new ApiResponses.SourceLinkResponse(entry.getKey(), entry.getValue()));
         }
         return links;
+    }
+
+    private boolean allowedCity(com.isininis.domain.Profile profile, JobPosting job) {
+        String text = (job.getTitle() == null ? "" : job.getTitle()) + "\n"
+                + (job.getOrganization() == null ? "" : job.getOrganization()) + "\n"
+                + (job.getCity() == null ? "" : job.getCity()) + "\n"
+                + (job.getSummary() == null ? "" : job.getSummary());
+        return Cities.allowed(profile.getPreferredCities(), job.getCity(), text);
     }
 
     private boolean matchesSource(Cluster cluster, String source) {

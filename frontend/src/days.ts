@@ -15,3 +15,7 @@ export function daysLeft(deadline: string | null): string | null {
   }
   return `${days} gün kaldı`;
 }
+
+export function isExpired(deadline: string | null): boolean {
+  return daysLeft(deadline) === "Süresi geçti";
+}

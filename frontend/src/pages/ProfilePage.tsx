@@ -125,7 +125,7 @@ export function ProfilePage() {
               </select>
               <button type="button" className="ghost" onClick={addCity} disabled={!cityPick}>Ekle</button>
             </span>
-            <small>Diğer illerdeki ilanlar da gelir; tercihlerin sıralamada öne çıkar.</small>
+            <small>Yalnız seçtiğin illerdeki ilanlar taranır ve eşleşen ilanlara gelir. Boş bırakırsan tüm iller gelir.</small>
           </label>
           <SuggestChips
             label="Meslekler"

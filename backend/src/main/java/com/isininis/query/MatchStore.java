@@ -76,6 +76,12 @@ public class MatchStore {
             if (legacyKkPosition(posting.getSource(), posting.getExternalId())) {
                 continue;
             }
+            if (!Deadlines.stillOpen(posting.getDeadline())) {
+                continue;
+            }
+            if (!Cities.allowed(profile.getPreferredCities(), posting.getCity(), postingText(posting))) {
+                continue;
+            }
             if (!used.add(posting.getId())) {
                 continue;
             }
@@ -125,6 +131,13 @@ public class MatchStore {
             posting.setFirstSeenAt(now);
         }
         return postings.save(posting);
+    }
+
+    private String postingText(JobPosting posting) {
+        return (posting.getTitle() == null ? "" : posting.getTitle()) + "\n"
+                + (posting.getOrganization() == null ? "" : posting.getOrganization()) + "\n"
+                + (posting.getCity() == null ? "" : posting.getCity()) + "\n"
+                + (posting.getSummary() == null ? "" : posting.getSummary());
     }
 
     private FetchedJob toFetched(JobPosting posting) {

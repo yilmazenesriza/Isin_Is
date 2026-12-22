@@ -1,5 +1,6 @@
 package com.isininis.text;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public final class Cities {
@@ -78,10 +79,77 @@ public final class Cities {
             return null;
         }
         for (String city : preferred) {
-            if (city != null && TextKit.containsTerm(text, city)) {
+            if (city != null && mentions(text, city)) {
                 return city.trim();
             }
         }
         return null;
+    }
+
+    public static boolean allowed(List<String> preferredCities, String city, String text) {
+        List<String> preferred = clean(preferredCities);
+        if (preferred.isEmpty()) {
+            return true;
+        }
+        String normalized = normalize(city);
+        if (normalized != null && !normalized.isBlank() && !nationwide(normalized)) {
+            return preferred.stream().anyMatch(item -> samePlace(item, normalized));
+        }
+        String hay = text == null ? "" : text;
+        if (findMentioned(hay, preferred) != null) {
+            return true;
+        }
+        return findMentioned(hay, ALL) == null;
+    }
+
+    public static boolean samePlace(String left, String right) {
+        String a = root(left);
+        String b = root(right);
+        return a != null && a.equals(b);
+    }
+
+    private static boolean nationwide(String city) {
+        String folded = TextKit.fold(city).replace("*", " ").replaceAll("\\s+", " ").trim();
+        return folded.equals("turkiye")
+                || folded.equals("turkey")
+                || folded.contains("tum turkiye")
+                || folded.contains("cesitli")
+                || folded.contains("remote")
+                || folded.contains("uzaktan")
+                || folded.contains("hybrid");
+    }
+
+    private static boolean mentions(String text, String city) {
+        if (text == null || city == null || city.isBlank()) {
+            return false;
+        }
+        if (TextKit.containsTerm(text, city)) {
+            return true;
+        }
+        return TextKit.fold(city).contains("istanbul") && TextKit.fold(text).contains("istanbul");
+    }
+
+    private static String root(String city) {
+        String normalized = normalize(city);
+        if (normalized == null) {
+            return null;
+        }
+        if (TextKit.fold(normalized).contains("istanbul")) {
+            return "İstanbul";
+        }
+        return normalized;
+    }
+
+    private static List<String> clean(List<String> cities) {
+        List<String> preferred = new ArrayList<>();
+        if (cities == null) {
+            return preferred;
+        }
+        for (String city : cities) {
+            if (city != null && !city.isBlank()) {
+                preferred.add(city.trim());
+            }
+        }
+        return preferred;
     }
 }

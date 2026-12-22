@@ -31,6 +31,9 @@ public class CriteriaMatcher {
         if (folded.contains("iptal edil")) {
             return Decision.none();
         }
+        if (!Cities.allowed(profile.getPreferredCities(), job.city(), hay)) {
+            return Decision.none();
+        }
 
         List<Reason> reasons = new ArrayList<>();
         if (blockedByAge(profile, folded)
