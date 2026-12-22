@@ -31,9 +31,9 @@ public class LinkedInSource implements ListingSource {
 
     @Override
     public SourceBatch fetch(Profile profile) {
-        List<String> terms = SearchTerms.linkedIn(profile, 3);
+        List<String> terms = SearchTerms.linkedIn(profile, 5);
         if (terms.isEmpty()) {
-            return SourceBatch.empty("LinkedIn için yetenek, dil veya anahtar kelime gerekli.");
+            return SourceBatch.empty("LinkedIn için meslek, yetenek, anahtar kelime veya deneyim özeti gerekli.");
         }
         try {
             PageClient client = new PageClient();
@@ -43,7 +43,7 @@ public class LinkedInSource implements ListingSource {
                 String term = terms.get(i);
                 try {
                     if (i > 0) {
-                        Thread.sleep(1600);
+                        Thread.sleep(2200);
                     }
                     String url = "https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords="
                             + PageClient.encode(term)

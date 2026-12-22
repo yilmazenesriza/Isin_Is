@@ -61,7 +61,7 @@ public class IskurSource implements ListingSource {
             if (profile.getTarget() != Enums.Target.KAMU) {
                 acikOzel = fetchAcikIs(client, profile, jobs, false);
             }
-            List<String> meslekler = SearchTerms.occupations(profile, 4);
+            List<String> meslekler = SearchTerms.occupations(profile, 5);
             String message = "İŞKUR: kamu memur listesi " + memurCount
                     + ", açık iş (kamu) " + acikKamu
                     + ", açık iş (özel) " + acikOzel + " ilan okundu.";
@@ -189,9 +189,9 @@ public class IskurSource implements ListingSource {
     }
 
     private int fetchAcikIs(PageClient client, Profile profile, Map<String, FetchedJob> jobs, boolean kamu) throws Exception {
-        List<String> terms = SearchTerms.occupations(profile, 4);
+        List<String> terms = SearchTerms.occupations(profile, 5);
         if (terms.isEmpty()) {
-            terms = SearchTerms.from(profile, 4);
+            terms = SearchTerms.from(profile, 5);
         }
         if (terms.isEmpty()) {
             return 0;

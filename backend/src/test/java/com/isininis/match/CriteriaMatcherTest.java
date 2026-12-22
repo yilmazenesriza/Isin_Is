@@ -202,6 +202,22 @@ class CriteriaMatcherTest {
     }
 
     @Test
+    void listsWhenExperienceSummaryTermAppearsInThePosting() {
+        Profile profile = profile();
+        profile.setSkills(List.of());
+        profile.setProgrammingLanguages(List.of());
+        profile.setKeywords(List.of());
+        profile.setDepartment("");
+        profile.setExperienceSummary("Sisoft üzerinde Full Stack Java Developer olarak çalıştım.");
+        Decision decision = matcher.evaluate(profile, job(
+                "Uygulama uzmanı",
+                "Ankara ofisinde Sisoft hastane bilgi sistemi deneyimi olan ekip arkadaşı arıyoruz."));
+        assertTrue(decision.listed());
+        assertTrue(decision.reasons().stream().anyMatch(reason ->
+                reason.code().equals("DENEYIM") && reason.detail().contains("Sisoft")));
+    }
+
+    @Test
     void keepsListingWhenAnnouncementMentionsGenderAndFlagsReview() {
         Decision decision = matcher.evaluate(profile(), job(
                 "Java geliştirici",

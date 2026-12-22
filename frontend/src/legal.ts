@@ -293,7 +293,7 @@ export const deletionDoc: LegalDoc = {
     {
       title: "Siteye giremiyorsan",
       paragraphs: [
-        "Hesabındaki e-posta adresinden isinis@isinis.com.tr adresine veya Cumhuriyet Mah. 1337. Sk. No:10/5 Tüküçoğlu Apt. Altınordu/ORDU adresine “Hesap silme talebi” konusuyla yaz. Talebini açıkça belirt. Şifre veya kimlik belgesi gönderme.",
+        "Hesabındaki e-posta adresinden isinis@isinis.com.tr adresine “Hesap silme talebi” konusuyla yaz. Talebini açıkça belirt. Şifre veya kimlik belgesi gönderme.",
         "Talepler en geç 30 gün içinde sonuçlandırılır."
       ]
     },

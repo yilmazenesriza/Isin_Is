@@ -13,14 +13,23 @@ public final class SearchTerms {
             "html", "css", "git", "github", "gitlab", "maven", "gradle", "bootstrap",
             "cursor", "claude", "sql", "junit", "junit5"
     );
+    private static final Set<String> SUMMARY_STOP = Set.of(
+            "olarak", "yaptim", "gorev", "yillik", "firma", "firmasi", "firmasin", "firmasinda",
+            "calistim", "calisiyorum", "deneyim", "deneyimi", "ozet", "icin", "gibi", "daha",
+            "olan", "oldu", "sonra", "once", "veya", "ile", "bir", "bu", "da", "de",
+            "yil", "sene", "ay", "ve", "the", "and", "for", "with", "from",
+            "uzerinde", "gorevde"
+    );
 
     private SearchTerms() {}
 
     public static List<String> from(Profile profile, int limit) {
         Set<String> terms = new LinkedHashSet<>();
-        addDistinctive(terms, profile.getOccupations(), 6);
-        addDistinctive(terms, profile.skillSignals(), 6);
-        addDistinctive(terms, profile.getKeywords(), 3);
+        addDistinctive(terms, profile.getOccupations(), 8);
+        addDistinctive(terms, profile.skillSignals(), 12);
+        addDistinctive(terms, profile.getKeywords(), 10);
+        addDistinctive(terms, experience(profile), 6);
+        addDepartment(terms, profile);
         addRoleWords(terms, profile);
         return clip(terms, limit);
     }
@@ -28,40 +37,81 @@ public final class SearchTerms {
     /** LinkedIn başlıkları çoğu zaman meslek unvanı yerine Java, Full Stack gibi kelimeler kullanır. */
     public static List<String> linkedIn(Profile profile, int limit) {
         Set<String> terms = new LinkedHashSet<>();
-        addDistinctive(terms, profile.skillSignals(), 4);
-        addDistinctive(terms, profile.getKeywords(), 3);
+        addDistinctive(terms, profile.getKeywords(), 6);
+        addDistinctive(terms, profile.skillSignals(), 8);
+        addDistinctive(terms, experience(profile), 4);
         addDistinctive(terms, profile.getOccupations(), 4);
+        addDepartment(terms, profile);
         addRoleWords(terms, profile);
         return clip(terms, limit);
     }
 
-    private static List<String> clip(Set<String> terms, int limit) {
-        List<String> list = new ArrayList<>();
-        for (String term : terms) {
-            if (list.size() >= limit) {
-                break;
-            }
-            list.add(term);
-        }
-        return list;
-    }
-
-    /** İŞKUR Meslek alanı: önce kayıtlı meslekler, yoksa bölüm/rol kelimeleri. */
+    /** İŞKUR Meslek alanı: meslek, yetenek, anahtar kelime ve deneyim özeti. */
     public static List<String> occupations(Profile profile, int limit) {
         Set<String> terms = new LinkedHashSet<>();
-        addDistinctive(terms, profile.getOccupations(), limit);
-        if (terms.isEmpty() && profile.getDepartment() != null && !profile.getDepartment().isBlank()) {
-            terms.add(profile.getDepartment().trim());
+        addDistinctive(terms, profile.getOccupations(), 6);
+        addDistinctive(terms, profile.skillSignals(), 6);
+        addDistinctive(terms, profile.getKeywords(), 6);
+        addDistinctive(terms, experience(profile), 4);
+        addDepartment(terms, profile);
+        addRoleWords(terms, profile);
+        return clip(terms, limit);
+    }
+
+    public static List<String> experience(Profile profile) {
+        String summary = profile == null ? null : profile.getExperienceSummary();
+        if (summary == null || summary.isBlank()) {
+            return List.of();
         }
-        if (terms.size() < limit) {
-            addDistinctive(terms, profile.skillSignals(), limit);
+        Set<String> terms = new LinkedHashSet<>();
+        addMentioned(terms, summary, profile.skillSignals());
+        addMentioned(terms, summary, profile.getKeywords());
+        addMentioned(terms, summary, profile.getOccupations());
+        addMentioned(terms, summary, profile.getProgrammingLanguages());
+        int extra = 0;
+        for (String token : summary.split("[^\\p{L}\\p{N}+#]+")) {
+            if (extra >= 3) {
+                break;
+            }
+            String trimmed = token.trim();
+            String folded = TextKit.fold(trimmed);
+            if (folded.length() < 5 || NOISY.contains(folded) || SUMMARY_STOP.contains(folded)) {
+                continue;
+            }
+            if (containsFolded(terms, folded)) {
+                continue;
+            }
+            terms.add(trimmed);
+            extra++;
         }
-        if (terms.size() < limit) {
-            addDistinctive(terms, profile.getKeywords(), limit);
+        return new ArrayList<>(terms);
+    }
+
+    private static void addDepartment(Set<String> terms, Profile profile) {
+        if (profile.getDepartment() == null || profile.getDepartment().isBlank()) {
+            return;
         }
-        if (terms.size() < limit) {
-            addRoleWords(terms, profile);
+        String department = profile.getDepartment().trim();
+        if (TextKit.fold(department).length() >= 4) {
+            terms.add(department);
         }
+    }
+
+    private static void addMentioned(Set<String> terms, String summary, List<String> values) {
+        if (values == null) {
+            return;
+        }
+        for (String value : values) {
+            if (value == null || value.isBlank()) {
+                continue;
+            }
+            if (TextKit.containsTerm(summary, value.trim())) {
+                terms.add(value.trim());
+            }
+        }
+    }
+
+    private static List<String> clip(Set<String> terms, int limit) {
         List<String> list = new ArrayList<>();
         for (String term : terms) {
             if (list.size() >= limit) {
@@ -119,7 +169,7 @@ public final class SearchTerms {
         if (profile.getKeywords() == null) {
             return;
         }
-        addDistinctive(terms, profile.getKeywords(), 3);
+        addDistinctive(terms, profile.getKeywords(), 8);
         for (String keyword : profile.getKeywords()) {
             String folded = TextKit.fold(keyword);
             if (folded.contains("full") && folded.contains("stack")) {

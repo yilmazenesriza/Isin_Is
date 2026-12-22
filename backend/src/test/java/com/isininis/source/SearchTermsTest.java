@@ -10,16 +10,40 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SearchTermsTest {
     @Test
-    void linkedInPrefersSkillsAndKeywordsOverOccupationTitles() {
+    void linkedInPrefersKeywordsAndSkillsOverOccupationTitles() {
+        Profile profile = filledProfile();
+
+        List<String> terms = SearchTerms.linkedIn(profile, 5);
+
+        assertEquals(List.of("Backend", "Frontend", "Full Stack", "Fullstack", "Developer"), terms);
+        assertTrue(SearchTerms.from(profile, 3).contains("Yazılım Geliştirme Uzmanı"));
+    }
+
+    @Test
+    void kariyerSearchKeepsSkillsKeywordsAndExperienceSummary() {
+        Profile profile = filledProfile();
+        profile.setExperienceSummary("Sisoft Sağlık Bilgi Sistemleri firmasında 3 yıl Full Stack Java Developer olarak görev yaptım.");
+
+        List<String> terms = SearchTerms.from(profile, 24);
+
+        assertTrue(terms.contains("Yazılım Geliştirme Uzmanı"));
+        assertTrue(terms.contains("PostgreSQL"));
+        assertTrue(terms.contains("Docker"));
+        assertTrue(terms.contains("Backend"));
+        assertTrue(terms.contains("HBYS"));
+        assertTrue(terms.contains("Sisoft"));
+        assertTrue(terms.contains("Java"));
+        assertTrue(SearchTerms.experience(profile).contains("Full Stack"));
+        assertTrue(SearchTerms.experience(profile).contains("Java"));
+        assertTrue(SearchTerms.experience(profile).stream().noneMatch(term -> term.endsWith(".")));
+    }
+
+    private Profile filledProfile() {
         Profile profile = new Profile();
         profile.setOccupations(List.of("Yazılım Geliştirme Uzmanı", "Elektrik-Elektronik Mühendisi", "Bilgisayar Mühendisi"));
-        profile.setSkills(List.of("Java", "Spring Boot", "HTML"));
-        profile.setKeywords(List.of("Full Stack", "Backend"));
+        profile.setSkills(List.of("Java", "JavaScript", "Oracle", "PostgreSQL", "HTML", "CSS", "JUnit5", "Docker", "Linux", "Jenkins", "Spring Boot", "Spring", "React"));
+        profile.setKeywords(List.of("Backend", "Frontend", "Full Stack", "Fullstack", "Developer", "Yazılım", "Geliştirme", "Software", "HBYS"));
         profile.setDepartment("Bilgisayar Mühendisliği");
-
-        List<String> terms = SearchTerms.linkedIn(profile, 3);
-
-        assertEquals(List.of("Java", "Spring Boot", "Full Stack"), terms);
-        assertTrue(SearchTerms.from(profile, 3).contains("Yazılım Geliştirme Uzmanı"));
+        return profile;
     }
 }

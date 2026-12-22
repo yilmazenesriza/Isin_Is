@@ -205,7 +205,7 @@ export function QueryPage() {
 
       {running && (
         <p className="wait">
-          Kariyer Kapısı, Kamu İlan, Resmî Gazete, ÇŞB, ilan.gov.tr, İŞKUR, TÜBİTAK, LinkedIn ve Kariyer.net okunuyor. Bu bir dakika sürebilir. Başka sekmeye geçsen de tarama sürer.
+          Kariyer Kapısı, Kamu İlan, Resmî Gazete, ÇŞB, ilan.gov.tr, İŞKUR, TÜBİTAK, LinkedIn ve Kariyer.net okunuyor. Bu iki dakika sürebilir. Başka sekmeye geçsen de tarama sürer.
         </p>
       )}
 

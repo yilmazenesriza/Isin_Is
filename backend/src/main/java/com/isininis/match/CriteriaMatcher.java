@@ -3,6 +3,7 @@ package com.isininis.match;
 import com.isininis.domain.Enums;
 import com.isininis.domain.Profile;
 import com.isininis.source.FetchedJob;
+import com.isininis.source.SearchTerms;
 import com.isininis.text.Cities;
 import com.isininis.text.TextKit;
 import com.isininis.text.TurkishDates;
@@ -47,13 +48,14 @@ public class CriteriaMatcher {
         boolean department = addDepartment(reasons, profile, hay);
         int occupationHits = addOccupationReasons(reasons, profile, hay);
         int keywordHits = addTermReasons(reasons, "KELIME", profile.getKeywords(), hay, "ilanında geçiyor", claimedTerms);
+        int summaryHits = addTermReasons(reasons, "DENEYIM", SearchTerms.experience(profile), hay, "deneyim özetinle örtüşüyor", claimedTerms);
         boolean kpss = addKpss(reasons, profile, folded);
         boolean education = addEducation(reasons, profile, folded);
         boolean experience = addExperience(reasons, profile, folded);
         boolean age = addAge(reasons, profile, folded);
         boolean city = addCity(reasons, profile, job);
 
-        if (skillHits + keywordHits + occupationHits == 0 && !department) {
+        if (skillHits + keywordHits + occupationHits + summaryHits == 0 && !department) {
             return Decision.none();
         }
 
@@ -68,6 +70,9 @@ public class CriteriaMatcher {
             score += 34 + Math.min(12, (occupationHits - 1) * 6);
         }
         if (keywordHits > 0) {
+            score += 28;
+        }
+        if (summaryHits > 0) {
             score += 28;
         }
         if (kpss) {

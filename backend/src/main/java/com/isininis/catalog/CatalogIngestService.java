@@ -58,7 +58,7 @@ public class CatalogIngestService {
                 for (int i = 0; i < futures.size(); i++) {
                     ListingSource source = active.get(i);
                     try {
-                        SourceBatch batch = futures.get(i).get(55, TimeUnit.SECONDS);
+                        SourceBatch batch = futures.get(i).get(120, TimeUnit.SECONDS);
                         jobs.addAll(batch.jobs());
                         log.info("Katalog {} → {} ilan ({})", source.kind(), batch.fetched(), batch.message());
                     } catch (Exception ex) {

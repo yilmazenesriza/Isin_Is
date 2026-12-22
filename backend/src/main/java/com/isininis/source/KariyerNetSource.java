@@ -41,9 +41,9 @@ public class KariyerNetSource implements ListingSource {
 
     @Override
     public SourceBatch fetch(Profile profile) {
-        List<String> terms = SearchTerms.from(profile, 6);
+        List<String> terms = SearchTerms.from(profile, 24);
         if (terms.isEmpty()) {
-            return SourceBatch.empty("Kariyer.net için yetenek, dil veya anahtar kelime gerekli.");
+            return SourceBatch.empty("Kariyer.net için meslek, yetenek, anahtar kelime veya deneyim özeti gerekli.");
         }
         try {
             PageClient client = new PageClient();

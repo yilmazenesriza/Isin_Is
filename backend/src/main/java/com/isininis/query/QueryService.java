@@ -117,7 +117,7 @@ public class QueryService {
                 ListingSource source = active.get(i);
                 SourceBatch batch;
                 try {
-                    batch = futures.get(i).get(50, TimeUnit.SECONDS);
+                    batch = futures.get(i).get(120, TimeUnit.SECONDS);
                 } catch (Exception ex) {
                     batch = SourceBatch.failed(source.kind().name() + " yanıtı zaman aşımına uğradı.");
                 }

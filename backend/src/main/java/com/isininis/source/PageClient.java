@@ -60,10 +60,7 @@ public final class PageClient {
         for (Map.Entry<String, String> header : extraHeaders.entrySet()) {
             builder.header(header.getKey(), header.getValue());
         }
-        HttpResponse<byte[]> response = http.send(builder.GET().build(), HttpResponse.BodyHandlers.ofByteArray());
-        if (response.statusCode() >= 400) {
-            throw new IOException("HTTP " + response.statusCode());
-        }
+        HttpResponse<byte[]> response = sendBytes(builder.GET().build());
         return new Binary(response.body(), response.headers().firstValue("Content-Type").orElse(""));
     }
 
@@ -123,11 +120,50 @@ public final class PageClient {
     }
 
     private String send(HttpRequest request) throws IOException, InterruptedException {
-        HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
-        if (response.statusCode() >= 400) {
-            throw new IOException("HTTP " + response.statusCode());
+        IOException last = null;
+        for (int attempt = 0; attempt < 4; attempt++) {
+            HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+            int status = response.statusCode();
+            if (status < 400) {
+                return response.body();
+            }
+            last = new IOException("HTTP " + status);
+            if (!retryable(status) || attempt == 3) {
+                throw last;
+            }
+            Thread.sleep(retryWaitMs(response, attempt));
         }
-        return response.body();
+        throw last;
+    }
+
+    private HttpResponse<byte[]> sendBytes(HttpRequest request) throws IOException, InterruptedException {
+        IOException last = null;
+        for (int attempt = 0; attempt < 4; attempt++) {
+            HttpResponse<byte[]> response = http.send(request, HttpResponse.BodyHandlers.ofByteArray());
+            int status = response.statusCode();
+            if (status < 400) {
+                return response;
+            }
+            last = new IOException("HTTP " + status);
+            if (!retryable(status) || attempt == 3) {
+                throw last;
+            }
+            Thread.sleep(retryWaitMs(response, attempt));
+        }
+        throw last;
+    }
+
+    private static boolean retryable(int status) {
+        return status == 429 || status == 502 || status == 503 || status == 504;
+    }
+
+    private static long retryWaitMs(HttpResponse<?> response, int attempt) {
+        String retryAfter = response.headers().firstValue("Retry-After").orElse("");
+        if (retryAfter.matches("\\d+")) {
+            long seconds = Long.parseLong(retryAfter);
+            return Math.min(8_000L, Math.max(1_000L, seconds * 1000L));
+        }
+        return Math.min(8_000L, 1500L * (attempt + 1L) * (attempt + 1L));
     }
 
     public static String encode(String value) {
