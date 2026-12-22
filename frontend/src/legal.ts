@@ -27,7 +27,7 @@ export const kvkkDoc: LegalDoc = {
       title: "1. Veri sorumlusu",
       paragraphs: [
         "Hizmet adı: İşin İş. Alan adı: isinis.com.tr. İşin İş bağımsız bir ilan karşılaştırma hizmetidir; kamu kurumu değildir.",
-        "Veri sorumlusu: Enes Rıza Yılmaz. Adres: Cumhuriyet Mah. 1337. Sk. No:10/5 Tüküçoğlu Apt. E-posta: isinis@isinis.com.tr.",
+        "Veri sorumlusu: Enes Rıza Yılmaz. Adres: Cumhuriyet Mah. 1337. Sk. No:10/5 Tüküçoğlu Apt. Altınordu/ORDU E-posta: isinis@isinis.com.tr.",
         "Başvuru, destek ve KVKK talepleri bu adrese yazılı olarak veya sistemde kayıtlı e-posta adresinden isinis@isinis.com.tr adresine yapılabilir. Kimlik doğrulaması için yalnızca gerekli bilgi istenir. Şifre veya kimlik belgesi görüntüsü gönderme."
       ]
     },
@@ -108,7 +108,7 @@ export const kvkkDoc: LegalDoc = {
       title: "8. Hakların",
       paragraphs: [
         "KVKK m. 11 kapsamında; verilerinin işlenip işlenmediğini öğrenme, işlenmişse bilgi isteme, amacına uygun kullanılıp kullanılmadığını öğrenme, yurt içinde veya yurt dışında aktarıldığı üçüncü kişileri bilme, eksik veya yanlış işlenmişse düzeltilmesini isteme, şartları oluştuğunda silinmesini veya yok edilmesini isteme, bu işlemlerin aktarıldığı üçüncü kişilere bildirilmesini isteme, münhasıran otomatik sistemlerle aleyhine bir sonuç çıkmasına itiraz etme ve kanuna aykırı işleme nedeniyle zararın giderilmesini talep etme hakların vardır.",
-        "Başvurunu Cumhuriyet Mah. 1337. Sk. No:10/5 Tüküçoğlu Apt. adresine yazılı olarak veya sistemde kayıtlı e-posta adresinden isinis@isinis.com.tr adresine iletebilirsin. Kimliğini doğrulamak için yalnızca gerekli bilgi istenir. Şifre, kimlik belgesi görüntüsü veya ödeme bilgisi gönderme.",
+        "Başvurunu Cumhuriyet Mah. 1337. Sk. No:10/5 Tüküçoğlu Apt. Altınordu/ORDU adresine yazılı olarak veya sistemde kayıtlı e-posta adresinden isinis@isinis.com.tr adresine iletebilirsin. Kimliğini doğrulamak için yalnızca gerekli bilgi istenir. Şifre, kimlik belgesi görüntüsü veya ödeme bilgisi gönderme.",
         "Başvurular en kısa sürede ve en geç 30 gün içinde yanıtlanır. Başvuru kural olarak ücretsizdir. Yanıt yetersiz kalırsa Kişisel Verileri Koruma Kurulu’na şikâyet hakkın saklıdır."
       ]
     },
@@ -172,7 +172,7 @@ export const privacyDoc: LegalDoc = {
     {
       title: "İletişim",
       paragraphs: [
-        "Gizlilik soruları için Enes Rıza Yılmaz, Cumhuriyet Mah. 1337. Sk. No:10/5 Tüküçoğlu Apt. adresine veya isinis@isinis.com.tr adresine yazabilirsin."
+        "Gizlilik soruları için Enes Rıza Yılmaz, Cumhuriyet Mah. 1337. Sk. No:10/5 Tüküçoğlu Apt. Altınordu/ORDU adresine veya isinis@isinis.com.tr adresine yazabilirsin."
       ]
     }
   ]
@@ -293,7 +293,7 @@ export const deletionDoc: LegalDoc = {
     {
       title: "Siteye giremiyorsan",
       paragraphs: [
-        "Hesabındaki e-posta adresinden isinis@isinis.com.tr adresine veya Cumhuriyet Mah. 1337. Sk. No:10/5 Tüküçoğlu Apt. adresine “Hesap silme talebi” konusuyla yaz. Talebini açıkça belirt. Şifre veya kimlik belgesi gönderme.",
+        "Hesabındaki e-posta adresinden isinis@isinis.com.tr adresine veya Cumhuriyet Mah. 1337. Sk. No:10/5 Tüküçoğlu Apt. Altınordu/ORDU adresine “Hesap silme talebi” konusuyla yaz. Talebini açıkça belirt. Şifre veya kimlik belgesi gönderme.",
         "Talepler en geç 30 gün içinde sonuçlandırılır."
       ]
     },
