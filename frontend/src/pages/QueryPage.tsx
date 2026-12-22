@@ -59,7 +59,7 @@ export function QueryPage() {
       {checked && !profile?.ready && (
         <section className="callout">
           <h2>Önce profilini kaydet</h2>
-          <p>Bölüm, KPSS, yetenek veya bildiğin bir dil olmadan eşleştirme yapılmaz.</p>
+          <p>Bölüm, meslek, KPSS, yetenek veya anahtar kelime olmadan eşleştirme yapılmaz.</p>
           <Link to="/">Profil sekmesine git</Link>
         </section>
       )}

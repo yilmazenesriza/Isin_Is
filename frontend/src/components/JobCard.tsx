@@ -4,7 +4,7 @@ import { openUrl } from "../links";
 import { SOURCE_LABEL, type Match, type Reason, type SourceLink } from "../types";
 
 function previewReasons(reasons: Reason[]): Reason[] {
-  const preferred = ["BOLUM", "MESLEK", "KPSS", "EGITIM", "DIL", "YETENEK"];
+  const preferred = ["BOLUM", "MESLEK", "KPSS", "EGITIM", "YETENEK"];
   const out: Reason[] = [];
   const usedCodes = new Set<string>();
   const usedLabels = new Set<string>();
@@ -104,7 +104,6 @@ function criterionName(reason: Reason): string {
     case "EGITIM": return "Öğrenim";
     case "DENEYIM": return "Deneyim";
     case "SEHIR": return "Şehir";
-    case "DIL": return "Dil";
     case "YETENEK": return "Yetenek";
     case "KELIME": return "Kelime";
     default: return reason.label;
@@ -116,6 +115,6 @@ function shortDetail(reason: Reason): string {
   if (reason.code === "MESLEK") return `«${reason.label}» ile örtüşüyor`;
   if (reason.code === "KPSS") return reason.detail;
   if (reason.code === "EGITIM") return "Öğrenim düzeyin uyuyor";
-  if (reason.code === "DIL" || reason.code === "YETENEK") return `«${reason.label}» geçiyor`;
+  if (reason.code === "YETENEK") return `«${reason.label}» geçiyor`;
   return reason.detail.length > 72 ? reason.detail.slice(0, 70) + "…" : reason.detail;
 }

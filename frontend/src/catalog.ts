@@ -12,16 +12,39 @@ export const CITIES = [
 ];
 
 export const DEPARTMENTS = [
-  "Bilgisayar Mühendisliği", "Yazılım Mühendisliği", "Elektrik Mühendisliği", "Elektronik Mühendisliği",
-  "Elektrik-Elektronik Mühendisliği", "Elektronik ve Haberleşme Mühendisliği", "Endüstri Mühendisliği",
-  "Makine Mühendisliği", "İnşaat Mühendisliği", "Mimarlık", "Bilişim Sistemleri Mühendisliği",
-  "Yönetim Bilişim Sistemleri", "Hukuk", "İktisat", "İşletme", "Maliye", "Kamu Yönetimi"
+  "Sınıf Öğretmenliği", "Okul Öncesi Öğretmenliği", "Türkçe Öğretmenliği", "Matematik Öğretmenliği",
+  "İngilizce Öğretmenliği", "Rehberlik ve Psikolojik Danışmanlık", "Hemşirelik", "Ebelik", "Tıp",
+  "Diş Hekimliği", "Eczacılık", "Fizyoterapi ve Rehabilitasyon", "Sağlık Yönetimi", "Çocuk Gelişimi",
+  "Sosyal Hizmet", "Psikoloji", "Hukuk", "Adalet", "İktisat", "İşletme", "Maliye", "Kamu Yönetimi",
+  "Muhasebe", "Bankacılık ve Sigortacılık", "Büro Yönetimi", "İlahiyat", "Tarih", "Coğrafya",
+  "Beden Eğitimi ve Spor", "Turizm İşletmeciliği", "Aşçılık", "Gıda Teknolojisi", "Lojistik",
+  "Elektrik", "Makine", "İnşaat Teknolojisi", "Bilgisayar Mühendisliği", "Yazılım Mühendisliği",
+  "Elektrik Mühendisliği", "Elektronik Mühendisliği", "Elektrik-Elektronik Mühendisliği",
+  "Elektronik ve Haberleşme Mühendisliği", "Endüstri Mühendisliği", "Makine Mühendisliği",
+  "İnşaat Mühendisliği", "Mimarlık", "Bilişim Sistemleri Mühendisliği", "Yönetim Bilişim Sistemleri"
 ];
 
 export const OCCUPATIONS = [
-  "Elektrik-Elektronik Mühendisi", "Elektrik Mühendisi", "Yazılım Geliştirme Uzmanı", "Yazılım Mühendisi",
-  "Yazılım Uzmanı", "Bilgisayar Programcısı", "Bilgisayar İşletmeni", "Bilgi İşlem Personeli",
-  "Ağ Uzmanı", "Sistem Uzmanı", "Proje Mühendisi"
+  "Öğretmen", "Sınıf Öğretmeni", "Okul Öncesi Öğretmeni", "Hemşire", "Ebe", "Doktor", "Eczacı",
+  "Sağlık Teknikeri", "Memur", "Büro Personeli", "Zabıt Katibi", "Sekreter", "Muhasebeci",
+  "İnsan Kaynakları Uzmanı", "Satış Danışmanı", "Kasiyer", "Müşteri Temsilcisi", "Şoför",
+  "Güvenlik Görevlisi", "Aşçı", "Garson", "Temizlik Görevlisi", "Kurye", "Depo Görevlisi",
+  "Teknisyen", "Elektrikçi", "Kaynakçı", "Operatör", "İşçi", "Avukat", "Mimar", "Psikolog",
+  "Sosyal Çalışmacı", "İnfaz ve Koruma Memuru", "İtfaiye Eri", "Veri Giriş Elemanı",
+  "Elektrik-Elektronik Mühendisi", "Elektrik Mühendisi", "Makine Mühendisi", "İnşaat Mühendisi",
+  "Yazılım Geliştirme Uzmanı", "Yazılım Mühendisi", "Bilgisayar İşletmeni", "Bilgi İşlem Personeli"
+];
+
+export const SKILLS = [
+  "Excel", "Word", "Hasta bakımı", "İlk yardım", "Çocuk bakımı", "Satış", "Müşteri ilişkileri",
+  "Raporlama", "Dosyalama", "Direksiyon", "Hijyen belgesi", "Kaynak", "Forklift", "AutoCAD",
+  "İngilizce", "Muhasebe", "Stok takibi", "Vardiya", "Takım çalışması",
+  "Java", "Python", "SQL", "JavaScript"
+];
+
+export const KEYWORDS = [
+  "Öğretmen", "Hemşire", "Memur", "Şoför", "Muhasebe", "Satış", "Vardiya", "Tam zamanlı",
+  "Yarı zamanlı", "Uzaktan", "Staj", "Kamu", "Özel güvenlik", "Aşçı", "Depo"
 ];
 
 export const LICENSE_CLASSES = ["A", "B", "BE", "C", "CE", "D", "D1", "DE", "G"] as const;

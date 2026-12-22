@@ -40,8 +40,7 @@ public class CriteriaMatcher {
         }
 
         Set<String> claimedTerms = new HashSet<>();
-        int languageHits = addTermReasons(reasons, "DIL", profile.getProgrammingLanguages(), hay, "ilanında geçiyor", claimedTerms);
-        int skillHits = addTermReasons(reasons, "YETENEK", profile.getSkills(), hay, "ilanında geçiyor", claimedTerms);
+        int skillHits = addTermReasons(reasons, "YETENEK", profile.skillSignals(), hay, "ilanında geçiyor", claimedTerms);
         boolean department = addDepartment(reasons, profile, hay);
         int occupationHits = addOccupationReasons(reasons, profile, hay);
         int keywordHits = addTermReasons(reasons, "KELIME", profile.getKeywords(), hay, "ilanında geçiyor", claimedTerms);
@@ -52,16 +51,13 @@ public class CriteriaMatcher {
         boolean gender = addGender(reasons, profile, folded);
         boolean city = addCity(reasons, profile, job);
 
-        if (languageHits + skillHits + keywordHits + occupationHits == 0 && !department) {
+        if (skillHits + keywordHits + occupationHits == 0 && !department) {
             return Decision.none();
         }
 
         int score = 0;
-        if (languageHits > 0) {
-            score += 30 + Math.min(18, (languageHits - 1) * 8);
-        }
         if (skillHits > 0) {
-            score += 28 + Math.min(12, (skillHits - 1) * 6);
+            score += 30 + Math.min(18, (skillHits - 1) * 8);
         }
         if (department) {
             score += 32;
@@ -320,6 +316,22 @@ public class CriteriaMatcher {
         }
         if (folded.contains("hemsire")) {
             aliases.add("hemsire");
+        }
+        if (folded.contains("ogretmen")) {
+            aliases.add("ogretmen");
+        }
+        if (folded.contains("muhasebe")) {
+            aliases.add("muhasebe");
+            aliases.add("muhasebeci");
+        }
+        if (folded.contains("sofor") || folded.contains("surucu")) {
+            aliases.add("sofor");
+        }
+        if (folded.contains("asci")) {
+            aliases.add("asci");
+        }
+        if (folded.contains("eczaci")) {
+            aliases.add("eczaci");
         }
         return aliases;
     }

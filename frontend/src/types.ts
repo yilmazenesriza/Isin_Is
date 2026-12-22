@@ -37,7 +37,6 @@ export interface Profile {
   /** null = bilinmiyor; [] = ehliyet yok; ["B"] = B sınıfı */
   licenses: string[] | null;
   skills: string[];
-  programmingLanguages: string[];
   keywords: string[];
   target: Target;
   ready: boolean;
@@ -134,7 +133,6 @@ export const EMPTY_PROFILE: Profile = {
   alesScore: null,
   licenses: null,
   skills: [],
-  programmingLanguages: [],
   keywords: [],
   target: "HER_IKISI",
   ready: false

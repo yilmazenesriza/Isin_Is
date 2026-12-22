@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent, type KeyboardEvent } from "react";
 import { api } from "../api";
-import { CITIES, DEPARTMENTS, LICENSE_CLASSES, OCCUPATIONS } from "../catalog";
+import { CITIES, DEPARTMENTS, KEYWORDS, LICENSE_CLASSES, OCCUPATIONS, SKILLS } from "../catalog";
 import { EMPTY_PROFILE, type EducationLevel, type Gender, type Profile, type Target } from "../types";
 
 export function ProfilePage() {
@@ -54,7 +54,7 @@ export function ProfilePage() {
         <div>
           <p className="eyebrow">1. Profil</p>
           <h1>Bilgilerini kaydet</h1>
-          <p className="lede">Bölüm, meslek ve iller listeden seçilir; KPSS / YDS / ehliyet kadro şartlarıyla karşılaştırılır.</p>
+          <p className="lede">Meslek, bölüm ve şehir yeter. Öğretmen, hemşire, şoför, memur veya başka bir iş arıyor olabilirsin; KPSS, ehliyet ve deneyim ilan şartlarıyla karşılaştırılır.</p>
         </div>
         <button className="scan" type="submit" disabled={saving}>{saving ? "Kaydediliyor…" : "Kaydet"}</button>
       </header>
@@ -111,9 +111,9 @@ export function ProfilePage() {
             values={profile.occupations ?? []}
             suggestions={OCCUPATIONS}
             onChange={(occupations) => setProfile((current) => ({ ...current, occupations }))}
-            placeholder="Yazılım Geliştirme Uzmanı"
+            placeholder="Hemşire, öğretmen, şoför…"
           />
-          <p className="quiet span">Bölüm istemeyen kadrolarda unvan eşleşmesi için. Birden fazla ekleyebilirsin.</p>
+          <p className="quiet span">Aradığın işin unvanını yaz. Birden fazla ekleyebilirsin.</p>
         </div>
       </section>
 
@@ -134,7 +134,7 @@ export function ProfilePage() {
               list="department-list"
               value={profile.department}
               onChange={(event) => setProfile((current) => ({ ...current, department: event.target.value }))}
-              placeholder="Elektrik-Elektronik Mühendisliği"
+              placeholder="Sınıf Öğretmenliği, Hemşirelik, İşletme…"
             />
             <datalist id="department-list">
               {DEPARTMENTS.map((name) => <option key={name} value={name} />)}
@@ -180,27 +180,46 @@ export function ProfilePage() {
       </section>
 
       <section className="panel">
-        <h2>Özel sektör</h2>
+        <h2>Deneyim ve yetenekler</h2>
         <div className="grid">
           <label>Deneyim (yıl)<input inputMode="numeric" value={profile.experienceYears ?? ""} onChange={(event) => numberField("experienceYears", event.target.value)} /></label>
           <label className="span">Deneyim özeti
-            <textarea rows={4} value={profile.experienceSummary} onChange={(event) => setProfile((current) => ({ ...current, experienceSummary: event.target.value }))} />
+            <textarea
+              rows={4}
+              value={profile.experienceSummary}
+              onChange={(event) => setProfile((current) => ({ ...current, experienceSummary: event.target.value }))}
+              placeholder="Örn. 3 yıl devlet hastanesinde hemşire olarak çalıştım. Vardiyalı çalışabilirim."
+            />
           </label>
-          <Chips label="Programlama dilleri" values={profile.programmingLanguages} onChange={(programmingLanguages) => setProfile((current) => ({ ...current, programmingLanguages }))} placeholder="Java" />
-          <Chips label="Yetenekler" values={profile.skills} onChange={(skills) => setProfile((current) => ({ ...current, skills }))} placeholder="Spring Boot" />
-          <Chips label="Anahtar kelimeler" values={profile.keywords} onChange={(keywords) => setProfile((current) => ({ ...current, keywords }))} placeholder="backend" />
+          <SuggestChips
+            label="Yetenekler"
+            values={profile.skills}
+            suggestions={SKILLS}
+            onChange={(skills) => setProfile((current) => ({ ...current, skills }))}
+            placeholder="Excel, hasta bakımı, satış…"
+            hint="İşinde kullandığın becerileri yaz."
+          />
+          <SuggestChips
+            label="İlanda geçmesini istediğin kelimeler"
+            values={profile.keywords}
+            suggestions={KEYWORDS}
+            onChange={(keywords) => setProfile((current) => ({ ...current, keywords }))}
+            placeholder="Vardiya, uzaktan, staj…"
+            hint="İlanda görmek istediğin kelimeler. Meslek adın da olabilir."
+          />
         </div>
       </section>
     </form>
   );
 }
 
-function SuggestChips({ label, values, onChange, placeholder, suggestions }: {
+function SuggestChips({ label, values, onChange, placeholder, suggestions, hint }: {
   label: string;
   values: string[];
   onChange: (values: string[]) => void;
   placeholder: string;
   suggestions: string[];
+  hint?: string;
 }) {
   const [draft, setDraft] = useState("");
   const listId = label.replace(/\s+/g, "-").toLowerCase();
@@ -242,43 +261,7 @@ function SuggestChips({ label, values, onChange, placeholder, suggestions }: {
           {suggestions.map((name) => <option key={name} value={name} />)}
         </datalist>
       </span>
-      <small>Listeden seç veya yazıp Enter’a bas.</small>
-    </label>
-  );
-}
-
-function Chips({ label, values, onChange, placeholder }: {
-  label: string;
-  values: string[];
-  onChange: (values: string[]) => void;
-  placeholder: string;
-}) {
-  const [draft, setDraft] = useState("");
-
-  function add(event: KeyboardEvent<HTMLInputElement>) {
-    if (event.key !== "Enter") return;
-    event.preventDefault();
-    const next = draft.trim();
-    if (!next || values.some((value) => value.toLocaleLowerCase("tr") === next.toLocaleLowerCase("tr"))) {
-      setDraft("");
-      return;
-    }
-    onChange([...values, next]);
-    setDraft("");
-  }
-
-  return (
-    <label className="span">
-      {label}
-      <span className="chips">
-        {values.map((value) => (
-          <button type="button" key={value} onClick={() => onChange(values.filter((item) => item !== value))}>
-            {value} <span aria-hidden>×</span>
-          </button>
-        ))}
-        <input value={draft} placeholder={placeholder} onChange={(event) => setDraft(event.target.value)} onKeyDown={add} />
-      </span>
-      <small>Yazıp Enter’a bas. Silmek için etikete tıkla.</small>
+      <small>{hint ?? "Listeden seç veya yazıp Enter’a bas. Silmek için etikete tıkla."}</small>
     </label>
   );
 }

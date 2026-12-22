@@ -20,8 +20,8 @@ class CriteriaMatcherTest {
                 "Java geliştirici",
                 "Ankara ofisinde Java ve Spring Boot ile çalışacak ekip arkadaşı arıyoruz. En az 2 yıl deneyim."));
         assertTrue(decision.listed());
-        assertTrue(decision.reasons().stream().anyMatch(reason -> reason.code().equals("DIL") && reason.detail().contains("Java")));
-        assertTrue(decision.reasons().stream().anyMatch(reason -> reason.code().equals("YETENEK")));
+        assertTrue(decision.reasons().stream().anyMatch(reason -> reason.code().equals("YETENEK") && reason.detail().contains("Java")));
+        assertTrue(decision.reasons().stream().anyMatch(reason -> reason.code().equals("YETENEK") && reason.detail().contains("Spring Boot")));
     }
 
     @Test
@@ -135,8 +135,8 @@ class CriteriaMatcherTest {
     @Test
     void doesNotTreatJavascriptAsJava() {
         Profile profile = profile();
-        profile.setProgrammingLanguages(List.of("Java"));
-        profile.setSkills(List.of());
+        profile.setProgrammingLanguages(List.of());
+        profile.setSkills(List.of("Java"));
         profile.setDepartment("");
         profile.setKeywords(List.of());
         Decision decision = matcher.evaluate(profile, job("Frontend", "Javascript ve React bilgisi aranmaktadır."));

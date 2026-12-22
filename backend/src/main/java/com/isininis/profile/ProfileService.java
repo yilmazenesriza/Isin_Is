@@ -55,8 +55,8 @@ public class ProfileService {
         profile.setYdsScore(score(request.ydsScore(), "YDS"));
         profile.setAlesScore(score(request.alesScore(), "ALES"));
         profile.setLicenses(cleanLicenses(request.licenses()));
-        profile.setSkills(TextKit.cleanList(request.skills(), 20));
-        profile.setProgrammingLanguages(TextKit.cleanList(request.programmingLanguages(), 15));
+        profile.setSkills(TextKit.cleanList(mergeSkills(request.skills(), request.programmingLanguages()), 30));
+        profile.setProgrammingLanguages(List.of());
         profile.setKeywords(TextKit.cleanList(request.keywords(), 12));
         profile.setTarget(request.target() == null ? Enums.Target.HER_IKISI : request.target());
         profile.setUpdatedAt(Instant.now());
@@ -73,13 +73,23 @@ public class ProfileService {
                 || profile.getKpssP1() != null || profile.getKpssP2() != null || profile.getKpssP3() != null
                 || profile.getKpssOnlisans() != null || profile.getKpssOrtaogretim() != null
                 || (profile.getOccupations() != null && !profile.getOccupations().isEmpty())
-                || !profile.getSkills().isEmpty()
-                || !profile.getProgrammingLanguages().isEmpty()
+                || !profile.skillSignals().isEmpty()
                 || !profile.getKeywords().isEmpty();
         if (!signal) {
-            throw new IllegalArgumentException("Eşleştirme için bölüm, meslek, KPSS puanı, yetenek, programlama dili veya anahtar kelime gerekli.");
+            throw new IllegalArgumentException("Eşleştirme için bölüm, meslek, KPSS puanı, yetenek veya anahtar kelime gerekli.");
         }
         return profile;
+    }
+
+    private List<String> mergeSkills(List<String> skills, List<String> programmingLanguages) {
+        java.util.ArrayList<String> merged = new java.util.ArrayList<>();
+        if (skills != null) {
+            merged.addAll(skills);
+        }
+        if (programmingLanguages != null) {
+            merged.addAll(programmingLanguages);
+        }
+        return merged;
     }
 
     private Profile createEmpty(UserAccount user) {

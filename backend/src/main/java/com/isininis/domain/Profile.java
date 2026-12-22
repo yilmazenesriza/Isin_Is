@@ -134,6 +134,17 @@ public class Profile {
     public void setSkills(List<String> skills) { this.skills = skills; }
     public List<String> getProgrammingLanguages() { return programmingLanguages; }
     public void setProgrammingLanguages(List<String> programmingLanguages) { this.programmingLanguages = programmingLanguages; }
+
+    public List<String> skillSignals() {
+        java.util.LinkedHashSet<String> merged = new java.util.LinkedHashSet<>();
+        if (skills != null) {
+            merged.addAll(skills);
+        }
+        if (programmingLanguages != null) {
+            merged.addAll(programmingLanguages);
+        }
+        return new java.util.ArrayList<>(merged);
+    }
     public List<String> getKeywords() { return keywords; }
     public void setKeywords(List<String> keywords) { this.keywords = keywords; }
     public Enums.Target getTarget() { return target; }

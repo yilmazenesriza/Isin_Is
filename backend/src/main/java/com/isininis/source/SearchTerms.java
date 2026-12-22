@@ -19,8 +19,8 @@ public final class SearchTerms {
     public static List<String> from(Profile profile, int limit) {
         Set<String> terms = new LinkedHashSet<>();
         addDistinctive(terms, profile.getOccupations(), 6);
-        addDistinctive(terms, profile.getProgrammingLanguages(), 4);
-        addDistinctive(terms, profile.getSkills(), 4);
+        addDistinctive(terms, profile.skillSignals(), 6);
+        addDistinctive(terms, profile.getKeywords(), 3);
         addRoleWords(terms, profile);
         List<String> list = new ArrayList<>();
         for (String term : terms) {
@@ -38,6 +38,12 @@ public final class SearchTerms {
         addDistinctive(terms, profile.getOccupations(), limit);
         if (terms.isEmpty() && profile.getDepartment() != null && !profile.getDepartment().isBlank()) {
             terms.add(profile.getDepartment().trim());
+        }
+        if (terms.size() < limit) {
+            addDistinctive(terms, profile.skillSignals(), limit);
+        }
+        if (terms.size() < limit) {
+            addDistinctive(terms, profile.getKeywords(), limit);
         }
         if (terms.size() < limit) {
             addRoleWords(terms, profile);
@@ -78,8 +84,8 @@ public final class SearchTerms {
     }
 
     private static void addRoleWords(Set<String> terms, Profile profile) {
-        boolean writesCode = notEmpty(profile.getProgrammingLanguages()) || containsFolded(terms, "spring")
-                || containsFolded(terms, "react");
+        boolean writesCode = containsFolded(terms, "spring") || containsFolded(terms, "react")
+                || containsFolded(terms, "java") || containsFolded(terms, "python");
         String department = profile.getDepartment() == null ? "" : TextKit.fold(profile.getDepartment());
         if (writesCode || department.contains("bilgisayar") || department.contains("yazilim") || department.contains("bilisim")) {
             terms.add("yazılım");
@@ -87,21 +93,25 @@ public final class SearchTerms {
         if (department.contains("elektrik") || department.contains("elektronik")) {
             terms.add("elektronik");
         }
+        if (department.contains("ogretmen")) {
+            terms.add("öğretmen");
+        }
+        if (department.contains("hemsire")) {
+            terms.add("hemşire");
+        }
+        if (department.contains("muhasebe")) {
+            terms.add("muhasebe");
+        }
         if (profile.getKeywords() == null) {
             return;
         }
+        addDistinctive(terms, profile.getKeywords(), 3);
         for (String keyword : profile.getKeywords()) {
             String folded = TextKit.fold(keyword);
             if (folded.contains("full") && folded.contains("stack")) {
                 terms.add("full stack");
-            } else if (folded.equals("backend") || folded.equals("frontend")) {
-                terms.add(keyword.trim());
             }
         }
-    }
-
-    private static boolean notEmpty(List<String> values) {
-        return values != null && values.stream().anyMatch(value -> value != null && !value.isBlank());
     }
 
     private static boolean containsFolded(Set<String> terms, String needle) {

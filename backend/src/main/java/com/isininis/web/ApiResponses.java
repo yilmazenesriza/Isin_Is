@@ -52,8 +52,7 @@ public final class ApiResponses {
                             || profile.getKpssOnlisans() != null
                             || profile.getKpssOrtaogretim() != null
                             || (profile.getOccupations() != null && !profile.getOccupations().isEmpty())
-                            || (profile.getSkills() != null && !profile.getSkills().isEmpty())
-                            || (profile.getProgrammingLanguages() != null && !profile.getProgrammingLanguages().isEmpty())
+                            || !profile.skillSignals().isEmpty()
                             || (profile.getKeywords() != null && !profile.getKeywords().isEmpty())
             );
             return new ProfileResponse(
@@ -78,8 +77,8 @@ public final class ApiResponses {
                     profile.getYdsScore(),
                     profile.getAlesScore(),
                     profile.getLicenses(),
-                    profile.getSkills() == null ? List.of() : profile.getSkills(),
-                    profile.getProgrammingLanguages() == null ? List.of() : profile.getProgrammingLanguages(),
+                    profile.skillSignals(),
+                    List.of(),
                     profile.getKeywords() == null ? List.of() : profile.getKeywords(),
                     profile.getTarget() == null ? Enums.Target.HER_IKISI : profile.getTarget(),
                     ready
