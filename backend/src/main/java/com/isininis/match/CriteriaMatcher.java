@@ -23,8 +23,12 @@ public class CriteriaMatcher {
     private static final Pattern AGE_FROM = Pattern.compile("(\\d{2})\\s*yasindan\\s*gun");
     private static final Pattern AGE_RANGE = Pattern.compile("(\\d{2})\\s*-\\s*(\\d{2})\\s*yas");
     private static final Pattern MIN_YEARS = Pattern.compile("en az\\s*(\\d{1,2})\\s*yil");
-    private static final Pattern KPSS_NUMBER = Pattern.compile("(?:kpss|p\\s*1|p\\s*2|p\\s*3|p\\s*93|p\\s*94)[^\\d]{0,24}(\\d{2,3})");
-    private static final Pattern NUMBER_BEFORE_KPSS = Pattern.compile("(\\d{2,3})\\s*(?:ve uzeri|puan)[^\\n]{0,24}kpss");
+    private static final Pattern KPSS_TYPE = Pattern.compile("(?:kpss\\s*)?p\\s*(\\d{1,2})(?!\\d)");
+    private static final Pattern KPSS_SCORE_AFTER = Pattern.compile(
+            "(\\d{2,3})\\s*(?:ve\\s+(?:uzeri|daha\\s+yuksek|daha\\s+fazla)|puandan\\s+az\\s+olmamak|puan)");
+    private static final Pattern KPSS_SCORE_BEFORE = Pattern.compile(
+            "(?:en\\s+az|taban\\s+puan[i]?)\\s*[:=\\-]?\\s*(\\d{2,3})");
+    private static final int KPSS_WINDOW = 220;
 
     public Decision evaluate(Profile profile, FetchedJob job) {
         String hay = job.haystack();
@@ -408,7 +412,7 @@ public class CriteriaMatcher {
     }
 
     private boolean addKpss(List<Reason> reasons, Profile profile, String folded) {
-        if (!folded.contains("kpss") && !folded.contains("p3") && !folded.contains("p93") && !folded.contains("p94")) {
+        if (!mentionsKpss(folded)) {
             return false;
         }
         Integer required = requiredKpss(folded);
@@ -432,17 +436,122 @@ public class CriteriaMatcher {
         return required != null && score != null && score < required;
     }
 
+    private boolean mentionsKpss(String folded) {
+        if (folded.contains("kpss")) {
+            return true;
+        }
+        Matcher types = KPSS_TYPE.matcher(folded);
+        while (types.find()) {
+            int type = clampScore(types.group(1));
+            if (type == 1 || type == 2 || type == 3 || type == 93 || type == 94) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private Integer requiredKpss(String folded) {
-        int best = 0;
-        Matcher first = KPSS_NUMBER.matcher(folded);
-        while (first.find()) {
-            best = Math.max(best, clampScore(first.group(1)));
+        int lowest = 101;
+        lowest = collectKpssBars(folded, KPSS_SCORE_AFTER, lowest);
+        lowest = collectKpssBars(folded, KPSS_SCORE_BEFORE, lowest);
+        return lowest >= 45 && lowest <= 100 ? lowest : null;
+    }
+
+    private int collectKpssBars(String folded, Pattern pattern, int lowest) {
+        Matcher matcher = pattern.matcher(folded);
+        while (matcher.find()) {
+            int value = clampScore(matcher.group(1));
+            if (value < 45 || value > 100 || kpssTypeNumber(folded, matcher.start(1))) {
+                continue;
+            }
+            if (!kpssScoreContext(folded, matcher.start(1), matcher.end(1))) {
+                continue;
+            }
+            lowest = Math.min(lowest, value);
         }
-        Matcher second = NUMBER_BEFORE_KPSS.matcher(folded);
-        while (second.find()) {
-            best = Math.max(best, clampScore(second.group(1)));
+        return lowest;
+    }
+
+    /** KPSSP48 / P3 gibi puan türü numarası taban puan değildir. */
+    private boolean kpssTypeNumber(String folded, int start) {
+        int i = start - 1;
+        while (i >= 0 && folded.charAt(i) == ' ') {
+            i--;
         }
-        return best >= 45 && best <= 100 ? best : null;
+        return i >= 0 && folded.charAt(i) == 'p';
+    }
+
+    private boolean kpssScoreContext(String folded, int start, int end) {
+        int kpssAt = nearestToken(folded, "kpss", start, end);
+        if (kpssAt < 0) {
+            Matcher types = KPSS_TYPE.matcher(folded);
+            int best = Integer.MAX_VALUE;
+            while (types.find()) {
+                int type = clampScore(types.group(1));
+                if (type != 1 && type != 2 && type != 3 && type != 93 && type != 94) {
+                    continue;
+                }
+                int dist = distance(types.start(), types.end(), start, end);
+                if (dist < best) {
+                    best = dist;
+                    kpssAt = types.start();
+                }
+            }
+            if (kpssAt < 0 || best > KPSS_WINDOW) {
+                return false;
+            }
+        } else if (distance(kpssAt, kpssAt + 4, start, end) > KPSS_WINDOW) {
+            return false;
+        }
+        int languageAt = nearestLanguageExam(folded, start, end);
+        return languageAt < 0 || distance(languageAt, languageAt + 3, start, end)
+                >= distance(kpssAt, kpssAt + 4, start, end);
+    }
+
+    private int nearestLanguageExam(String folded, int start, int end) {
+        int bestAt = -1;
+        int best = Integer.MAX_VALUE;
+        for (String token : List.of("yds", "yokdil", "e-yds", "eyds")) {
+            int at = nearestToken(folded, token, start, end);
+            if (at < 0) {
+                continue;
+            }
+            int dist = distance(at, at + token.length(), start, end);
+            if (dist < best) {
+                best = dist;
+                bestAt = at;
+            }
+        }
+        return bestAt;
+    }
+
+    private int nearestToken(String folded, String token, int start, int end) {
+        int bestAt = -1;
+        int best = Integer.MAX_VALUE;
+        int from = 0;
+        while (from < folded.length()) {
+            int at = folded.indexOf(token, from);
+            if (at < 0) {
+                break;
+            }
+            int dist = distance(at, at + token.length(), start, end);
+            if (dist < best) {
+                best = dist;
+                bestAt = at;
+            }
+            from = at + 1;
+        }
+        return bestAt;
+    }
+
+    private int distance(int leftStart, int leftEnd, int rightStart, int rightEnd) {
+        if (leftEnd < rightStart) {
+            return rightStart - leftEnd;
+        }
+        if (rightEnd < leftStart) {
+            return leftStart - rightEnd;
+        }
+        return 0;
     }
 
     private int clampScore(String raw) {
@@ -454,17 +563,15 @@ public class CriteriaMatcher {
     }
 
     private Double scoreFor(Profile profile, String folded) {
-        if (folded.contains("p93") || folded.contains("onlisans")) {
+        if (mentionsKpssType(folded, 93) || folded.contains("onlisans")) {
             return profile.getKpssOnlisans();
         }
-        if (folded.contains("p94") || folded.contains("ortaogretim")) {
+        if (mentionsKpssType(folded, 94) || folded.contains("ortaogretim")) {
             return profile.getKpssOrtaogretim();
         }
-        if (folded.contains("p1") && profile.getKpssP1() != null) {
-            return profile.getKpssP1();
-        }
-        if (folded.contains("p2") && profile.getKpssP2() != null) {
-            return profile.getKpssP2();
+        Double lisans = bestMentionedLisansScore(profile, folded);
+        if (lisans != null) {
+            return lisans;
         }
         if (profile.getKpssP3() != null) {
             return profile.getKpssP3();
@@ -477,6 +584,40 @@ public class CriteriaMatcher {
         }
         return firstNonNull(profile.getKpssP3(), profile.getKpssP1(), profile.getKpssP2(),
                 profile.getKpssOnlisans(), profile.getKpssOrtaogretim());
+    }
+
+    private Double bestMentionedLisansScore(Profile profile, String folded) {
+        Double best = null;
+        if (mentionsKpssType(folded, 1)) {
+            best = maxScore(best, profile.getKpssP1());
+        }
+        if (mentionsKpssType(folded, 2)) {
+            best = maxScore(best, profile.getKpssP2());
+        }
+        if (mentionsKpssType(folded, 3)) {
+            best = maxScore(best, profile.getKpssP3());
+        }
+        return best;
+    }
+
+    private boolean mentionsKpssType(String folded, int type) {
+        Matcher matcher = KPSS_TYPE.matcher(folded);
+        while (matcher.find()) {
+            if (clampScore(matcher.group(1)) == type) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private Double maxScore(Double left, Double right) {
+        if (left == null) {
+            return right;
+        }
+        if (right == null) {
+            return left;
+        }
+        return Math.max(left, right);
     }
 
     private Double firstNonNull(Double... values) {

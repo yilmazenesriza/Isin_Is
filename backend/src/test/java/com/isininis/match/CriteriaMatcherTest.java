@@ -45,6 +45,73 @@ class CriteriaMatcherTest {
     }
 
     @Test
+    void dropsVergiMufettisWhenKpssTypeNumberWasMistakenForTheBar() {
+        Profile profile = liveProfile();
+        profile.setKpssP1(74.0);
+        profile.setKpssP2(74.0);
+        profile.setKpssP3(74.0);
+        Decision decision = matcher.evaluate(profile, job(
+                "HAZİNE VE MALİYE BAKANLIĞI - VERGİ DENETİM KURULU BAŞKANLIĞI VERGİ MÜFETTİŞ YARDIMCILIĞI GİRİŞ SINAV DUYURUSU",
+                "HAZİNE VE MALİYE BAKANLIĞI",
+                vergiMufettisSummary(),
+                "Ankara"));
+        assertFalse(decision.listed());
+    }
+
+    @Test
+    void keepsVergiMufettisWhenKpssClearsEighty() {
+        Profile profile = liveProfile();
+        profile.setKpssP1(80.0);
+        profile.setKpssP2(80.0);
+        profile.setKpssP3(80.0);
+        Decision decision = matcher.evaluate(profile, job(
+                "HAZİNE VE MALİYE BAKANLIĞI - VERGİ DENETİM KURULU BAŞKANLIĞI VERGİ MÜFETTİŞ YARDIMCILIĞI GİRİŞ SINAV DUYURUSU",
+                "HAZİNE VE MALİYE BAKANLIĞI",
+                vergiMufettisSummary(),
+                "Ankara"));
+        assertTrue(decision.listed());
+        assertTrue(decision.reasons().stream().anyMatch(reason ->
+                reason.code().equals("KPSS") && reason.detail().contains("80") && !reason.detail().contains("48")));
+    }
+
+    @Test
+    void readsKpssBarWrittenBeforeTheWordKpss() {
+        Profile profile = profile();
+        profile.setKpssP3(74.0);
+        Decision decision = matcher.evaluate(profile, job(
+                "Uzman personel",
+                "Bilgisayar mühendisliği mezunu olmak ve 80 puandan az olmamak üzere KPSS puanına sahip olmak."));
+        assertFalse(decision.listed());
+    }
+
+    @Test
+    void keepsAMultiRoleListingWhenTheLowerKpssBarIsCleared() {
+        Profile profile = liveProfile();
+        profile.setKpssP3(74.0);
+        Decision decision = matcher.evaluate(profile, job(
+                "ANKARA KALKINMA AJANSI - Personel Alımı",
+                "ANKARA KALKINMA AJANSI",
+                "Uzman personel için 80 puandan az olmamak üzere KPSS puanına sahip olmak. "
+                        + "YDS İngilizce dilinden en az 70 puan. "
+                        + "Destek Personeli için 70 puandan az olmamak üzere KPSS puanına sahip olmak. "
+                        + "Güncel frontend teknolojilerine hâkim olmak.",
+                "Ankara"));
+        assertTrue(decision.listed());
+        assertTrue(decision.reasons().stream().anyMatch(reason ->
+                reason.code().equals("KPSS") && reason.detail().contains("70")));
+    }
+
+    @Test
+    void doesNotTreatTheStatuteArticleNumberAsAKpssBar() {
+        Profile profile = profile();
+        profile.setKpssP3(50.0);
+        Decision decision = matcher.evaluate(profile, job(
+                "Bilgisayar mühendisi",
+                "657 sayılı Kanunun 48 inci maddesindeki şartlar. KPSS P3 en az 70 puan. Bilgisayar mühendisliği."));
+        assertFalse(decision.listed());
+    }
+
+    @Test
     void keepsListingWhenKpssClearsTheBar() {
         Decision decision = matcher.evaluate(profile(), job(
                 "Bilişim personeli",
@@ -375,6 +442,17 @@ class CriteriaMatcherTest {
     private FetchedJob job(String title, String organization, String summary, String city) {
         return new FetchedJob(Enums.JobSource.KARIYER_NET, "1", title, organization, city,
                 "https://example.test", null, null, summary, Enums.Sector.OZEL, false);
+    }
+
+    private String vergiMufettisSummary() {
+        return "KPSS Puan Yılı, Türleri ve Taban Puanı: ÖSYM tarafından 2025 ve 2026 yıllarında yapılan "
+                + "Kamu Personel Seçme Sınavı'nın; hukuk, siyasal bilgiler, iktisat, işletme, iktisadi ve idari "
+                + "bilimler fakülteleri mezunları için KPSSP17, KPSSP18, KPSSP22, KPSSP23, KPSSP27, KPSSP28, "
+                + "KPSSP47 ve KPSSP48 puan türlerinin herhangi birinden 80 ve üzeri puan almış olmak kaydıyla. "
+                + "endüstri mühendisliği, elektrik-elektronik mühendisliği, elektrik mühendisliği, inşaat mühendisliği, "
+                + "makine mühendisliği, bilgisayar mühendisliği, yazılım mühendisliği, bilişim sistemleri mühendisliği "
+                + "bölümü mezunları için KPSSP1, KPSSP2 ve KPSSP3 puan türlerinin herhangi birinden 80 ve üzeri puan "
+                + "almış olmak kaydıyla. 657 sayılı Devlet Memurları Kanunu'nun 48'inci maddesinde yazılı nitelikleri haiz olmak.";
     }
 
     private Profile liveProfile() {
