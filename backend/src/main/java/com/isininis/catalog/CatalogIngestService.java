@@ -5,12 +5,15 @@ import com.isininis.domain.JobPosting;
 import com.isininis.domain.Profile;
 import com.isininis.repo.JobPostingRepository;
 import com.isininis.source.FetchedJob;
+import com.isininis.source.KariyerKapisiSource;
 import com.isininis.source.ListingSource;
 import com.isininis.source.SourceBatch;
 import com.isininis.text.Cities;
 import com.isininis.text.TextKit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,6 +37,28 @@ public class CatalogIngestService {
     public CatalogIngestService(List<ListingSource> sources, JobPostingRepository postings) {
         this.sources = sources;
         this.postings = postings;
+    }
+
+    @EventListener(ApplicationReadyEvent.class)
+    @Transactional
+    public void repairKariyerKapisiUrls() {
+        int repaired = 0;
+        for (JobPosting posting : postings.findBySource(Enums.JobSource.KARIYER_KAPISI)) {
+            String guid = posting.getExternalId();
+            if (guid == null || guid.isBlank() || guid.indexOf('#') >= 0) {
+                continue;
+            }
+            String detail = KariyerKapisiSource.announcementUrl(guid);
+            if (detail.isBlank() || detail.equals(posting.getUrl())) {
+                continue;
+            }
+            posting.setUrl(detail);
+            postings.save(posting);
+            repaired++;
+        }
+        if (repaired > 0) {
+            log.info("Kariyer Kapısı kaynak bağlantısı {} ilanda düzeltildi.", repaired);
+        }
     }
 
     @Scheduled(fixedDelayString = "${isinis.catalog.delay-ms:3600000}", initialDelayString = "${isinis.catalog.initial-delay-ms:120000}")

@@ -215,12 +215,19 @@ public class KariyerKapisiSource implements ListingSource {
         ));
     }
 
-    private String linkOf(JsonNode ad, String guid) {
-        String link = ad.path("basvuruLinki").asText("");
-        if (link.isBlank()) {
-            link = ORIGIN + "/IlanDetay?i=" + guid;
+    public static String announcementUrl(String guid) {
+        if (guid == null || guid.isBlank()) {
+            return "";
         }
-        return link;
+        return ORIGIN + "/IlanDetay?i=" + guid.trim();
+    }
+
+    private String linkOf(JsonNode ad, String guid) {
+        String detail = announcementUrl(guid);
+        if (!detail.isBlank()) {
+            return detail;
+        }
+        return ad.path("basvuruLinki").asText("").trim();
     }
 
     private String cityIn(String place) {

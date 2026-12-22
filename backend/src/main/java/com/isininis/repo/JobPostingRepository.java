@@ -13,6 +13,8 @@ import java.util.Optional;
 public interface JobPostingRepository extends JpaRepository<JobPosting, Long> {
     Optional<JobPosting> findBySourceAndExternalId(Enums.JobSource source, String externalId);
 
+    List<JobPosting> findBySource(Enums.JobSource source);
+
     List<JobPosting> findByLastSeenAtAfter(Instant after);
 
     @Query("select j from JobPosting j where j.source = :source and j.externalId like '%#%'")
