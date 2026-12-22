@@ -1,6 +1,6 @@
 import type { Match, Reason } from "../types";
 
-const CORE_ORDER = ["BOLUM", "MESLEK", "KPSS", "EGITIM", "DENEYIM", "SEHIR", "YETENEK", "KELIME"];
+const CORE_ORDER = ["BOLUM", "MESLEK", "KPSS", "EGITIM", "DENEYIM", "SEHIR", "YETENEK", "KELIME", "ENGELLI"];
 
 function coreReasons(reasons: Reason[]): Reason[] {
   const picked: Reason[] = [];
@@ -31,6 +31,7 @@ function criterionName(reason: Reason): string {
     case "SEHIR": return "Şehir";
     case "YETENEK": return "Yetenek";
     case "KELIME": return "Kelime";
+    case "ENGELLI": return "Engelli raporu";
     default: return reason.label;
   }
 }

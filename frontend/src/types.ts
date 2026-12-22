@@ -39,6 +39,7 @@ export interface Profile {
   skills: string[];
   keywords: string[];
   target: Target;
+  disabilityReport: boolean;
   ready: boolean;
 }
 
@@ -136,5 +137,6 @@ export const EMPTY_PROFILE: Profile = {
   skills: [],
   keywords: [],
   target: "HER_IKISI",
+  disabilityReport: false,
   ready: false
 };

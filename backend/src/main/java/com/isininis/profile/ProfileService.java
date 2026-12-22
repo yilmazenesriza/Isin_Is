@@ -59,6 +59,7 @@ public class ProfileService {
         profile.setProgrammingLanguages(List.of());
         profile.setKeywords(TextKit.cleanList(request.keywords(), 12));
         profile.setTarget(request.target() == null ? Enums.Target.HER_IKISI : request.target());
+        profile.setDisabilityReport(Boolean.TRUE.equals(request.disabilityReport()));
         profile.setUpdatedAt(Instant.now());
         validate(profile);
         return profiles.save(profile);

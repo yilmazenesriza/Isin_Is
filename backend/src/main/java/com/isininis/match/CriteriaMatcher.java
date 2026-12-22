@@ -41,6 +41,10 @@ public class CriteriaMatcher {
         if (!Cities.allowed(profile.getPreferredCities(), job.city(), hay)) {
             return Decision.none();
         }
+        boolean disabilityJob = disabilityListing(job);
+        if (disabilityJob && !profile.hasDisabilityReport()) {
+            return Decision.none();
+        }
 
         List<Reason> reasons = new ArrayList<>();
         if (blockedByAge(profile, folded)
@@ -60,6 +64,7 @@ public class CriteriaMatcher {
         boolean experience = addExperience(reasons, profile, folded);
         boolean age = addAge(reasons, profile, folded);
         boolean city = addCity(reasons, profile, job);
+        boolean disability = addDisability(reasons, profile, disabilityJob);
 
         if (skillHits + keywordHits + occupationHits + summaryHits == 0 && !department) {
             return Decision.none();
@@ -96,6 +101,9 @@ public class CriteriaMatcher {
         if (age) {
             score += 6;
         }
+        if (disability) {
+            score += 8;
+        }
         boolean licenseOk = addLicense(reasons, profile, folded);
         boolean ydsOk = addYds(reasons, profile, folded);
         if (licenseOk) {
@@ -115,6 +123,24 @@ public class CriteriaMatcher {
                     "İlanda ehliyet, sertifika, ruhsat veya benzeri ek şart var; profilde doğrulanamadı."));
         }
         return Decision.match(Math.min(100, score), reasons, genderReview || extraReview);
+    }
+
+    private boolean disabilityListing(FetchedJob job) {
+        String text = (job.title() == null ? "" : job.title()) + "\n"
+                + (job.organization() == null ? "" : job.organization()) + "\n"
+                + (job.summary() == null ? "" : job.summary()) + "\n"
+                + (job.url() == null ? "" : job.url());
+        String folded = TextKit.fold(text);
+        return folded.contains("engelli") || folded.contains("engelsiz") || folded.contains("engellilik");
+    }
+
+    private boolean addDisability(List<Reason> reasons, Profile profile, boolean disabilityJob) {
+        if (!disabilityJob || !profile.hasDisabilityReport()) {
+            return false;
+        }
+        reasons.add(new Reason("ENGELLI", "Engelli raporu",
+                "İlan engelli aday arıyor · engelli raporun işaretli."));
+        return true;
     }
 
     private boolean addLicense(List<Reason> reasons, Profile profile, String folded) {

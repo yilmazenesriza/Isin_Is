@@ -41,6 +41,7 @@ public final class ApiResponses {
             List<String> programmingLanguages,
             List<String> keywords,
             Enums.Target target,
+            boolean disabilityReport,
             boolean ready
     ) {
         public static ProfileResponse from(Profile profile) {
@@ -71,6 +72,7 @@ public final class ApiResponses {
                     List.of(),
                     profile.getKeywords() == null ? List.of() : profile.getKeywords(),
                     profile.getTarget() == null ? Enums.Target.HER_IKISI : profile.getTarget(),
+                    profile.hasDisabilityReport(),
                     ready
             );
         }

@@ -85,6 +85,9 @@ public class Profile {
     @Enumerated(EnumType.STRING)
     private Enums.Target target = Enums.Target.HER_IKISI;
 
+    /** İsteğe bağlı. true ise engelli kadro ilanları da eşleşir. Rapor belgesi istenmez. */
+    private Boolean disabilityReport = false;
+
     private Instant updatedAt = Instant.now();
 
     public Long getId() { return id; }
@@ -169,6 +172,9 @@ public class Profile {
     public void setKeywords(List<String> keywords) { this.keywords = keywords; }
     public Enums.Target getTarget() { return target; }
     public void setTarget(Enums.Target target) { this.target = target; }
+    public Boolean getDisabilityReport() { return disabilityReport; }
+    public void setDisabilityReport(Boolean disabilityReport) { this.disabilityReport = disabilityReport; }
+    public boolean hasDisabilityReport() { return Boolean.TRUE.equals(disabilityReport); }
     public Instant getUpdatedAt() { return updatedAt; }
     public void setUpdatedAt(Instant updatedAt) { this.updatedAt = updatedAt; }
 }

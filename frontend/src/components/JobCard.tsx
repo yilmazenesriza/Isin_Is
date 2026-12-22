@@ -4,7 +4,7 @@ import { openUrl } from "../links";
 import { SOURCE_LABEL, type Match, type Reason, type SourceLink } from "../types";
 
 function previewReasons(reasons: Reason[]): Reason[] {
-  const preferred = ["BOLUM", "MESLEK", "KPSS", "EGITIM", "YETENEK"];
+  const preferred = ["BOLUM", "MESLEK", "KPSS", "EGITIM", "YETENEK", "ENGELLI"];
   const out: Reason[] = [];
   const usedCodes = new Set<string>();
   const usedLabels = new Set<string>();
@@ -106,6 +106,7 @@ function criterionName(reason: Reason): string {
     case "SEHIR": return "Şehir";
     case "YETENEK": return "Yetenek";
     case "KELIME": return "Kelime";
+    case "ENGELLI": return "Engelli raporu";
     default: return reason.label;
   }
 }

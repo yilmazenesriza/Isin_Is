@@ -377,6 +377,38 @@ class CriteriaMatcherTest {
     }
 
     @Test
+    void dropsDisabilityOnlyJavaRoleWhenProfileHasNoDisabilityReport() {
+        Decision decision = matcher.evaluate(liveProfile(), job(
+                "Java Developer",
+                "Omuz Omuza Engelsiz İnsan Kaynakları",
+                "Tam Zamanlı Remote Bilişim. Engelli Java Developer arıyoruz. Engellilik derecesi min.%40 ve İŞKUR'a kayıtlı raporu olan.",
+                "İstanbul"));
+        assertFalse(decision.listed());
+    }
+
+    @Test
+    void listsDisabilityOnlyJavaRoleWhenProfileHasDisabilityReport() {
+        Profile profile = liveProfile();
+        profile.setDisabilityReport(true);
+        Decision decision = matcher.evaluate(profile, job(
+                "Java Developer",
+                "Omuz Omuza Engelsiz İnsan Kaynakları",
+                "Tam Zamanlı Remote Bilişim. Engelli Java Developer arıyoruz. Engellilik derecesi min.%40 ve İŞKUR'a kayıtlı raporu olan.",
+                "İstanbul"));
+        assertTrue(decision.listed());
+        assertTrue(decision.reasons().stream().anyMatch(reason -> reason.code().equals("ENGELLI")));
+    }
+
+    @Test
+    void stillListsOrdinaryJavaRoleWhenDisabilityReportIsUnchecked() {
+        Decision decision = matcher.evaluate(liveProfile(), job(
+                "Java Developer",
+                "Ankara ofisinde Java ve Spring Boot ile çalışacak ekip arkadaşı arıyoruz."));
+        assertTrue(decision.listed());
+        assertFalse(decision.reasons().stream().anyMatch(reason -> reason.code().equals("ENGELLI")));
+    }
+
+    @Test
     void listsSoftwareDeveloperTitle() {
         Decision decision = matcher.evaluate(liveProfile(), job(
                 "Yazılım Geliştirme Uzmanı",

@@ -110,7 +110,7 @@ export function ProfilePage() {
         <div>
           <p className="eyebrow">1. Profil</p>
           <h1>Bilgilerini kaydet</h1>
-          <p className="lede">Meslek, bölüm ve şehir yeter. Öğretmen, hemşire, şoför, memur veya başka bir iş arıyor olabilirsin; KPSS, ehliyet ve deneyim ilan şartlarıyla karşılaştırılır. Sağlık, engellilik, sendika, adli sicil veya kimlik belgesi yazma; bunlar istenmez. Serbest metne de ekleme. Ayrıntı: <a href="/kvkk">KVKK</a>.</p>
+          <p className="lede">Meslek, bölüm ve şehir yeter. Öğretmen, hemşire, şoför, memur veya başka bir iş arıyor olabilirsin; KPSS, ehliyet ve deneyim ilan şartlarıyla karşılaştırılır. Sağlık belgesi, sendika, adli sicil veya kimlik belgesi yazma. Engelli kadro ilanları için isteğe bağlı olarak engelli raporun olduğunu işaretleyebilirsin; raporun kendisi istenmez. Ayrıntı: <a href="/kvkk">KVKK</a>.</p>
         </div>
         <button className="scan" type="submit" disabled={saving || !ready}>{saving ? "Kaydediliyor…" : user ? "Kaydet" : "Üye ol ve sorgula"}</button>
       </header>
@@ -163,6 +163,15 @@ export function ProfilePage() {
             placeholder="Hemşire, öğretmen, şoför…"
           />
           <p className="quiet span">Aradığın işin unvanını yaz. Birden fazla ekleyebilirsin.</p>
+          <label className="check span">
+            <input
+              type="checkbox"
+              checked={Boolean(profile.disabilityReport)}
+              onChange={(event) => setProfile((current) => ({ ...current, disabilityReport: event.target.checked }))}
+            />
+            Engelli raporum var
+          </label>
+          <small className="span">İşaretlersen engelli aday arayan ilanlar da eşleşir. İşaretlemezsen bu ilanlar listelenmez. Rapor belgesi istenmez.</small>
         </div>
       </section>
 

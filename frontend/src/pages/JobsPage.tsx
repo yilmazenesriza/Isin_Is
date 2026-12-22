@@ -21,12 +21,25 @@ export function JobsPage() {
   const [query, setQuery] = useState("");
   const [matches, setMatches] = useState<Match[]>([]);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setError("");
     api.matches({
       sector: sector || undefined,
       source: source || undefined
-    }).then(setMatches).catch((err: Error) => setError(err.message));
+    }).then((rows) => {
+      if (!cancelled) setMatches(rows);
+    }).catch((err: Error) => {
+      if (!cancelled) setError(err.message);
+    }).finally(() => {
+      if (!cancelled) setLoading(false);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [sector, source]);
 
   const cities = useMemo(() => {
@@ -79,7 +92,7 @@ export function JobsPage() {
           <p className="eyebrow">Eşleşen ilanlar</p>
           <h1>Sana uyan ilanlar</h1>
         </div>
-        <p className="count">{visible.length} ilan</p>
+        <p className="count">{loading ? "Yükleniyor…" : `${visible.length} ilan`}</p>
       </header>
       <div className="filters">
         <label className="grow">
@@ -119,10 +132,14 @@ export function JobsPage() {
         </label>
       </div>
       {error && <p className="banner">{error}</p>}
-      <section className="stack">
-        {visible.length === 0 ? <p className="empty">Bu süzgeçte ilan yok. Sorgulama sekmesinden tarama başlatabilirsin.</p> : visible.map((match) => (
-          <JobCard key={match.id} match={match} />
-        ))}
+      <section className="stack" aria-busy={loading}>
+        {loading
+          ? <p className="wait">Eşleşen ilanlar yükleniyor…</p>
+          : visible.length === 0
+            ? <p className="empty">Bu süzgeçte ilan yok. Sorgulama sekmesinden tarama başlatabilirsin.</p>
+            : visible.map((match) => (
+              <JobCard key={match.id} match={match} />
+            ))}
       </section>
     </div>
   );

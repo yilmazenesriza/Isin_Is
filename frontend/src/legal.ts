@@ -1,4 +1,4 @@
-export const LEGAL_UPDATED = "22 Aralık 2026";
+export const LEGAL_UPDATED = "23 Aralık 2026";
 export const CONTACT_EMAIL = "isinis@isinis.com.tr";
 export const SITE_NAME = "İşin İş";
 export const SITE_DOMAIN = "isinis.com.tr";
@@ -37,7 +37,8 @@ export const kvkkDoc: LegalDoc = {
         "Hesap açmadan karşılama sayfasını ve profil taslağını görebilirsin. Taslak, tarayıcının oturum deposunda (sessionStorage, anahtar: isinis_profile_draft) tutulur; üye olunca hesaba yazılır. Sekme kapanınca tarayıcı bu taslağı siler.",
         "Hesap: e-posta adresi, şifrenin geri döndürülemez özeti, hesap oluşturma zamanı, aydınlatma metninin okunduğu ve kullanım koşullarının kabul edildiği zaman. Google ile giriş kapalıdır; Google hesap kimliği toplanmaz.",
         "Profil: ad, doğum tarihi, şehir, tercih edilen iller, öğrenim, bölüm, üniversite, mezuniyet yılı, KPSS ve diğer sınav puanları, sürücü belgesi, deneyim, meslek, yetenek ve anahtar kelimeler. Cinsiyet istenmez, saklanmaz ve eşleştirmede kullanılmaz.",
-        "Sağlık, engellilik, sendika üyeliği, din, siyasi düşünce, adli sicil, cinsel hayat, biyometrik veya genetik veri istenmez. Deneyim özeti ve anahtar kelime gibi serbest metinlere bunları yazma. Yazılmışsa profilinden silebilir veya silinmesini isteyebilirsin. Bu tür bir kayıt eşleştirme için gerekli değildir.",
+        "Engelli raporu isteğe bağlıdır. Profilde yalnız «Engelli raporum var» kutusunu işaretlersen bu evet/hayır bilgisi saklanır. Rapor belgesi, engellilik oranı, tanı veya sağlık belgesi istenmez ve saklanmaz. İşaretlemezsen engelli kadro ilanları listelenmez. İşareti kaldırırsan bilgi false olarak güncellenir.",
+        "Sendika üyeliği, din, siyasi düşünce, adli sicil, cinsel hayat, biyometrik veya genetik veri istenmez. Deneyim özeti ve anahtar kelime gibi serbest metinlere bunları veya sağlık ayrıntısı yazma. Yazılmışsa profilinden silebilir veya silinmesini isteyebilirsin.",
         "Eşleştirme: profiline göre üretilen ilan eşleşmeleri, puan, uygunluk sonucu ve gerekçeler; sorgulama zamanı ve kaynak tarama özeti.",
         "İletişim ve destek: bize ulaşın formundaki ad, e-posta ve mesaj. Form içeriği uygulama veritabanına yazılmaz. Aynı isinis.com.tr posta hizmeti üzerinden isinis@isinis.com.tr kutusuna e-posta olarak gider.",
         "Teknik kayıtlar: oturumun kurulması ve güvenliğin sağlanması için IP adresi, tarayıcı bilgisi ve istek zamanı sunucu kayıtlarında işlenebilir."
@@ -49,7 +50,8 @@ export const kvkkDoc: LegalDoc = {
         "Hesap açma, oturum, profil kaydı, ilan eşleştirme ve kişisel çalışma alanına aynı hesapla geçiş: sözleşmenin kurulması ve ifası, KVKK m. 5/2-c.",
         "Şifre sıfırlama, iletişim formu ve KVKK başvurularını yanıtlama: talebin üzerine sözleşmenin ifası veya hukuki yükümlülük, KVKK m. 5/2-c ve m. 5/2-ç.",
         "Yetkisiz erişimi önleme, kötüye kullanımı sınırlama ve hizmet güvenliği: temel haklarına zarar vermemek kaydıyla meşru menfaat, KVKK m. 5/2-f.",
-        "Kayıt sırasında istenen iki onay birbirinden ayrıdır: aydınlatma metnini okuduğunun kaydı ve kullanım koşullarının kabulü. İkisi de pazarlama, reklam veya yurt dışı aktarım için açık rıza değildir.",
+        "Kayıt sırasında istenen iki onay birbirinden ayrıdır: aydınlatma metnini okuduğunun kaydı ve kullanım koşullarının kabulü. İkisi de pazarlama, reklam, yurt dışı aktarım veya engelli raporu işareti için açık rıza değildir.",
+        "Engelli raporu kutusu ayrı ve isteğe bağlıdır. Kutuyu işaretleyip profili kaydetmen, bu evet/hayır bilgisinin yalnız engelli kadro ilanlarını eşleştirmek için işlenmesine açık rızadır. Bu rıza, profilin işverenlere gönderilmesi anlamına gelmez. İşareti kaldırıp kaydedince rıza geri alınmış olur.",
         "İşin İş, profilini kamu kurumlarına veya işverenlere başvuru olarak göndermez. Başvuru, ilanın kendi sayfasında yapılır.",
         "Pazarlama e-postası, reklam profili veya üçüncü kişilere veri satışı yapılmaz. İleride böyle bir faaliyet eklenirse ayrı açık rıza alınır. Aydınlatma metninin okunması bu rızanın yerine geçmez."
       ]
@@ -205,7 +207,7 @@ export const termsDoc: LegalDoc = {
       title: "İçerik",
       paragraphs: [
         "İlan metinleri kaynak sitelere aittir. İşin İş bu metinleri eşleştirme amacıyla okur; kaynak sitedeki koşullar geçerlidir.",
-        "Profile sağlık, engellilik, sendika, adli sicil veya kimlik belgesi gibi özel nitelikli bilgi yazma."
+        "Profile sağlık belgesi, engellilik oranı, tanı, sendika, adli sicil veya kimlik belgesi yazma. Engelli kadro ilanları için profildeki isteğe bağlı kutuyu kullanabilirsin."
       ]
     },
     {

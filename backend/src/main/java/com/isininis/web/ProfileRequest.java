@@ -29,5 +29,6 @@ public record ProfileRequest(
         List<String> skills,
         List<String> programmingLanguages,
         List<String> keywords,
-        Enums.Target target
+        Enums.Target target,
+        Boolean disabilityReport
 ) {}
