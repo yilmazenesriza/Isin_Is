@@ -1,5 +1,6 @@
 package com.isininis.query;
 
+import com.isininis.auth.CurrentUser;
 import com.isininis.domain.Enums;
 import com.isininis.domain.Profile;
 import com.isininis.domain.QueryRun;
@@ -30,21 +31,27 @@ public class QueryService {
     private final QueryRunRepository runs;
     private final JobMatchRepository matches;
     private final MatchStore store;
+    private final QuerySettingsService settings;
+    private final CurrentUser currentUser;
     private final List<ListingSource> sources;
     private final ConcurrentHashMap<Long, Boolean> runningProfiles = new ConcurrentHashMap<>();
     private final Semaphore slots = new Semaphore(2);
 
     public QueryService(ProfileService profiles, QueryRunRepository runs, JobMatchRepository matches,
-                        MatchStore store, List<ListingSource> sources) {
+                        MatchStore store, QuerySettingsService settings, CurrentUser currentUser,
+                        List<ListingSource> sources) {
         this.profiles = profiles;
         this.runs = runs;
         this.matches = matches;
         this.store = store;
+        this.settings = settings;
+        this.currentUser = currentUser;
         this.sources = sources;
     }
 
     public QueryRun execute() {
         Profile profile = profiles.requireReady();
+        settings.assertAllowed(currentUser.require(), profile.getId());
         if (runningProfiles.putIfAbsent(profile.getId(), Boolean.TRUE) != null) {
             throw new IllegalArgumentException("Bu profil için tarama zaten sürüyor.");
         }

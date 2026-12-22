@@ -1,5 +1,6 @@
 package com.isininis.web;
 
+import com.isininis.auth.AdminAccounts;
 import com.isininis.auth.AuthService;
 import com.isininis.auth.PasswordResetService;
 import com.isininis.domain.UserAccount;
@@ -21,12 +22,15 @@ public class AuthController {
     private final AuthService auth;
     private final PasswordResetService resets;
     private final ObjectProvider<ClientRegistrationRepository> googleClients;
+    private final AdminAccounts admins;
 
     public AuthController(AuthService auth, PasswordResetService resets,
-                          ObjectProvider<ClientRegistrationRepository> googleClients) {
+                          ObjectProvider<ClientRegistrationRepository> googleClients,
+                          AdminAccounts admins) {
         this.auth = auth;
         this.resets = resets;
         this.googleClients = googleClients;
+        this.admins = admins;
     }
 
     @PostMapping("/register")
@@ -82,12 +86,14 @@ public class AuthController {
     }
 
     private Map<String, Object> session(UserAccount account) {
+        UserAccount synced = admins.sync(account);
         return Map.of(
-                "email", account.getEmail(),
-                "google", account.getGoogleSubject() != null && !account.getGoogleSubject().isBlank(),
-                "password", account.getPasswordHash() != null && !account.getPasswordHash().isBlank(),
-                "privacyAccepted", account.getPrivacyAcceptedAt() != null,
-                "termsAccepted", account.getTermsAcceptedAt() != null
+                "email", synced.getEmail(),
+                "google", synced.getGoogleSubject() != null && !synced.getGoogleSubject().isBlank(),
+                "password", synced.getPasswordHash() != null && !synced.getPasswordHash().isBlank(),
+                "privacyAccepted", synced.getPrivacyAcceptedAt() != null,
+                "termsAccepted", synced.getTermsAcceptedAt() != null,
+                "admin", synced.isAdmin()
         );
     }
 

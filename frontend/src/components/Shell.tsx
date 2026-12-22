@@ -30,6 +30,7 @@ export function Shell() {
           {user ? (
             <>
               <NavLink to="/hesap">Hesap</NavLink>
+              {user.admin && <NavLink to="/yonetim">Yönetim</NavLink>}
               <span>{user.email}</span>
               <button
                 className="ghost"

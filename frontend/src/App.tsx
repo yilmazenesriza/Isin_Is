@@ -17,6 +17,7 @@ import { WelcomePage } from "./pages/WelcomePage";
 import { WorkflowPage } from "./pages/WorkflowPage";
 import { CookieNotice } from "./components/CookieNotice";
 import { AccountPage } from "./pages/AccountPage";
+import { AdminPage } from "./pages/AdminPage";
 import { ConsentPage } from "./pages/ConsentPage";
 import { LegalPage } from "./pages/LegalPage";
 import { cookieDoc, deletionDoc, kvkkDoc, privacyDoc, termsDoc } from "./legal";
@@ -50,6 +51,7 @@ export function App() {
           <Route path="workflow" element={<Navigate to="/calisma" replace />} />
           <Route path="iletisim" element={<ContactPage />} />
           <Route path="hesap" element={<MembershipGate><AccountPage /></MembershipGate>} />
+          <Route path="yonetim" element={<MembershipGate><AdminPage /></MembershipGate>} />
           <Route path="kvkk" element={<LegalPage doc={kvkkDoc} />} />
           <Route path="gizlilik" element={<LegalPage doc={privacyDoc} />} />
           <Route path="kosullar" element={<LegalPage doc={termsDoc} />} />

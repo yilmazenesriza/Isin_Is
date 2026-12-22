@@ -44,6 +44,7 @@ isinis:
   mail-from: ${MAIL_FROM:isinis@isinis.com.tr}
   mail-password: ${MAIL_PASSWORD:}
   contact-to: ${CONTACT_TO:isinis@isinis.com.tr}
+  admin-email: ${ADMIN_EMAIL:}
   catalog:
     delay-ms: 3600000
     initial-delay-ms: 90000

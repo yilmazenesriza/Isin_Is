@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../api";
 import { JobCard } from "../components/JobCard";
-import { isExpired } from "../days";
+import { isExpired, publishedWithin, type PublishedWindow } from "../days";
 import { SOURCE_LABEL, type JobSource, type Match, type Sector } from "../types";
 
 const sources: Array<JobSource | ""> = [
@@ -17,6 +17,7 @@ export function JobsPage() {
   const [sector, setSector] = useState<Sector | "">("");
   const [source, setSource] = useState<JobSource | "">("");
   const [city, setCity] = useState("");
+  const [published, setPublished] = useState<PublishedWindow>("");
   const [query, setQuery] = useState("");
   const [matches, setMatches] = useState<Match[]>([]);
   const [error, setError] = useState("");
@@ -51,6 +52,7 @@ export function JobsPage() {
     const needle = query.trim().toLocaleLowerCase("tr");
     return matches
       .filter((match) => !isExpired(match.job.deadline))
+      .filter((match) => publishedWithin(match.job.publishedAt, published))
       .filter((match) => {
         if (!city) return true;
         if (city === "İstanbul (tümü)") return isIstanbulCity(match.job.city);
@@ -68,7 +70,7 @@ export function JobsPage() {
         const right = b.job.deadline ?? "9999-99-99";
         return left.localeCompare(right) || b.score - a.score;
       });
-  }, [matches, city, query]);
+  }, [matches, city, query, published]);
 
   return (
     <div className="page wide">
@@ -105,6 +107,18 @@ export function JobsPage() {
             {sources.map((item) => (
               <option key={item || "all"} value={item}>{item ? SOURCE_LABEL[item] : "Hepsi"}</option>
             ))}
+          </select>
+        </label>
+        <label>
+          Yayın tarihi
+          <select value={published} onChange={(event) => setPublished(event.target.value as PublishedWindow)}>
+            <option value="">Tümü</option>
+            <option value="1d">Son 24 saat</option>
+            <option value="7d">Son 1 hafta</option>
+            <option value="30d">Son 1 ay</option>
+            <option value="90d">Son 3 ay</option>
+            <option value="180d">Son 6 ay</option>
+            <option value="365d">Son 1 yıl</option>
           </select>
         </label>
       </div>

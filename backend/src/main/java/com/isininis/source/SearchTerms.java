@@ -22,6 +22,20 @@ public final class SearchTerms {
         addDistinctive(terms, profile.skillSignals(), 6);
         addDistinctive(terms, profile.getKeywords(), 3);
         addRoleWords(terms, profile);
+        return clip(terms, limit);
+    }
+
+    /** LinkedIn başlıkları çoğu zaman meslek unvanı yerine Java, Full Stack gibi kelimeler kullanır. */
+    public static List<String> linkedIn(Profile profile, int limit) {
+        Set<String> terms = new LinkedHashSet<>();
+        addDistinctive(terms, profile.skillSignals(), 4);
+        addDistinctive(terms, profile.getKeywords(), 3);
+        addDistinctive(terms, profile.getOccupations(), 4);
+        addRoleWords(terms, profile);
+        return clip(terms, limit);
+    }
+
+    private static List<String> clip(Set<String> terms, int limit) {
         List<String> list = new ArrayList<>();
         for (String term : terms) {
             if (list.size() >= limit) {

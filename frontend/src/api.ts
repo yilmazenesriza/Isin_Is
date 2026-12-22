@@ -6,6 +6,14 @@ export interface SessionUser {
   password: boolean;
   privacyAccepted: boolean;
   termsAccepted: boolean;
+  admin: boolean;
+}
+
+export interface QueryLimit {
+  admin: boolean;
+  cooldownMinutes: number;
+  nextAllowedAt: string | null;
+  remainingSeconds: number;
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -53,6 +61,13 @@ export const api = {
     request<Profile>("/api/profile", { method: "PUT", body: JSON.stringify(profile) }),
   query: () => request<QueryRun>("/api/queries", { method: "POST" }),
   latestQuery: () => request<QueryRun | null>("/api/queries/latest"),
+  queryLimit: () => request<QueryLimit>("/api/queries/limit"),
+  adminSettings: () => request<{ queryCooldownMinutes: number }>("/api/admin/settings"),
+  saveAdminSettings: (queryCooldownMinutes: number) =>
+    request<{ queryCooldownMinutes: number }>("/api/admin/settings", {
+      method: "PUT",
+      body: JSON.stringify({ queryCooldownMinutes })
+    }),
   matches: (params?: { source?: string; sector?: string }) => {
     const query = new URLSearchParams();
     if (params?.source) query.set("source", params.source);
