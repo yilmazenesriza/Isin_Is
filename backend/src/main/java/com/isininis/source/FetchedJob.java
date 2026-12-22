@@ -23,4 +23,10 @@ public record FetchedJob(
                 + (city == null ? "" : city) + "\n"
                 + (summary == null ? "" : summary);
     }
+
+    /** Unvan ve ilan metni. Şirket adı ile şehir meslek eşleşmesine katılmaz. */
+    public String roleText() {
+        return (title == null ? "" : title) + "\n"
+                + (summary == null ? "" : summary);
+    }
 }

@@ -15,6 +15,8 @@ import com.isininis.repo.ProfileRepository;
 import com.isininis.source.FetchedJob;
 import com.isininis.text.Cities;
 import com.isininis.text.TextKit;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -40,6 +42,34 @@ public class MatchStore {
         this.matches = matches;
         this.profiles = profiles;
         this.matcher = matcher;
+    }
+
+    @EventListener(ApplicationReadyEvent.class)
+    @Transactional
+    public void dropUnlistedMatches() {
+        int dropped = 0;
+        for (Profile profile : profiles.findAll()) {
+            if (profile.getId() == null) {
+                continue;
+            }
+            for (JobMatch match : matches.findByProfileId(profile.getId())) {
+                Decision decision = matcher.evaluate(profile, toFetched(match.getJob()));
+                if (!decision.listed()) {
+                    matches.delete(match);
+                    dropped++;
+                    continue;
+                }
+                match.setScore(decision.score());
+                match.setVerdict(decision.verdict() == null ? "UYGUN" : decision.verdict());
+                match.getReasons().clear();
+                for (Reason reason : decision.reasons()) {
+                    match.getReasons().add(new MatchReason(reason.code(), reason.label(), reason.detail()));
+                }
+            }
+        }
+        if (dropped > 0) {
+            matches.flush();
+        }
     }
 
     @Transactional

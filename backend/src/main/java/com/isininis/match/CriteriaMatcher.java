@@ -28,6 +28,8 @@ public class CriteriaMatcher {
 
     public Decision evaluate(Profile profile, FetchedJob job) {
         String hay = job.haystack();
+        String role = job.roleText();
+        String title = job.title() == null ? "" : job.title();
         String folded = TextKit.fold(hay);
         if (folded.contains("iptal edil")) {
             return Decision.none();
@@ -44,11 +46,11 @@ public class CriteriaMatcher {
         }
 
         Set<String> claimedTerms = new HashSet<>();
-        int skillHits = addTermReasons(reasons, "YETENEK", profile.skillSignals(), hay, "ilanında geçiyor", claimedTerms);
-        boolean department = addDepartment(reasons, profile, hay);
-        int occupationHits = addOccupationReasons(reasons, profile, hay);
-        int keywordHits = addTermReasons(reasons, "KELIME", profile.getKeywords(), hay, "ilanında geçiyor", claimedTerms);
-        int summaryHits = addTermReasons(reasons, "DENEYIM", SearchTerms.experience(profile), hay, "deneyim özetinle örtüşüyor", claimedTerms);
+        int skillHits = addTermReasons(reasons, "YETENEK", profile.skillSignals(), role, title, "ilanında geçiyor", claimedTerms);
+        boolean department = addDepartment(reasons, profile, role, title);
+        int occupationHits = addOccupationReasons(reasons, profile, role, title);
+        int keywordHits = addTermReasons(reasons, "KELIME", profile.getKeywords(), role, title, "ilanında geçiyor", claimedTerms);
+        int summaryHits = addTermReasons(reasons, "DENEYIM", SearchTerms.experience(profile), role, title, "deneyim özetinle örtüşüyor", claimedTerms);
         boolean kpss = addKpss(reasons, profile, folded);
         boolean education = addEducation(reasons, profile, folded);
         boolean experience = addExperience(reasons, profile, folded);
@@ -176,8 +178,8 @@ public class CriteriaMatcher {
         return extra;
     }
 
-    private int addTermReasons(List<Reason> reasons, String code, List<String> terms, String hay, String tail,
-                               Set<String> claimedTerms) {
+    private int addTermReasons(List<Reason> reasons, String code, List<String> terms, String hay, String title,
+                               String tail, Set<String> claimedTerms) {
         if (terms == null) {
             return 0;
         }
@@ -186,17 +188,21 @@ public class CriteriaMatcher {
             if (hits >= 2) {
                 break;
             }
-            String matched = TextKit.containsTerm(hay, term) ? term : aliasHit(hay, term);
+            if (genericTerm(term) && weakDevelopmentTitle(title, term)) {
+                continue;
+            }
+            String scope = genericTerm(term) ? title : hay;
+            String matched = TextKit.containsTerm(scope, term) ? term : aliasHit(scope, term);
             if (matched == null) {
                 continue;
             }
             String folded = TextKit.fold(matched);
-            if (claimedTerms.contains(folded)) {
+            if (claimedTerms.contains(folded) || genericExperienceTerm(code, folded)) {
                 continue;
             }
             claimedTerms.add(folded);
             hits++;
-            String where = TextKit.containsTerm(hay.split("\\n")[0], matched) ? "Başlıkta" : "Metinde";
+            String where = TextKit.containsTerm(title, matched) ? "Başlıkta" : "Metinde";
             String quote = TextKit.snippet(hay, matched);
             String detail = quote.isBlank()
                     ? where + " «" + matched + "» " + tail + "."
@@ -219,6 +225,11 @@ public class CriteriaMatcher {
         if (folded.contains("full") && folded.contains("stack")) {
             aliases.add("fullstack");
         }
+        if (folded.equals("hbys")) {
+            aliases.add("hastane bilgi");
+            aliases.add("hastane bilgi yonetim");
+            aliases.add("saglik bilisim");
+        }
         for (String alias : aliases) {
             if (TextKit.containsTerm(hay, alias)) {
                 return alias;
@@ -227,7 +238,7 @@ public class CriteriaMatcher {
         return null;
     }
 
-    private int addOccupationReasons(List<Reason> reasons, Profile profile, String hay) {
+    private int addOccupationReasons(List<Reason> reasons, Profile profile, String hay, String title) {
         if (profile.getOccupations() == null) {
             return 0;
         }
@@ -243,7 +254,8 @@ public class CriteriaMatcher {
                 continue;
             }
             for (String alias : aliases(trimmed)) {
-                if (wordPresent(hay, alias)) {
+                String scope = genericTerm(alias) ? title : hay;
+                if (wordPresent(scope, alias)) {
                     reasons.add(new Reason("MESLEK", trimmed,
                             "«" + trimmed + "» için ilanda «" + alias + "» geçiyor."));
                     hits++;
@@ -254,7 +266,7 @@ public class CriteriaMatcher {
         return hits;
     }
 
-    private boolean addDepartment(List<Reason> reasons, Profile profile, String hay) {
+    private boolean addDepartment(List<Reason> reasons, Profile profile, String hay, String title) {
         String department = profile.getDepartment();
         if (department == null || department.isBlank()) {
             return false;
@@ -268,20 +280,47 @@ public class CriteriaMatcher {
             if (token.length() < 6 || GENERIC_DEPARTMENT.contains(token)) {
                 continue;
             }
-            if (wordPresent(hay, token)) {
+            String scope = genericTerm(token) ? title : hay;
+            if (wordPresent(scope, token)) {
                 reasons.add(new Reason("BOLUM", "Bölüm",
                         "«" + department.trim() + "» için ilanda «" + word + "» geçiyor."));
                 return true;
             }
         }
         for (String alias : aliases(department)) {
-            if (wordPresent(hay, alias)) {
+            String scope = genericTerm(alias) ? title : hay;
+            if (wordPresent(scope, alias)) {
                 reasons.add(new Reason("BOLUM", "Bölüm",
                         "«" + department.trim() + "» bölümüne yakın ifade: «" + alias + "»."));
                 return true;
             }
         }
         return false;
+    }
+
+    private static final Set<String> GENERIC_TERMS = Set.of(
+            "yazilim", "yazilimci", "bilisim", "gelistirme", "gelistirici", "software", "developer",
+            "programci", "elektronik", "elektrik", "bilgisayar", "saglik", "bilgi", "sistem", "sistemleri"
+    );
+
+    private boolean genericTerm(String term) {
+        return GENERIC_TERMS.contains(TextKit.fold(term).trim());
+    }
+
+    private boolean genericExperienceTerm(String code, String folded) {
+        return "DENEYIM".equals(code) && GENERIC_TERMS.contains(folded);
+    }
+
+    private boolean weakDevelopmentTitle(String title, String term) {
+        if (!"gelistirme".equals(TextKit.fold(term).trim())) {
+            return false;
+        }
+        String folded = TextKit.fold(title);
+        boolean software = folded.contains("yazilim") || folded.contains("software")
+                || folded.contains("developer") || folded.contains("gelistirici");
+        boolean other = folded.contains("satis") || folded.contains("pazarlama")
+                || folded.contains("is gelistirme") || folded.contains("musteri");
+        return other && !software;
     }
 
     /**
@@ -291,9 +330,17 @@ public class CriteriaMatcher {
     private static final Pattern COMPUTER_ROLE = Pattern.compile(
             "\\bbilgisayar\\s+(muhendis|programci|isletmen|bilim|teknolog|sistem|teknik|destek|operator|uzman|donanim|ag\\b)");
 
+    private static final Pattern ELECTRIC_ROLE = Pattern.compile(
+            "\\b(elektrik[-\\s]*elektronik|elektronik\\s+(muhendis|teknisyen|tekniker|haberlesme)|elektrik\\s+(muhendis|teknisyen|tekniker))");
+
     private boolean wordPresent(String hay, String word) {
-        if ("bilgisayar".equals(TextKit.fold(word).trim())) {
-            return COMPUTER_ROLE.matcher(TextKit.fold(hay)).find();
+        String foldedWord = TextKit.fold(word).trim();
+        String foldedHay = TextKit.fold(hay);
+        if ("bilgisayar".equals(foldedWord)) {
+            return COMPUTER_ROLE.matcher(foldedHay).find();
+        }
+        if ("elektronik".equals(foldedWord) || "elektrik".equals(foldedWord)) {
+            return ELECTRIC_ROLE.matcher(foldedHay).find();
         }
         return TextKit.containsTerm(hay, word) || TextKit.tokenStartsWith(hay, word);
     }
@@ -317,6 +364,9 @@ public class CriteriaMatcher {
             aliases.add("full stack");
             aliases.add("backend");
             aliases.add("frontend");
+            aliases.add("bilgi islem");
+            aliases.add("bilgi teknolojileri");
+            aliases.add("hbys");
         }
         if (folded.contains("elektrik") || folded.contains("elektronik")) {
             aliases.add("elektronik");

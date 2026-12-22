@@ -18,7 +18,9 @@ public final class SearchTerms {
             "calistim", "calisiyorum", "deneyim", "deneyimi", "ozet", "icin", "gibi", "daha",
             "olan", "oldu", "sonra", "once", "veya", "ile", "bir", "bu", "da", "de",
             "yil", "sene", "ay", "ve", "the", "and", "for", "with", "from",
-            "uzerinde", "gorevde"
+            "uzerinde", "gorevde",
+            "saglik", "bilgi", "sistem", "sistemi", "sistemleri", "teknoloji", "teknolojileri",
+            "hizmet", "hizmetleri", "medikal", "yazilim", "bilisim", "sirket", "sirketi"
     );
 
     private SearchTerms() {}
@@ -153,6 +155,10 @@ public final class SearchTerms {
         String department = profile.getDepartment() == null ? "" : TextKit.fold(profile.getDepartment());
         if (writesCode || department.contains("bilgisayar") || department.contains("yazilim") || department.contains("bilisim")) {
             terms.add("yazılım");
+            terms.add("bilgi işlem");
+        }
+        if (containsFolded(terms, "hbys")) {
+            terms.add("HBYS");
         }
         if (department.contains("elektrik") || department.contains("elektronik")) {
             terms.add("elektronik");

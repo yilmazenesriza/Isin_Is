@@ -35,7 +35,10 @@ class SearchTermsTest {
         assertTrue(terms.contains("Java"));
         assertTrue(SearchTerms.experience(profile).contains("Full Stack"));
         assertTrue(SearchTerms.experience(profile).contains("Java"));
+        assertTrue(SearchTerms.experience(profile).contains("Sisoft"));
         assertTrue(SearchTerms.experience(profile).stream().noneMatch(term -> term.endsWith(".")));
+        assertTrue(SearchTerms.experience(profile).stream().noneMatch(term -> term.equalsIgnoreCase("Sağlık")));
+        assertTrue(SearchTerms.experience(profile).stream().noneMatch(term -> term.equalsIgnoreCase("Bilgi")));
     }
 
     private Profile filledProfile() {

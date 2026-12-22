@@ -16,6 +16,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 @Component
 @Order(8)
@@ -63,29 +67,9 @@ public class ResmiGazeteSource implements ListingSource {
                     // bazı günlerde 4. bölüm yok
                 }
             }
-            int enriched = 0;
-            for (FetchedJob job : new ArrayList<>(jobs.values())) {
-                if (enriched >= 12) {
-                    break;
-                }
-                String body = PdfText.read(job.url(), 3);
-                if (body.isBlank()) {
-                    continue;
-                }
-                enriched++;
-                jobs.put(job.externalId(), new FetchedJob(
-                        job.source(), job.externalId(),
-                        betterTitle(job.title(), body),
-                        job.organization(), job.city(), job.url(),
-                        job.publishedAt(), job.deadline(),
-                        TextKit.clip(body, 7000),
-                        job.sector(), job.municipality()
-                ));
-            }
-            List<FetchedJob> list = new ArrayList<>(jobs.values());
+            List<FetchedJob> list = keepPersonnel(enrichAll(new ArrayList<>(jobs.values())));
             return new SourceBatch(list, list.size(),
-                    "Resmî Gazete ilan bölümünden " + list.size() + " duyuru okundu"
-                            + (enriched > 0 ? ", " + enriched + " PDF metni çıkarıldı." : "."),
+                    "Resmî Gazete ilan bölümünden " + list.size() + " personel duyurusu okundu.",
                     true);
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
@@ -93,6 +77,79 @@ public class ResmiGazeteSource implements ListingSource {
         } catch (Exception ex) {
             return SourceBatch.failed("resmigazete.gov.tr okunamadı: " + ex.getMessage());
         }
+    }
+
+    public static boolean personnelNotice(String title, String body) {
+        String folded = TextKit.fold((title == null ? "" : title) + "\n" + (body == null ? "" : body));
+        if (folded.contains("yasaklama") || folded.contains("ihalelere katilmak")) {
+            return false;
+        }
+        return folded.contains("personel")
+                || folded.contains("memur")
+                || folded.contains("sozlesmeli")
+                || folded.contains("isci alim")
+                || folded.contains("surekli isci")
+                || folded.contains("ogretim")
+                || folded.contains("arastirma gorevlisi")
+                || folded.contains("uzman yardimci")
+                || folded.contains("akademik")
+                || folded.contains("alim ilan")
+                || folded.contains("alimi");
+    }
+
+    private List<FetchedJob> enrichAll(List<FetchedJob> jobs) throws InterruptedException {
+        ExecutorService pool = Executors.newFixedThreadPool(6);
+        try {
+            List<Future<FetchedJob>> futures = new ArrayList<>();
+            for (FetchedJob job : jobs) {
+                futures.add(pool.submit(() -> enrich(job)));
+            }
+            pool.shutdown();
+            pool.awaitTermination(50, TimeUnit.SECONDS);
+            List<FetchedJob> enriched = new ArrayList<>();
+            for (int i = 0; i < futures.size(); i++) {
+                Future<FetchedJob> future = futures.get(i);
+                if (future.isDone() && !future.isCancelled()) {
+                    try {
+                        enriched.add(future.get());
+                        continue;
+                    } catch (Exception ignored) {
+                        // PDF okunamazsa indeks başlığıyla devam et.
+                    }
+                } else {
+                    future.cancel(true);
+                }
+                enriched.add(jobs.get(i));
+            }
+            return enriched;
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    private FetchedJob enrich(FetchedJob job) {
+        String body = PdfText.read(job.url(), 2);
+        if (body.isBlank()) {
+            return job;
+        }
+        return new FetchedJob(
+                job.source(), job.externalId(),
+                betterTitle(job.title(), body),
+                job.organization(), job.city(), job.url(),
+                job.publishedAt(), job.deadline(),
+                TextKit.clip(body, 7000),
+                job.sector(), job.municipality()
+        );
+    }
+
+    private List<FetchedJob> keepPersonnel(List<FetchedJob> jobs) {
+        List<FetchedJob> kept = new ArrayList<>();
+        for (FetchedJob job : jobs) {
+            if (personnelNotice(job.title(), job.summary())) {
+                kept.add(job);
+            }
+        }
+        return kept;
     }
 
     private FetchedJob toJob(Element link, LocalDate date, String stamp) {

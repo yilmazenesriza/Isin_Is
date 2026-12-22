@@ -202,6 +202,124 @@ class CriteriaMatcherTest {
     }
 
     @Test
+    void doesNotListAccountingRoleJustBecauseTheCompanyNameContainsSoftware() {
+        Decision decision = matcher.evaluate(liveProfile(), job(
+                "Muhasebe Uzmanı",
+                "SEPETTAKİP YAZILIM TEKNOLOJİLERİ ANONİM ŞİRKETİ",
+                "Tam Zamanlı OnSite Yazılım Bilişim Teknoloji Hizmetleri",
+                "İstanbul(Asya)"));
+        assertFalse(decision.listed());
+    }
+
+    @Test
+    void doesNotListSalesDevelopmentRoleFromTheWordGelistirme() {
+        Decision decision = matcher.evaluate(liveProfile(), job(
+                "B2B Pazarlama ve Satış Geliştirme Sorumlusu",
+                "MobiKob",
+                "Ankara ofisinde satış geliştirme sorumlusu arıyoruz.",
+                "Ankara"));
+        assertFalse(decision.listed());
+    }
+
+    @Test
+    void doesNotListCopierTechnicianFromSectorTags() {
+        Decision decision = matcher.evaluate(liveProfile(), job(
+                "Fotokopi Teknisyeni",
+                "Beta Ofis Ekipmanları A.Ş.",
+                "Tam Zamanlı OnSite Bilişim Makine ve Ekipmanları",
+                "Ankara"));
+        assertFalse(decision.listed());
+    }
+
+    @Test
+    void doesNotListCollectionRoleJustBecauseTheCompanyNameContainsSoftware() {
+        Decision decision = matcher.evaluate(liveProfile(), job(
+                "Tahsilat Takip Uzmanı",
+                "Gelişim Yazılım",
+                "Tam Zamanlı Hybrid Bilişim Yazılım",
+                "İstanbul(Avr.)"));
+        assertFalse(decision.listed());
+    }
+
+    @Test
+    void doesNotListHealthSalesOrNursingJobsFromTheWordSaglik() {
+        Profile profile = liveProfile();
+        assertFalse(matcher.evaluate(profile, job(
+                "Bölge Satış Sorumlusu - Türkiye",
+                "İnterhas Hayvan Sağlığı",
+                "Tam Zamanlı OnSite Sağlık Veterinerler İlaç Sanayi",
+                "İstanbul")).listed());
+        assertFalse(matcher.evaluate(profile, job(
+                "Muhasebe Uzmanı",
+                "INFINITY CLINIC SAĞLIK HİZMETLERİ TİCARET ANONİM ŞİRKETİ",
+                "Tam Zamanlı",
+                "İstanbul(Avr.)")).listed());
+        assertFalse(matcher.evaluate(profile, job(
+                "Dış Destek Sağlık Çalışanı (Hemşire-Att-Paramedik)",
+                "MERTEFE TURİZM GIDA DIŞ TİCARET LİMİTED ŞİRKETİ",
+                "Hemşire ATT paramedik aranıyor.",
+                "İstanbul")).listed());
+        assertFalse(matcher.evaluate(profile, job(
+                "Lojistik Elemanı",
+                "Mozaik Medikal Sağlık Gereçleri ve Gıda Dağ. Paz.",
+                "Ankara depo.",
+                "Ankara")).listed());
+    }
+
+    @Test
+    void doesNotListAccountingInspectorFromElektronikOrtamda() {
+        Profile profile = liveProfile();
+        profile.setKpssP3(74.0);
+        Decision decision = matcher.evaluate(profile, job(
+                "10 STAJYER MUHASEBAT KONTROLÖRÜ ALACAK",
+                "HAZİNE VE MALİYE BAKANLIĞI",
+                "Başvurular Kariyer Kapısı üzerinden elektronik ortamda yapılacaktır. KPSS P3 en az 70. Lisans mezunu olmak.",
+                "Ankara"));
+        assertFalse(decision.listed());
+    }
+
+    @Test
+    void listsHbysAndHealthSoftwareRoles() {
+        Profile profile = liveProfile();
+        Decision hbys = matcher.evaluate(profile, job(
+                "Yazılım Destek Uzmanı / Hbys - Avrupa Yakası",
+                "Gizli Firma",
+                "İstanbul hastanelerinde HBYS destek uzmanı arıyoruz.",
+                "İstanbul"));
+        assertTrue(hbys.listed());
+        assertTrue(hbys.reasons().stream().anyMatch(reason ->
+                reason.code().equals("KELIME") && reason.detail().toLowerCase().contains("hbys")));
+        Decision hospitalIt = matcher.evaluate(profile, job(
+                "Hastane Bilgi Yönetim Sistemi Uzmanı",
+                "Sisoft Sağlık Bilgi Sistemleri",
+                "Ankara hastane bilgi sistemi kurulumu.",
+                "Ankara"));
+        assertTrue(hospitalIt.listed());
+    }
+
+    @Test
+    void listsBilgiIslemRoles() {
+        Decision decision = matcher.evaluate(liveProfile(), job(
+                "Kıdemli Bilgi İşlem Uzmanı",
+                "Nova Fashion Group",
+                "İstanbul ofisinde bilgi işlem uzmanı arıyoruz.",
+                "İstanbul"));
+        assertTrue(decision.listed());
+        assertTrue(decision.reasons().stream().anyMatch(reason ->
+                reason.code().equals("BOLUM") || reason.code().equals("MESLEK")));
+    }
+
+    @Test
+    void listsSoftwareDeveloperTitle() {
+        Decision decision = matcher.evaluate(liveProfile(), job(
+                "Yazılım Geliştirme Uzmanı",
+                "Mavili Elektronik",
+                "İstanbul ofisinde ekip arkadaşı arıyoruz.",
+                "İstanbul"));
+        assertTrue(decision.listed());
+    }
+
+    @Test
     void listsWhenExperienceSummaryTermAppearsInThePosting() {
         Profile profile = profile();
         profile.setSkills(List.of());
@@ -251,7 +369,23 @@ class CriteriaMatcherTest {
     }
 
     private FetchedJob job(String title, String summary, String city) {
-        return new FetchedJob(Enums.JobSource.KARIYER_NET, "1", title, "Örnek", city,
+        return job(title, "Örnek", summary, city);
+    }
+
+    private FetchedJob job(String title, String organization, String summary, String city) {
+        return new FetchedJob(Enums.JobSource.KARIYER_NET, "1", title, organization, city,
                 "https://example.test", null, null, summary, Enums.Sector.OZEL, false);
+    }
+
+    private Profile liveProfile() {
+        Profile profile = profile();
+        profile.setCity("İstanbul");
+        profile.setPreferredCities(List.of("İstanbul", "Ankara"));
+        profile.setOccupations(List.of("Yazılım Geliştirme Uzmanı", "Elektrik-Elektronik Mühendisi", "Bilgisayar Mühendisi"));
+        profile.setSkills(List.of("Java", "JavaScript", "Oracle", "PostgreSQL", "HTML", "CSS", "JUnit5", "Docker", "Linux", "Jenkins", "Spring Boot", "Spring", "React"));
+        profile.setKeywords(List.of("Backend", "Frontend", "Full Stack", "Fullstack", "Developer", "Yazılım", "Geliştirme", "Software", "HBYS"));
+        profile.setExperienceSummary("Sisoft Sağlık Bilgi Sistemleri firmasın 3 yıl Full Stack Java Developer olarak görev yaptım.");
+        profile.setExperienceYears(3);
+        return profile;
     }
 }

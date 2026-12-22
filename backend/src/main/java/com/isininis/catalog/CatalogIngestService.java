@@ -3,10 +3,12 @@ package com.isininis.catalog;
 import com.isininis.domain.Enums;
 import com.isininis.domain.JobPosting;
 import com.isininis.domain.Profile;
+import com.isininis.repo.JobMatchRepository;
 import com.isininis.repo.JobPostingRepository;
 import com.isininis.source.FetchedJob;
 import com.isininis.source.KariyerKapisiSource;
 import com.isininis.source.ListingSource;
+import com.isininis.source.ResmiGazeteSource;
 import com.isininis.source.SourceBatch;
 import com.isininis.text.Cities;
 import com.isininis.text.TextKit;
@@ -32,11 +34,13 @@ public class CatalogIngestService {
 
     private final List<ListingSource> sources;
     private final JobPostingRepository postings;
+    private final JobMatchRepository matches;
     private volatile boolean running;
 
-    public CatalogIngestService(List<ListingSource> sources, JobPostingRepository postings) {
+    public CatalogIngestService(List<ListingSource> sources, JobPostingRepository postings, JobMatchRepository matches) {
         this.sources = sources;
         this.postings = postings;
+        this.matches = matches;
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -58,6 +62,31 @@ public class CatalogIngestService {
         }
         if (repaired > 0) {
             log.info("Kariyer Kapısı kaynak bağlantısı {} ilanda düzeltildi.", repaired);
+        }
+    }
+
+    @EventListener(ApplicationReadyEvent.class)
+    @Transactional
+    public void dropNonPersonnelResmiGazete() {
+        int dropped = 0;
+        for (JobPosting posting : postings.findBySource(Enums.JobSource.RESMI_GAZETE)) {
+            String title = posting.getTitle();
+            String summary = posting.getSummary();
+            String folded = TextKit.fold((title == null ? "" : title) + "\n" + (summary == null ? "" : summary));
+            boolean banned = folded.contains("yasaklama") || folded.contains("ihalelere katilmak");
+            boolean unread = summary == null || title == null || summary.trim().equals(title.trim())
+                    || summary.trim().length() <= title.trim().length() + 8;
+            if (!banned && (unread || ResmiGazeteSource.personnelNotice(title, summary))) {
+                continue;
+            }
+            matches.deleteAll(matches.findByJobId(posting.getId()));
+            postings.delete(posting);
+            dropped++;
+        }
+        if (dropped > 0) {
+            matches.flush();
+            postings.flush();
+            log.info("Resmî Gazete personel dışı {} duyuru silindi.", dropped);
         }
     }
 
