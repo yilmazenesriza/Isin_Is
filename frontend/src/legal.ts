@@ -205,7 +205,7 @@ export const termsDoc: LegalDoc = {
       title: "Hesap",
       paragraphs: [
         "Sorgulama, eşleşen ilanlar ve kişisel çalışma alanı için üyelik gerekir. Hesap bilgilerinin doğru ve güncel olmasından sen sorumlusun.",
-        "Ücretsiz hesapta tarama aralığı 3 saattir. Ücretli plan aylık 49,99 TL’dir. Ödeme PayTR ile alınır. Onaylanan ödeme 30 gün açar; tarama beklemesi kalkar ve yeni uyan ilan ile yaklaşan son başvuru için e-posta gidebilir. Dönem bitince yeniden ödeme gerekir. Açık dönemi Hesap sayfasından dönem sonunda kapatabilirsin. Kartından tahsilat olmadan plan açılmaz.",
+        "Ücretsiz hesapta tarama aralığı 3 saattir. Ücretli plan aylık 49,99 TL’dir. Ödeme PayTR ile alınır. Onaylanan ödeme 30 gün açar; tarama beklemesi kalkar ve yeni uyan ilan ile yaklaşan son başvuru için e-posta gidebilir. Dönem bitince yeniden ödeme gerekir. Açık dönemi Hesap sayfasından dönem sonunda kapatabilirsin. Kartından tahsilat olmadan plan açılmaz. Mesafeli satış sözleşmesi ile teslimat ve iade şartları ayrı sayfalardadır.",
         "Hesabını başkasıyla paylaşma. Şifreni Hesap sayfasından değiştirebilirsin. Şüpheli bir giriş görürsen şifreni değiştir ve bize yaz.",
         "Hizmeti bozacak otomatik tarama, yetkisiz erişim veya başkasının hesabını kullanma yasaktır."
       ]
@@ -318,4 +318,132 @@ export const deletionDoc: LegalDoc = {
   ]
 };
 
-export const legalDocs = [kvkkDoc, privacyDoc, termsDoc, cookieDoc, deletionDoc];
+export const aboutDoc: LegalDoc = {
+  slug: "hakkimizda",
+  title: "Hakkımızda",
+  eyebrow: "İşin İş",
+  intro: "İşin İş, iş arayanın profilini kamuya açık ilanlarla karşılaştıran bağımsız bir sitedir. Kamu kurumu, İŞKUR veya işveren değildir.",
+  sections: [
+    {
+      title: "Kim işletiyor",
+      paragraphs: [
+        "Hizmet adı: İşin İş. Alan adı: isinis.com.tr.",
+        "İşletmeci: Enes Rıza Yılmaz. Adres: Cumhuriyet Mah. 1337. Sk. No:10/5 Tüküçoğlu Apt. Altınordu/ORDU. E-posta: isinis@isinis.com.tr."
+      ]
+    },
+    {
+      title: "Ne yapılır",
+      paragraphs: [
+        "Site, kamuya açık ilan kaynaklarını okur ve yazdığın meslek, bölüm, şehir ve varsa KPSS, ehliyet, deneyim bilgileriyle karşılaştırır. Sonuç, hangi şartın uyduğunu veya kontrol gerektiğini gösterir.",
+        "Başvuru İşin İş üzerinden yapılmaz. İlanın kendi sayfasını açıp oradan başvurursun. Profilin işverene veya kamu kurumuna gönderilmez. CV yüklenmez.",
+        "Üyelik ücretsizdir. Ücretsiz hesapta tarama aralığı 3 saattir. İsteğe bağlı ücretli plan aylık 49,99 TL’dir; ödeme açıldığında PayTR üzerinden alınır."
+      ]
+    },
+    {
+      title: "Ne yapılmaz",
+      paragraphs: [
+        "İşin İş işe yerleştirme, sınav sonucu veya başvuru kabulü garantisi vermez.",
+        "Profil satılmaz. İşverenlere aday listesi gönderilmez.",
+        "Resmî ilan veya atama işlemi yapılmaz."
+      ]
+    },
+    {
+      title: "İletişim",
+      paragraphs: [
+        "Soru, ödeme, iade ve KVKK talepleri için isinis@isinis.com.tr adresine veya Bize ulaşın formuna yazabilirsin. Yazışma adresi: Cumhuriyet Mah. 1337. Sk. No:10/5 Tüküçoğlu Apt. Altınordu/ORDU."
+      ]
+    }
+  ]
+};
+
+export const distanceSalesDoc: LegalDoc = {
+  slug: "mesafeli-satis",
+  title: "Mesafeli Satış Sözleşmesi",
+  eyebrow: "Ücretli plan",
+  intro: "Bu sözleşme, isinis.com.tr üzerinden alınan İşin İş ücretli planı için geçerlidir. Ücretsiz üyelik bu sözleşmenin konusu değildir. Ödeme henüz kapalıysa sözleşme, ödeme açıldığı anda uygulanır.",
+  sections: [
+    {
+      title: "1. Satıcı",
+      paragraphs: [
+        "Satıcı: Enes Rıza Yılmaz. Adres: Cumhuriyet Mah. 1337. Sk. No:10/5 Tüküçoğlu Apt. Altınordu/ORDU. E-posta: isinis@isinis.com.tr. Site: https://isinis.com.tr."
+      ]
+    },
+    {
+      title: "2. Alıcı",
+      paragraphs: [
+        "Alıcı, İşin İş hesabıyla giriş yapıp ücretli planı satın alan kişidir. Ödeme sırasında ad soyad, telefon, fatura adresi ve hesap e-postası alınır."
+      ]
+    },
+    {
+      title: "3. Hizmet ve bedel",
+      paragraphs: [
+        "Hizmet, dijital ücretli plandır. Onaylanan ödeme 30 gün açar. Bu sürede 3 saatlik tarama beklemesi kalkar; yeni uyan ilan ve yaklaşan son başvuru için e-posta bildirimi açılabilir.",
+        "Bedel aylık 49,99 TL’dir. Vergi dahil gösterilir. Kartla ödeme PayTR ödeme sayfasında alınır. Kart numarası İşin İş sunucusuna yazılmaz.",
+        "Fiziki ürün gönderilmez. Kargo yoktur. Plan, PayTR bildirimi geldikten sonra hesapta açılır."
+      ]
+    },
+    {
+      title: "4. Ödeme ve ifa",
+      paragraphs: [
+        "Alıcı, ödeme formunu göndermeden önce bu sözleşmeyi, teslimat ve iade şartlarını ve kullanım koşullarını okur.",
+        "Ödeme başarılı sayılıp plan açılınca hizmet ifasına başlanmış olur. Alıcı, dijital hizmetin hemen başlamasını ödeme adımında ayrıca onaylar.",
+        "PayTR bildirimi gelmeden plan açılmaz. Tutar çekildiği halde plan açılmazsa alıcı isinis@isinis.com.tr adresine yazar; kayıt kontrol edilir, hizmet açılır veya bedel iade edilir."
+      ]
+    },
+    {
+      title: "5. Cayma ve iade",
+      paragraphs: [
+        "Cayma ve iade koşulları Teslimat ve İade sayfasındadır. Tüketici mevzuatından doğan haklar saklıdır.",
+        "Dönem bitince kendiliğinden yeni tahsilat yapılmaz. Devam etmek için yeniden ödeme gerekir."
+      ]
+    },
+    {
+      title: "6. Uyuşmazlık",
+      paragraphs: [
+        "Şikâyet ve talepler isinis@isinis.com.tr adresine yazılır. Tüketici, yerleşim yerindeki veya işlemin yapıldığı yerdeki Tüketici Hakem Heyetine veya Tüketici Mahkemesine başvurabilir."
+      ]
+    }
+  ]
+};
+
+export const deliveryRefundDoc: LegalDoc = {
+  slug: "teslimat-iade",
+  title: "Teslimat ve İade Şartları",
+  eyebrow: "Ücretli plan",
+  intro: "İşin İş ücretli planı dijital hizmettir. Kargo, kurye veya fiziki teslimat yoktur.",
+  sections: [
+    {
+      title: "Teslimat",
+      paragraphs: [
+        "Ödeme PayTR tarafından onaylanıp bildirim İşin İş’e ulaşınca ücretli plan hesapta açılır. Bu işlem genellikle birkaç dakika içinde olur.",
+        "Plan açılınca Hesap sayfasında dönem sonu görünür. Tarama beklemesi bu dönem boyunca kalkar.",
+        "Bildirim gecikirse Hesap sayfasını yenile. Tutar çekildiği halde plan açılmadıysa hesap e-postandan isinis@isinis.com.tr adresine yaz."
+      ]
+    },
+    {
+      title: "İptal",
+      paragraphs: [
+        "Açık dönemi Hesap sayfasından dönem sonunda kapatabilirsin. Kapatınca mevcut 30 gün devam eder; dönem bitince ücretsiz hesaba dönülür.",
+        "Dönem bitince otomatik yenileme ve yeni kart çekimi yoktur."
+      ]
+    },
+    {
+      title: "Cayma hakkı",
+      paragraphs: [
+        "Mesafeli sözleşmede cayma süresi kural olarak 14 gündür. Ücretli plan, alıcının onayıyla ödeme sonrası hemen açılan dijital hizmettir.",
+        "Plan hiç açılmadıysa veya yanlış tutar çekildiyse bedel iade edilir.",
+        "Plan açıldıktan ve ücretli özellikler kullanılmaya başlandıktan sonra, kullanılan dönemin bedeli için cayma talebi tüketici mevzuatındaki dijital hizmet kurallarına göre incelenir. Kullanılmayan süre için zorunlu bir iade vaadi verilmez; kanunun zorunlu tuttuğu haller saklıdır.",
+        "Cayma veya iade talebini hesap e-postandan isinis@isinis.com.tr adresine yaz. Sipariş zamanını ve hesap e-postasını belirt. Kart numarası veya CVV gönderme."
+      ]
+    },
+    {
+      title: "İade yöntemi",
+      paragraphs: [
+        "Kabul edilen iade, ödemenin alındığı karta PayTR üzerinden yapılır. İade süresi bankaya göre değişebilir.",
+        "Ücretsiz üyelik için ücret alınmaz; ücretsiz hesapta iade konusu oluşmaz."
+      ]
+    }
+  ]
+};
+
+export const legalDocs = [aboutDoc, kvkkDoc, privacyDoc, termsDoc, distanceSalesDoc, deliveryRefundDoc, cookieDoc, deletionDoc];

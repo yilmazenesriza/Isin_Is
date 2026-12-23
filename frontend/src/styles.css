@@ -490,6 +490,8 @@ textarea { resize: vertical; }
 .license-row { display: flex; flex-wrap: wrap; gap: 10px 14px; }
 .check { flex-direction: row; align-items: center; gap: 6px; color: #ddd; }
 .check input { width: auto; }
+.contact-form .check { align-items: flex-start; }
+.contact-form .check a { color: var(--yellow); }
 
 @media (max-width: 860px) {
   .top { flex-wrap: wrap; gap: 12px; }

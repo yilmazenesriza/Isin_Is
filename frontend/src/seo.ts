@@ -28,6 +28,10 @@ const PAGE_SEO: Record<string, Omit<SeoFields, "path">> = {
     title: "Bize Ulaşın | İşin İş",
     description: "Soru, öneri veya bir sorun için yaz. E-posta: isinis@isinis.com.tr."
   },
+  "/hakkimizda": {
+    title: "Hakkımızda | İşin İş",
+    description: "İşin İş bağımsız bir ilan karşılaştırma sitesidir. İşletmeci ve iletişim bilgileri."
+  },
   "/yazilar": {
     title: "İşin İş Yazıları: İş Arayan Rehberi",
     description: "İş arayanlar için ilan okuma, profil karşılaştırma ve başvuru öncesi kontrol yazıları."
@@ -43,6 +47,14 @@ const PAGE_SEO: Record<string, Omit<SeoFields, "path">> = {
   "/kosullar": {
     title: "Kullanım Koşulları | İşin İş",
     description: "İşin İş kullanım koşulları. Site resmî bir kurum değildir."
+  },
+  "/mesafeli-satis": {
+    title: "Mesafeli Satış Sözleşmesi | İşin İş",
+    description: "İşin İş ücretli planı için mesafeli satış sözleşmesi."
+  },
+  "/teslimat-iade": {
+    title: "Teslimat ve İade | İşin İş",
+    description: "İşin İş ücretli planında dijital teslimat, iptal ve iade şartları."
   },
   "/cerez": {
     title: "Çerezler | İşin İş",

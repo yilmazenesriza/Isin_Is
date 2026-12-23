@@ -11,6 +11,7 @@ export function PaymentPage() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState<boolean | null>(null);
+  const [acceptedSale, setAcceptedSale] = useState(false);
 
   useEffect(() => {
     api.subscription()
@@ -20,6 +21,10 @@ export function PaymentPage() {
 
   async function start(event: FormEvent) {
     event.preventDefault();
+    if (!acceptedSale) {
+      setError("Ödemeden önce mesafeli satış ve iade şartlarını onaylaman gerekiyor.");
+      return;
+    }
     setBusy(true);
     setError("");
     try {
@@ -70,6 +75,13 @@ export function PaymentPage() {
           </label>
           <label>Fatura adresi
             <textarea value={address} onChange={(event) => setAddress(event.target.value)} maxLength={400} required />
+          </label>
+          <label className="check">
+            <input type="checkbox" checked={acceptedSale} onChange={(event) => setAcceptedSale(event.target.checked)} />
+            <span>
+              <Link to="/mesafeli-satis">Mesafeli satış sözleşmesini</Link> ve <Link to="/teslimat-iade">teslimat ve iade şartlarını</Link> okudum.
+              Ücretli planın ödeme onayından hemen sonra açılmasını istiyorum.
+            </span>
           </label>
           <button className="scan" type="submit" disabled={busy || open !== true}>
             {busy ? "Form açılıyor…" : "PayTR ile öde"}

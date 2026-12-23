@@ -3,7 +3,7 @@ import { workflowEnterUrl, workflowLogoutUrl } from "../apps";
 import { useAuth } from "../auth";
 import { Brand } from "./Brand";
 
-const OPEN_WHEN_PENDING = new Set(["/kvkk", "/gizlilik", "/kosullar", "/cerez", "/hesap-silme", "/iletisim", "/yazilar"]);
+const OPEN_WHEN_PENDING = new Set(["/hakkimizda", "/kvkk", "/gizlilik", "/kosullar", "/mesafeli-satis", "/teslimat-iade", "/cerez", "/hesap-silme", "/iletisim", "/yazilar"]);
 
 function canReadWhenPending(pathname: string) {
   return OPEN_WHEN_PENDING.has(pathname) || pathname.startsWith("/yazilar/");
@@ -65,6 +65,8 @@ export function Shell() {
         {" "}
         <Link to="/yazilar">Yazılar</Link>
         {" · "}
+        <Link to="/hakkimizda">Hakkımızda</Link>
+        {" · "}
         <Link to="/iletisim">Bize ulaşın</Link>
         {" · "}
         <a href="mailto:isinis@isinis.com.tr">isinis@isinis.com.tr</a>
@@ -74,6 +76,10 @@ export function Shell() {
         <Link to="/gizlilik">Gizlilik</Link>
         {" · "}
         <Link to="/kosullar">Koşullar</Link>
+        {" · "}
+        <Link to="/mesafeli-satis">Mesafeli satış</Link>
+        {" · "}
+        <Link to="/teslimat-iade">Teslimat ve iade</Link>
         {" · "}
         <Link to="/cerez">Çerezler</Link>
         {" · "}

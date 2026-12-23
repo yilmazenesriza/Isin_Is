@@ -25,7 +25,7 @@ import { PaymentDonePage, PaymentFailPage, PaymentPage } from "./pages/PaymentPa
 import { AdminPage } from "./pages/AdminPage";
 import { ConsentPage } from "./pages/ConsentPage";
 import { LegalPage } from "./pages/LegalPage";
-import { cookieDoc, deletionDoc, kvkkDoc, privacyDoc, termsDoc } from "./legal";
+import { aboutDoc, cookieDoc, deletionDoc, deliveryRefundDoc, distanceSalesDoc, kvkkDoc, privacyDoc, termsDoc } from "./legal";
 
 function Home() {
   const { user, loading } = useAuth();
@@ -57,6 +57,7 @@ export function App() {
           <Route path="calisma" element={<MembershipGate><WorkflowPage /></MembershipGate>} />
           <Route path="workflow" element={<Navigate to="/calisma" replace />} />
           <Route path="iletisim" element={<ContactPage />} />
+          <Route path="hakkimizda" element={<LegalPage doc={aboutDoc} />} />
           <Route path="yazilar" element={<BlogIndexPage />} />
           <Route path="yazilar/:slug" element={<BlogPostPage />} />
           <Route path="hesap" element={<MembershipGate><AccountPage /></MembershipGate>} />
@@ -67,6 +68,8 @@ export function App() {
           <Route path="kvkk" element={<LegalPage doc={kvkkDoc} />} />
           <Route path="gizlilik" element={<LegalPage doc={privacyDoc} />} />
           <Route path="kosullar" element={<LegalPage doc={termsDoc} />} />
+          <Route path="mesafeli-satis" element={<LegalPage doc={distanceSalesDoc} />} />
+          <Route path="teslimat-iade" element={<LegalPage doc={deliveryRefundDoc} />} />
           <Route path="cerez" element={<LegalPage doc={cookieDoc} />} />
           <Route path="hesap-silme" element={<LegalPage doc={deletionDoc} />} />
         </Route>
