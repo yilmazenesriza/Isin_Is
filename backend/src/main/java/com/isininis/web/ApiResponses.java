@@ -7,6 +7,7 @@ import com.isininis.domain.MatchReason;
 import com.isininis.domain.Profile;
 import com.isininis.domain.QueryRun;
 import com.isininis.domain.SourceReport;
+import com.isininis.text.SafeUrls;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -107,7 +108,7 @@ public final class ApiResponses {
     ) {
         static JobResponse from(JobPosting job) {
             return new JobResponse(job.getId(), job.getSource(), job.getTitle(), job.getOrganization(),
-                    job.getCity(), job.getUrl(), job.getPublishedAt(), job.getDeadline(), job.getSummary(),
+                    job.getCity(), SafeUrls.httpsOnly(job.getUrl()), job.getPublishedAt(), job.getDeadline(), job.getSummary(),
                     job.getSector(), job.isMunicipality());
         }
     }
@@ -151,7 +152,8 @@ public final class ApiResponses {
             if (job == null || job.getUrl() == null || job.getUrl().isBlank()) {
                 return List.of();
             }
-            return List.of(new SourceLinkResponse(job.getSource(), job.getUrl()));
+            String safe = SafeUrls.httpsOnly(job.getUrl());
+            return safe.isBlank() ? List.of() : List.of(new SourceLinkResponse(job.getSource(), safe));
         }
     }
 

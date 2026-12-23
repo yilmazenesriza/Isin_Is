@@ -68,7 +68,7 @@ export function RegisterPage() {
                 return;
               }
               if (!googleEnabled) {
-                setError("Google ile üye olmak için GOOGLE_CLIENT_ID ve GOOGLE_CLIENT_SECRET tanımlanmalı.");
+                setError("Google ile üye olmak şu an kullanılamıyor.");
                 return;
               }
               try {

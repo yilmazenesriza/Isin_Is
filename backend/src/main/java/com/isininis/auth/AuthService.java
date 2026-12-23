@@ -48,7 +48,7 @@ public class AuthService {
         validatePassword(password);
         requireConsent(acceptPrivacy, acceptTerms);
         if (users.existsByEmail(normalized)) {
-            throw new IllegalArgumentException("Bu e-posta ile kayıt zaten var. Giriş yapmayı dene.");
+            throw new IllegalArgumentException("Kayıt tamamlanamadı. Bilgileri kontrol edip yeniden dene.");
         }
         UserAccount account = new UserAccount();
         account.setEmail(normalized);
@@ -64,7 +64,7 @@ public class AuthService {
         String normalized = normalizeEmail(email);
         UserAccount existing = users.findByEmail(normalized).orElse(null);
         if (existing != null && (existing.getPasswordHash() == null || existing.getPasswordHash().isBlank())) {
-            throw new IllegalArgumentException("Bu hesap Google ile açılmış. Google ile giriş yap.");
+            throw new IllegalArgumentException("E-posta veya şifre hatalı.");
         }
         try {
             Authentication authentication = authenticationManager.authenticate(
@@ -85,13 +85,12 @@ public class AuthService {
         String normalized = normalizeEmail(email);
         UserAccount account = users.findByGoogleSubject(subject).orElse(null);
         if (account == null) {
-            account = users.findByEmail(normalized).orElseGet(UserAccount::new);
-            if (account.getGoogleSubject() != null && !subject.equals(account.getGoogleSubject())) {
-                throw new IllegalArgumentException("Bu e-posta başka bir Google hesabına bağlı.");
+            UserAccount existing = users.findByEmail(normalized).orElse(null);
+            if (existing != null) {
+                throw new IllegalArgumentException("Bu e-posta ile hesap var. Önce şifrenle giriş yap.");
             }
-            if (account.getId() == null) {
-                account.setEmail(normalized);
-            }
+            account = new UserAccount();
+            account.setEmail(normalized);
             account.setGoogleSubject(subject);
         }
         if (Boolean.TRUE.equals(request.getSession(true).getAttribute("LEGAL_CONSENT"))) {
@@ -156,6 +155,8 @@ public class AuthService {
     private void establishSession(Authentication authentication, HttpServletRequest request, HttpServletResponse response) {
         request.getSession(true);
         request.changeSessionId();
+        UserAccount account = users.findByEmail(authentication.getName()).orElse(null);
+        request.getSession().setAttribute(SessionEpochFilter.SESSION_EPOCH, account == null ? 0 : account.getSessionEpoch());
         SecurityContext context = SecurityContextHolder.createEmptyContext();
         context.setAuthentication(authentication);
         SecurityContextHolder.setContext(context);

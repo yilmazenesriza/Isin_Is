@@ -14,6 +14,10 @@ public class WebConfig implements WebMvcConfigurer {
         this.corsOrigins = Arrays.stream(corsOrigins.split(","))
                 .map(String::trim)
                 .filter(origin -> !origin.isEmpty())
+                .filter(origin -> origin.startsWith("https://")
+                        || origin.startsWith("http://localhost")
+                        || origin.startsWith("http://127.0.0.1"))
+                .filter(origin -> !origin.contains("calisma."))
                 .toArray(String[]::new);
     }
 
@@ -22,6 +26,7 @@ public class WebConfig implements WebMvcConfigurer {
         registry.addMapping("/api/**")
                 .allowedOrigins(corsOrigins)
                 .allowedMethods("GET", "PUT", "POST", "DELETE", "OPTIONS")
+                .allowedHeaders("Content-Type", "X-XSRF-TOKEN", "X-Requested-With")
                 .allowCredentials(true);
     }
 }

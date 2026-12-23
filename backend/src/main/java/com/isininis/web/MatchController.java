@@ -9,6 +9,7 @@ import com.isininis.query.ListingIdentity;
 import com.isininis.query.QueryService;
 import com.isininis.repo.JobMatchRepository;
 import com.isininis.text.Cities;
+import com.isininis.text.SafeUrls;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -117,10 +118,11 @@ public class MatchController {
                 .thenComparing(JobMatch::getScore, Comparator.reverseOrder()));
         for (JobMatch member : ordered) {
             JobPosting job = member.getJob();
-            if (job.getUrl() == null || job.getUrl().isBlank()) {
+            String safe = SafeUrls.httpsOnly(job.getUrl());
+            if (safe.isBlank()) {
                 continue;
             }
-            bySource.putIfAbsent(job.getSource(), job.getUrl());
+            bySource.putIfAbsent(job.getSource(), safe);
         }
         List<ApiResponses.SourceLinkResponse> links = new ArrayList<>();
         for (Map.Entry<Enums.JobSource, String> entry : bySource.entrySet()) {

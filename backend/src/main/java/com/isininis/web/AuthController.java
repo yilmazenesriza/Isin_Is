@@ -3,6 +3,7 @@ package com.isininis.web;
 import com.isininis.auth.AdminAccounts;
 import com.isininis.auth.AuthService;
 import com.isininis.auth.PasswordResetService;
+import com.isininis.auth.RequestLimiter;
 import com.isininis.domain.UserAccount;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.Duration;
 import java.util.Map;
 
 @RestController
@@ -23,18 +25,21 @@ public class AuthController {
     private final PasswordResetService resets;
     private final ObjectProvider<ClientRegistrationRepository> googleClients;
     private final AdminAccounts admins;
+    private final RequestLimiter limiter;
 
     public AuthController(AuthService auth, PasswordResetService resets,
                           ObjectProvider<ClientRegistrationRepository> googleClients,
-                          AdminAccounts admins) {
+                          AdminAccounts admins, RequestLimiter limiter) {
         this.auth = auth;
         this.resets = resets;
         this.googleClients = googleClients;
         this.admins = admins;
+        this.limiter = limiter;
     }
 
     @PostMapping("/register")
     public Map<String, Object> register(@RequestBody Credentials body, HttpServletRequest request, HttpServletResponse response) {
+        limiter.check("register", request, body.email(), 5, Duration.ofHours(1));
         return session(auth.register(body.email(), body.password(),
                 Boolean.TRUE.equals(body.acceptPrivacy()), Boolean.TRUE.equals(body.acceptTerms()),
                 request, response));
@@ -42,17 +47,20 @@ public class AuthController {
 
     @PostMapping("/login")
     public Map<String, Object> login(@RequestBody Credentials body, HttpServletRequest request, HttpServletResponse response) {
+        limiter.check("login", request, body.email(), 8, Duration.ofMinutes(15));
         return session(auth.login(body.email(), body.password(), request, response));
     }
 
     @PostMapping("/forgot-password")
-    public Map<String, String> forgot(@RequestBody Credentials body) {
+    public Map<String, String> forgot(@RequestBody Credentials body, HttpServletRequest request) {
+        limiter.check("forgot", request, body.email(), 5, Duration.ofHours(1));
         resets.requestReset(body.email());
         return Map.of("message", "Hesap varsa sıfırlama bağlantısı e-postana gönderildi.");
     }
 
     @PostMapping("/reset-password")
-    public Map<String, String> reset(@RequestBody ResetBody body) {
+    public Map<String, String> reset(@RequestBody ResetBody body, HttpServletRequest request) {
+        limiter.check("reset", request, "", 10, Duration.ofMinutes(15));
         resets.reset(body.token(), body.password());
         return Map.of("message", "Şifre güncellendi. Giriş yapabilirsin.");
     }

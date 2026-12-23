@@ -55,7 +55,7 @@ export function LoginPage() {
             <button
               className="ghost google"
               type="button"
-              onClick={() => setError("Google ile giriş için GOOGLE_CLIENT_ID ve GOOGLE_CLIENT_SECRET tanımlanmalı.")}
+              onClick={() => setError("Google ile giriş şu an kullanılamıyor.")}
             >
               Google ile devam et
             </button>

@@ -187,7 +187,12 @@ a.scan:hover {
   text-decoration: none;
 }
 .scan:disabled { opacity: 0.5; cursor: wait; }
-.scan.compact { padding: 8px 14px; font-size: 13px; }
+.scan.compact,
+a.scan.compact,
+a.scan.compact:hover {
+  padding: 8px 14px;
+  font-size: 13px;
+}
 .steps {
   list-style: none;
   padding: 0;

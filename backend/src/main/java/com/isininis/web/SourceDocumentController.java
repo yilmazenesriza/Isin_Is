@@ -33,7 +33,7 @@ public class SourceDocumentController {
                 || !PATH.equalsIgnoreCase(uri.getPath())) {
             throw new IllegalArgumentException("Bu adres bu uç nokta üzerinden açılamaz.");
         }
-        PageClient.Binary document = new PageClient().getBytes(url, Map.of("Referer", "https://" + HOST + "/"));
+        PageClient.Binary document = new PageClient().getBytesNoRedirect(url, Map.of("Referer", "https://" + HOST + "/"));
         if (!document.contentType().toLowerCase(Locale.ROOT).startsWith("application/pdf")) {
             throw new IllegalArgumentException("Kaynak ilan belgesi açılamadı. İlanı kaynağın kendi sayfasından aramayı dene.");
         }

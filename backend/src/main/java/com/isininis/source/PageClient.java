@@ -53,6 +53,18 @@ public final class PageClient {
 
     /** Raw download (PDF etc.). Extra headers such as Referer can be supplied. */
     public Binary getBytes(String url, Map<String, String> extraHeaders) throws IOException, InterruptedException {
+        return getBytes(url, extraHeaders, true);
+    }
+
+    public Binary getBytesNoRedirect(String url, Map<String, String> extraHeaders) throws IOException, InterruptedException {
+        return getBytes(url, extraHeaders, false);
+    }
+
+    private Binary getBytes(String url, Map<String, String> extraHeaders, boolean followRedirects) throws IOException, InterruptedException {
+        HttpClient client = followRedirects ? http : HttpClient.newBuilder()
+                .followRedirects(HttpClient.Redirect.NEVER)
+                .connectTimeout(Duration.ofSeconds(12))
+                .build();
         HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(url))
                 .timeout(Duration.ofSeconds(30))
                 .header("User-Agent", USER_AGENT)
@@ -60,7 +72,10 @@ public final class PageClient {
         for (Map.Entry<String, String> header : extraHeaders.entrySet()) {
             builder.header(header.getKey(), header.getValue());
         }
-        HttpResponse<byte[]> response = sendBytes(builder.GET().build());
+        HttpResponse<byte[]> response = sendBytes(client, builder.GET().build());
+        if (response.statusCode() >= 300 && response.statusCode() < 400) {
+            throw new IOException("HTTP " + response.statusCode());
+        }
         return new Binary(response.body(), response.headers().firstValue("Content-Type").orElse(""));
     }
 
@@ -137,9 +152,13 @@ public final class PageClient {
     }
 
     private HttpResponse<byte[]> sendBytes(HttpRequest request) throws IOException, InterruptedException {
+        return sendBytes(http, request);
+    }
+
+    private HttpResponse<byte[]> sendBytes(HttpClient client, HttpRequest request) throws IOException, InterruptedException {
         IOException last = null;
         for (int attempt = 0; attempt < 4; attempt++) {
-            HttpResponse<byte[]> response = http.send(request, HttpResponse.BodyHandlers.ofByteArray());
+            HttpResponse<byte[]> response = client.send(request, HttpResponse.BodyHandlers.ofByteArray());
             int status = response.statusCode();
             if (status < 400) {
                 return response;

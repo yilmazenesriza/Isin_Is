@@ -16,11 +16,29 @@ export interface QueryLimit {
   remainingSeconds: number;
 }
 
+function csrfToken(): string {
+  const match = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/);
+  return match ? decodeURIComponent(match[1]) : "";
+}
+
+async function ensureCsrf(): Promise<void> {
+  if (csrfToken()) return;
+  await fetch("/api/auth/providers", { credentials: "include" });
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const method = (init?.method ?? "GET").toUpperCase();
+  if (method !== "GET" && method !== "HEAD") {
+    await ensureCsrf();
+  }
   const response = await fetch(path, {
     credentials: "include",
-    headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
-    ...init
+    ...init,
+    headers: {
+      "Content-Type": "application/json",
+      ...(method !== "GET" && method !== "HEAD" ? { "X-XSRF-TOKEN": csrfToken() } : {}),
+      ...(init?.headers ?? {})
+    }
   });
   if (response.status === 204) {
     return undefined as T;

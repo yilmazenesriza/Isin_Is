@@ -99,7 +99,7 @@ public class KariyerNetSource implements ListingSource {
             return null;
         }
         String href = item.path("jobUrl").asText("");
-        String url = href.startsWith("http") ? href : SITE + (href.startsWith("/") ? href : "/" + href);
+        String url = href.startsWith("https://") ? href : SITE + (href.startsWith("/") ? href : "/" + href);
         String city = item.path("locationText").asText("");
         if (city.isBlank() && item.path("locations").isArray() && item.path("locations").size() > 0) {
             city = item.path("locations").get(0).path("cityName").asText("");

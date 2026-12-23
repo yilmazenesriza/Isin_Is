@@ -66,6 +66,7 @@ public class PasswordResetService {
                     """.formatted(publicUrl));
             return;
         }
+        tokens.deleteByUserId(user.getId());
         String raw = newToken();
         PasswordResetToken token = new PasswordResetToken();
         token.setUser(user);
@@ -95,9 +96,9 @@ public class PasswordResetService {
         }
         UserAccount user = token.getUser();
         user.setPasswordHash(passwords.encode(password));
-        token.setUsed(true);
+        user.setSessionEpoch(user.getSessionEpoch() + 1);
         users.save(user);
-        tokens.save(token);
+        tokens.deleteByUserId(user.getId());
     }
 
     private void send(String to, String body) {

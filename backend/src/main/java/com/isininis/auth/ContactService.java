@@ -28,7 +28,7 @@ public class ContactService {
     }
 
     public void send(String name, String email, String message) {
-        String cleanName = require(name, "Ad gerekli.", 120);
+        String cleanName = require(name, "Ad gerekli.", 120).replaceAll("[\\r\\n]+", " ");
         String cleanEmail = AuthService.normalizeEmail(email);
         String cleanMessage = require(message, "Mesaj gerekli.", 2000);
         if (cleanMessage.length() < 10) {

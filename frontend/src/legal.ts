@@ -35,7 +35,7 @@ export const kvkkDoc: LegalDoc = {
       title: "2. İşlenen veriler",
       paragraphs: [
         "Hesap açmadan karşılama sayfasını ve profil taslağını görebilirsin. Taslak, tarayıcının oturum deposunda (sessionStorage, anahtar: isinis_profile_draft) tutulur; üye olunca hesaba yazılır. Sekme kapanınca tarayıcı bu taslağı siler.",
-        "Hesap: e-posta adresi, şifrenin geri döndürülemez özeti, hesap oluşturma zamanı, aydınlatma metninin okunduğu ve kullanım koşullarının kabul edildiği zaman. Google ile giriş kapalıdır; Google hesap kimliği toplanmaz.",
+        "Hesap: e-posta adresi, varsa şifrenin geri döndürülemez özeti, hesap oluşturma zamanı, aydınlatma metninin okunduğu ve kullanım koşullarının kabul edildiği zaman. Google ile giriş seçilirse Google hesap kimliği, Google hesabındaki e-posta ve bu e-postanın doğrulanmış olduğu bilgisi de alınır. Google ad veya profil fotoğrafı gönderebilir; bunlar hesap kaydına yazılmaz.",
         "Profil: ad, doğum tarihi, şehir, tercih edilen iller, öğrenim, bölüm, üniversite, mezuniyet yılı, KPSS ve diğer sınav puanları, sürücü belgesi, deneyim, meslek, yetenek ve anahtar kelimeler. Cinsiyet istenmez, saklanmaz ve eşleştirmede kullanılmaz.",
         "Engelli raporu isteğe bağlıdır. Profilde yalnız «Engelli raporum var» kutusunu işaretlersen bu evet/hayır bilgisi saklanır. Rapor belgesi, engellilik oranı, tanı veya sağlık belgesi istenmez ve saklanmaz. İşaretlemezsen engelli kadro ilanları listelenmez. İşareti kaldırırsan bilgi false olarak güncellenir.",
         "Sendika üyeliği, din, siyasi düşünce, adli sicil, cinsel hayat, biyometrik veya genetik veri istenmez. Deneyim özeti ve anahtar kelime gibi serbest metinlere bunları veya sağlık ayrıntısı yazma. Yazılmışsa profilinden silebilir veya silinmesini isteyebilirsin.",
@@ -60,18 +60,18 @@ export const kvkkDoc: LegalDoc = {
       title: "4. Toplama yöntemi",
       paragraphs: [
         "Veriler; kayıt ve giriş formları, profil formu, sorgulama işlemi, iletişim formu ve sunucu istekleri üzerinden elektronik ortamda toplanır.",
-        "Google ile giriş şu an kapalıdır. Kapalı olduğu sürece Google’a kimlik doğrulama verisi gönderilmez. Hesap e-posta ve şifre ile açılır."
+        "Google ile giriş isteğe bağlıdır. Bu yolu seçersen tarayıcı Google hesap sayfasına gider. Google, giriş sonucunu İşin İş’e döndürür. Hesap e-posta ve şifre ile de açılır."
       ]
     },
     {
       title: "5. Aktarım ve yurt dışı",
       paragraphs: [
-        "Alıcı grupları: alan adı ve DNS, e-posta ve iletişim formu için posta hizmeti, uygulama sunucusu ve veritabanı barındırması, aynı işletmecinin Kişisel Çalışma ve İş Takibi uygulaması, kanunen yetkili kamu kurumları.",
+        "Alıcı grupları: alan adı ve DNS, e-posta ve iletişim formu için posta hizmeti, uygulama sunucusu ve veritabanı barındırması, aynı işletmecinin Kişisel Çalışma ve İş Takibi uygulaması, Google ile giriş seçildiğinde Google, kanunen yetkili kamu kurumları.",
         "Kişisel çalışma ve iş takibi ayrı bir uygulamadır. Geçişte e-posta adresi, 90 saniye geçerli ve tek kullanımlık bir giriş biletiyle o uygulamaya iletilir. Bilet; e-posta, varsa görünen ad, son kullanma zamanı ve tekil kimlik taşır. Şifre, profil veya eşleşme sonucu bu biletle gönderilmez.",
         "Alan adının DNS hizmeti Turhost üzerindedir. Turhost markası Çizgi Telekomünikasyon Anonim Şirketi tarafından işletilir.",
         "E-posta gönderimi, şifre sıfırlama iletisi ve bize ulaşın formu aynı posta yolunu kullanır. Posta sunucusu srvm06.trwww.com olup Turhost / Çizgi Telekomünikasyon A.Ş. altyapısındadır. Bu sunucunun adresi 185.15.41.181’dir ve İstanbul, Türkiye’de barınır. Form ve posta kutusu ayrı bir yurt dışı işleyiciye gitmez.",
         "Uygulama sunucusu ve veritabanı Turhost / Çizgi Telekomünikasyon A.Ş. tarafından sağlanan VPS üzerinde Türkiye’de barınır. Sunucu adresi 92.119.78.38’dir. Turhost’un yayımladığı konum İstanbul’dur. Bu barındırma yurt dışı aktarım değildir.",
-        "Google ile giriş kapalıdır. Kapalı olduğu sürece Google kimlik doğrulaması nedeniyle yurt dışı aktarım yapılmaz. Google ile giriş, KVKK m. 9’daki mekanizma kurulmadan açılmaz. Sayfa yazı tipleri yerel sistem yazı tipiyle gösterilir; Google Fonts kullanılmaz. Bu metni okumak, yurt dışı aktarıma açık rıza değildir.",
+        "Google ile giriş seçilirse kimlik doğrulama Google üzerinden yapılır. Bu sırada tarayıcı Google’a gider; Google hesap kimliği, e-posta ve doğrulama sonucu İşin İş’e döner. Google bu işlemi Türkiye dışında işleyebilir. E-posta ve şifre ile girişte bu aktarım olmaz. Sayfa yazı tipleri yerel sistem yazı tipiyle gösterilir; Google Fonts kullanılmaz. Aydınlatma metnini okumak, Google ile giriş veya yurt dışı aktarım için açık rıza değildir.",
         "Yetkili kamu kurumlarına, kanunen zorunlu bir talep olduğunda ve talep edilen kapsamda aktarım yapılabilir.",
         "İşin İş kullanıcı profillerini diğer kullanıcılara açmaz."
       ]
@@ -125,7 +125,7 @@ export const kvkkDoc: LegalDoc = {
       title: "10. Site ve dış bağlantılar",
       paragraphs: [
         "Site, yazı tipi için yerel sistem yazı tipini kullanır. Tema veya reklam ölçümü için üçüncü taraf çerez çağrılmaz.",
-        "İlanın kaynak sayfasına veya Kişisel Çalışma ve İş Takibi uygulamasına geçtiğinde o hizmetin kendi veri işleme kuralları uygulanır."
+        "Google ile giriş seçildiğinde Google hesap sayfasına geçilir. İlanın kaynak sayfasına veya Kişisel Çalışma ve İş Takibi uygulamasına geçtiğinde o hizmetin kendi veri işleme kuralları uygulanır."
       ]
     },
     {
@@ -156,7 +156,7 @@ export const privacyDoc: LegalDoc = {
       paragraphs: [
         "Şifreler düz metin olarak saklanmaz. Oturum, tarayıcıda HttpOnly çerez ile tutulur.",
         "Şifre sıfırlama bağlantısı 30 dakika geçerlidir ve tek kullanımlıktır. Sıfırlama isteğinde hesabın olup olmadığı dışarıya açıklanmaz.",
-        "Google ile giriş kapalıdır. Hesap e-posta ve şifre ile açılır."
+        "Google ile giriş isteğe bağlıdır. Seçilirse hesap, Google hesabındaki doğrulanmış e-posta ve Google hesap kimliği ile açılır. E-posta ve şifre ile giriş de kullanılabilir."
       ]
     },
     {
@@ -266,7 +266,7 @@ export const cookieDoc: LegalDoc = {
       title: "Üçüncü taraf",
       paragraphs: [
         "Sayfa yazı tipleri yerel sistem yazı tipiyle gösterilir; Google Fonts çağrılmaz.",
-        "Google ile giriş kapalıdır. Kapalı olduğu sürece Google kimlik doğrulama çerezi oluşmaz.",
+        "Google ile giriş seçildiğinde tarayıcı Google hesap sayfasına gider. Google’ın kendi çerezleri o sayfada uygulanır. İşin İş, Google girişinden sonra yine yalnızca kendi oturum çerezini kullanır.",
         "İlanın kaynak sayfasına geçtiğinde o sitenin çerez politikası uygulanır."
       ]
     },

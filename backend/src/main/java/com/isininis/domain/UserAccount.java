@@ -34,6 +34,9 @@ public class UserAccount {
     @Column(nullable = false, columnDefinition = "boolean not null default false")
     private boolean admin = false;
 
+    @Column(nullable = false, columnDefinition = "integer not null default 0")
+    private int sessionEpoch = 0;
+
     public Long getId() { return id; }
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
@@ -49,4 +52,6 @@ public class UserAccount {
     public void setTermsAcceptedAt(Instant termsAcceptedAt) { this.termsAcceptedAt = termsAcceptedAt; }
     public boolean isAdmin() { return admin; }
     public void setAdmin(boolean admin) { this.admin = admin; }
+    public int getSessionEpoch() { return sessionEpoch; }
+    public void setSessionEpoch(int sessionEpoch) { this.sessionEpoch = sessionEpoch; }
 }
