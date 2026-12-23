@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../api";
 import { RedirectIfAuthed, useAuth } from "../auth";
+import { BotChallenge, emptyChallenge } from "../components/BotChallenge";
 import { Brand } from "../components/Brand";
 import { applyProfileDraft } from "../draft";
 import { registerPath, safeInternalPath } from "../next";
@@ -14,19 +15,28 @@ export function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState(params.get("hata") === "google" ? "Google ile giriş tamamlanamadı." : "");
+  const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
+  const [challenge, setChallenge] = useState(emptyChallenge);
+  const [challengeRound, setChallengeRound] = useState(0);
+
+  function renewChallenge() {
+    setChallenge(emptyChallenge());
+    setChallengeRound((round) => round + 1);
+  }
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
     setBusy(true);
     setError("");
     try {
-      const session = await api.login(email, password);
+      const session = await api.login(email, password, challenge.id, challenge.answer, challenge.website);
       await refresh();
       await applyProfileDraft().catch(() => undefined);
       navigate(session.privacyAccepted && session.termsAccepted ? next : "/onay", { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Giriş yapılamadı.");
+      renewChallenge();
     } finally {
       setBusy(false);
     }
@@ -40,8 +50,32 @@ export function LoginPage() {
           <h1>Giriş yap</h1>
           <p className="lede">Aynı hesap İşin İş ve kişisel çalışma alanında geçerlidir.</p>
           {error && <p className="banner">{error}</p>}
+          {notice && <p className="banner ok">{notice}</p>}
+          {error === "E-postanı doğrulaman gerekiyor." && (
+            <button
+              className="ghost"
+              type="button"
+              disabled={busy}
+              onClick={async () => {
+                setBusy(true);
+                setNotice("");
+                try {
+                  const result = await api.resendVerification(email, challenge.id, challenge.answer, challenge.website);
+                  setNotice(result.message);
+                } catch (err) {
+                  setError(err instanceof Error ? err.message : "Bağlantı gönderilemedi.");
+                } finally {
+                  setBusy(false);
+                  renewChallenge();
+                }
+              }}
+            >
+              Doğrulama bağlantısını yeniden gönder
+            </button>
+          )}
           <label>E-posta<input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required /></label>
           <label>Şifre<input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required /></label>
+          <BotChallenge value={challenge} onChange={setChallenge} reloadKey={challengeRound} />
           <button className="scan" type="submit" disabled={busy}>{busy ? "Giriş yapılıyor…" : "Giriş yap"}</button>
           {googleEnabled ? (
             <a

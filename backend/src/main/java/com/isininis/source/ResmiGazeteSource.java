@@ -2,6 +2,7 @@ package com.isininis.source;
 
 import com.isininis.domain.Enums;
 import com.isininis.domain.Profile;
+import com.isininis.text.SafeUrls;
 import com.isininis.text.TextKit;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -128,6 +129,9 @@ public class ResmiGazeteSource implements ListingSource {
     }
 
     private FetchedJob enrich(FetchedJob job) {
+        if (!SafeUrls.httpsHost(job.url(), "www.resmigazete.gov.tr", "resmigazete.gov.tr")) {
+            return job;
+        }
         String body = PdfText.read(job.url(), 2);
         if (body.isBlank()) {
             return job;
@@ -155,7 +159,7 @@ public class ResmiGazeteSource implements ListingSource {
     private FetchedJob toJob(Element link, LocalDate date, String stamp) {
         String href = link.absUrl("href");
         String title = TextKit.clip(link.text().replaceAll("\\s+", " ").trim(), 400);
-        if (href.isBlank()) {
+        if (href.isBlank() || !SafeUrls.httpsHost(href, "www.resmigazete.gov.tr", "resmigazete.gov.tr")) {
             return null;
         }
         if (title.isBlank() || title.equalsIgnoreCase("pdf")) {

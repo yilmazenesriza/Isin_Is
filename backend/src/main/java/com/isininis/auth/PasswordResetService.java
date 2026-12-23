@@ -77,7 +77,7 @@ public class PasswordResetService {
         send(user.getEmail(), """
                 Şifreni sıfırlamak için bu bağlantıyı aç:
 
-                %s/sifre-yenile?token=%s
+                %s/sifre-yenile#token=%s
 
                 Bağlantı 30 dakika geçerlidir. Bu isteği sen yapmadıysan bu e-postayı yok say.
                 """.formatted(publicUrl, raw));

@@ -2,6 +2,7 @@ package com.isininis.source;
 
 import com.isininis.domain.Enums;
 import com.isininis.domain.Profile;
+import com.isininis.text.SafeUrls;
 import com.isininis.text.TextKit;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -112,7 +113,8 @@ public class IskurSource implements ListingSource {
                 break;
             }
             FetchedJob job = entry.getValue();
-            if (job.sector() != Enums.Sector.KAMU || job.url() == null || !job.url().endsWith(".pdf")) {
+            if (job.sector() != Enums.Sector.KAMU || job.url() == null || !job.url().endsWith(".pdf")
+                    || !SafeUrls.httpsHost(job.url(), "www.iskur.gov.tr", "iskur.gov.tr", "esube.iskur.gov.tr")) {
                 continue;
             }
             String body = PdfText.read(job.url(), 3);
@@ -145,6 +147,9 @@ public class IskurSource implements ListingSource {
         }
         if (!file.startsWith("http")) {
             file = "https://www.iskur.gov.tr" + (file.startsWith("/") ? file : "/" + file);
+        }
+        if (!SafeUrls.httpsHost(file, "www.iskur.gov.tr", "iskur.gov.tr", "esube.iskur.gov.tr")) {
+            return null;
         }
         LocalDate deadline = null;
         Element dateCell = row.selectFirst("td");

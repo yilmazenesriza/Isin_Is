@@ -16,4 +16,10 @@ class SafeUrlsTest {
         assertEquals("", SafeUrls.httpsOnly("http://example.com/ilan"));
         assertEquals("", SafeUrls.httpsOnly("https://user@evil.example/ilan"));
     }
+
+    @Test
+    void pinsListingHosts() {
+        org.junit.jupiter.api.Assertions.assertTrue(SafeUrls.httpsHost("https://kamuilan.sbb.gov.tr/ilanDetay.aspx?id=1", "kamuilan.sbb.gov.tr"));
+        org.junit.jupiter.api.Assertions.assertFalse(SafeUrls.httpsHost("https://evil.example/ilanDetay.aspx", "kamuilan.sbb.gov.tr"));
+    }
 }

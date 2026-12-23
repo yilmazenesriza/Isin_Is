@@ -30,20 +30,24 @@ public class AuthService {
     private final PasswordEncoder passwords;
     private final AuthenticationManager authenticationManager;
     private final CurrentUser currentUser;
+    private final EmailVerificationService verification;
+    private final PasswordEncoder passwordEncoder;
     private final SecurityContextRepository securityContextRepository = new HttpSessionSecurityContextRepository();
 
     public AuthService(UserAccountRepository users, ProfileRepository profiles, PasswordEncoder passwords,
-                       AuthenticationManager authenticationManager, CurrentUser currentUser) {
+                       AuthenticationManager authenticationManager, CurrentUser currentUser,
+                       EmailVerificationService verification) {
         this.users = users;
         this.profiles = profiles;
         this.passwords = passwords;
         this.authenticationManager = authenticationManager;
         this.currentUser = currentUser;
+        this.verification = verification;
+        this.passwordEncoder = passwords;
     }
 
     @Transactional
-    public UserAccount register(String email, String password, boolean acceptPrivacy, boolean acceptTerms,
-                                HttpServletRequest request, HttpServletResponse response) {
+    public void register(String email, String password, boolean acceptPrivacy, boolean acceptTerms) {
         String normalized = normalizeEmail(email);
         validatePassword(password);
         requireConsent(acceptPrivacy, acceptTerms);
@@ -53,11 +57,11 @@ public class AuthService {
         UserAccount account = new UserAccount();
         account.setEmail(normalized);
         account.setPasswordHash(passwords.encode(password));
+        account.setEmailVerified(false);
         acceptLegal(account);
         users.save(account);
         createProfile(account);
-        login(normalized, password, request, response);
-        return account;
+        verification.send(account);
     }
 
     public UserAccount login(String email, String password, HttpServletRequest request, HttpServletResponse response) {
@@ -69,7 +73,15 @@ public class AuthService {
         try {
             Authentication authentication = authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(normalized, password == null ? "" : password));
+            if (existing != null && !existing.isEmailVerified()) {
+                throw new IllegalArgumentException("E-postanı doğrulaman gerekiyor.");
+            }
             establishSession(authentication, request, response);
+        } catch (IllegalArgumentException ex) {
+            if ("E-postanı doğrulaman gerekiyor.".equals(ex.getMessage())) {
+                throw ex;
+            }
+            throw new IllegalArgumentException("E-posta veya şifre hatalı.");
         } catch (RuntimeException ex) {
             throw new IllegalArgumentException("E-posta veya şifre hatalı.");
         }
@@ -87,11 +99,12 @@ public class AuthService {
         if (account == null) {
             UserAccount existing = users.findByEmail(normalized).orElse(null);
             if (existing != null) {
-                throw new IllegalArgumentException("Bu e-posta ile hesap var. Önce şifrenle giriş yap.");
+                throw new IllegalArgumentException("Google ile giriş tamamlanamadı.");
             }
             account = new UserAccount();
             account.setEmail(normalized);
             account.setGoogleSubject(subject);
+            account.setEmailVerified(true);
         }
         if (Boolean.TRUE.equals(request.getSession(true).getAttribute("LEGAL_CONSENT"))) {
             acceptLegal(account);
@@ -117,6 +130,15 @@ public class AuthService {
 
     public UserAccount me() {
         return currentUser.require();
+    }
+
+    public void confirmSecret(UserAccount account, String password) {
+        if (account.getPasswordHash() == null || account.getPasswordHash().isBlank()) {
+            return;
+        }
+        if (password == null || !passwordEncoder.matches(password, account.getPasswordHash())) {
+            throw new IllegalArgumentException("Şifre hatalı.");
+        }
     }
 
     @Transactional

@@ -4,35 +4,13 @@ import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
 
-import java.io.InputStream;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.time.Duration;
-
 final class PdfText {
-    private static final HttpClient HTTP = HttpClient.newBuilder()
-            .followRedirects(HttpClient.Redirect.NORMAL)
-            .connectTimeout(Duration.ofSeconds(12))
-            .build();
-
     private PdfText() {}
 
     static String read(String url, int maxPages) {
         try {
-            HttpRequest request = HttpRequest.newBuilder(URI.create(url))
-                    .timeout(Duration.ofSeconds(22))
-                    .header("User-Agent", PageClient.USER_AGENT)
-                    .GET()
-                    .build();
-            HttpResponse<InputStream> response = HTTP.send(request, HttpResponse.BodyHandlers.ofInputStream());
-            if (response.statusCode() >= 400) {
-                return "";
-            }
-            try (InputStream in = response.body()) {
-                return fromBytes(in.readAllBytes(), maxPages);
-            }
+            PageClient.Binary document = new PageClient().getBytes(url, java.util.Map.of());
+            return fromBytes(document.body(), maxPages);
         } catch (Exception ex) {
             return "";
         }

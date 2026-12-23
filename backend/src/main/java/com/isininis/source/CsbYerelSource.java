@@ -3,6 +3,7 @@ package com.isininis.source;
 import com.isininis.domain.Enums;
 import com.isininis.domain.Profile;
 import com.isininis.text.Cities;
+import com.isininis.text.SafeUrls;
 import com.isininis.text.TextKit;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -56,8 +57,11 @@ public class CsbYerelSource implements ListingSource {
             List<FetchedJob> list = new ArrayList<>(jobs.values());
             int enriched = 0;
             for (int i = 0; i < list.size() && enriched < 10; i++) {
-                FetchedJob job = list.get(i);
+                    FetchedJob job = list.get(i);
                 try {
+                    if (!SafeUrls.httpsHost(job.url(), "yerelyonetimler.csb.gov.tr")) {
+                        continue;
+                    }
                     Document detail = Jsoup.parse(client.get(job.url()), job.url());
                     String body = detail.select("article, .duyuru-detay, .content, main").text();
                     if (body.length() < 80) {
@@ -89,7 +93,7 @@ public class CsbYerelSource implements ListingSource {
     private FetchedJob toJob(Element link) {
         String href = link.absUrl("href");
         String title = TextKit.clip(link.text().replaceAll("\\s+", " ").trim(), 400);
-        if (href.isBlank() || title.isBlank()) {
+        if (href.isBlank() || title.isBlank() || !SafeUrls.httpsHost(href, "yerelyonetimler.csb.gov.tr")) {
             return null;
         }
         String folded = TextKit.fold(title);

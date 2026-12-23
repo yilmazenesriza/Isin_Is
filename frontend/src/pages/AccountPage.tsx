@@ -7,13 +7,19 @@ export function AccountPage() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const needsPassword = Boolean(user?.password);
+  const needsGoogle = Boolean(user?.google) && !needsPassword;
+  const googleReady = Boolean(user?.reauthReady);
 
-  async function download() {
+  async function download(event: FormEvent) {
+    event.preventDefault();
     setError("");
+    setBusy(true);
     try {
-      const data = await api.exportAccount();
+      const data = await api.exportAccount(email, password);
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
@@ -23,6 +29,8 @@ export function AccountPage() {
       URL.revokeObjectURL(url);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Veriler indirilemedi.");
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -31,7 +39,7 @@ export function AccountPage() {
     setBusy(true);
     setError("");
     try {
-      await api.deleteAccount(email);
+      await api.deleteAccount(email, password);
       await logout();
       navigate("/", { replace: true });
     } catch (err) {
@@ -53,8 +61,36 @@ export function AccountPage() {
       {error && <p className="banner">{error}</p>}
       <section className="panel">
         <h2>Verilerimi indir</h2>
-        <p>Hesap, profil ve eşleşme özetin JSON dosyası olarak iner.</p>
-        <button className="scan" type="button" onClick={download}>Verilerimi indir</button>
+        <p>Hesap, profil ve eşleşme özetin JSON dosyası olarak iner. Onay için e-postanı{needsPassword ? " ve şifreni" : ""} yaz.{needsGoogle ? " Yalnız Google hesabında önce Google ile yeniden doğrula." : ""}</p>
+        {needsGoogle && !googleReady && (
+          <button
+            className="ghost"
+            type="button"
+            onClick={async () => {
+              setError("");
+              try {
+                await api.reauthIntent();
+                window.location.href = "/oauth2/authorization/google";
+              } catch (err) {
+                setError(err instanceof Error ? err.message : "Google doğrulaması başlatılamadı.");
+              }
+            }}
+          >
+            Google ile doğrula
+          </button>
+        )}
+        {needsGoogle && googleReady && <p className="banner ok">Google doğrulaması tamam. İşleme devam edebilirsin.</p>}
+        <form className="contact-form" onSubmit={download}>
+          <label>E-posta
+            <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
+          </label>
+          {needsPassword && (
+            <label>Şifre
+              <input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required />
+            </label>
+          )}
+          <button className="scan" type="submit" disabled={busy}>{busy ? "Hazırlanıyor…" : "Verilerimi indir"}</button>
+        </form>
       </section>
       <section className="panel">
         <h2>Hesabı sil</h2>
@@ -63,6 +99,11 @@ export function AccountPage() {
           <label>Onay için e-postanı yaz
             <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
           </label>
+          {needsPassword && (
+            <label>Şifre
+              <input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required />
+            </label>
+          )}
           <button className="ghost" type="submit" disabled={busy}>{busy ? "Siliniyor…" : "Hesabımı sil"}</button>
         </form>
       </section>

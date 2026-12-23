@@ -12,12 +12,14 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Map;
 
+import com.isininis.text.SafeUrls;
+
 public final class PageClient {
     public static final String USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
     private final CookieManager cookies = new CookieManager();
     private final HttpClient http = HttpClient.newBuilder()
-            .followRedirects(HttpClient.Redirect.NORMAL)
+            .followRedirects(HttpClient.Redirect.NEVER)
             .cookieHandler(cookies)
             .connectTimeout(Duration.ofSeconds(12))
             .build();
@@ -72,9 +74,20 @@ public final class PageClient {
         for (Map.Entry<String, String> header : extraHeaders.entrySet()) {
             builder.header(header.getKey(), header.getValue());
         }
-        HttpResponse<byte[]> response = sendBytes(client, builder.GET().build());
-        if (response.statusCode() >= 300 && response.statusCode() < 400) {
-            throw new IOException("HTTP " + response.statusCode());
+        HttpRequest current = builder.GET().build();
+        HttpResponse<byte[]> response = sendBytes(client, current);
+        if (!followRedirects) {
+            if (redirect(response.statusCode())) {
+                throw new IOException("HTTP " + response.statusCode());
+            }
+            return new Binary(response.body(), response.headers().firstValue("Content-Type").orElse(""));
+        }
+        for (int hop = 0; hop < 6 && redirect(response.statusCode()); hop++) {
+            current = nextRequest(current, response);
+            response = sendBytes(client, current);
+        }
+        if (redirect(response.statusCode())) {
+            throw new IOException("Çok fazla yönlendirme.");
         }
         return new Binary(response.body(), response.headers().firstValue("Content-Type").orElse(""));
     }
@@ -136,19 +149,30 @@ public final class PageClient {
 
     private String send(HttpRequest request) throws IOException, InterruptedException {
         IOException last = null;
-        for (int attempt = 0; attempt < 4; attempt++) {
-            HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
-            int status = response.statusCode();
-            if (status < 400) {
+        HttpRequest current = request;
+        for (int hop = 0; hop < 6; hop++) {
+            HttpResponse<String> response = null;
+            for (int attempt = 0; attempt < 4; attempt++) {
+                response = http.send(current, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+                int status = response.statusCode();
+                if (status < 400) {
+                    break;
+                }
+                last = new IOException("HTTP " + status);
+                if (!retryable(status) || attempt == 3) {
+                    throw last;
+                }
+                Thread.sleep(retryWaitMs(response, attempt));
+            }
+            if (response == null) {
+                throw last == null ? new IOException("Kaynak okunamadı.") : last;
+            }
+            if (!redirect(response.statusCode())) {
                 return response.body();
             }
-            last = new IOException("HTTP " + status);
-            if (!retryable(status) || attempt == 3) {
-                throw last;
-            }
-            Thread.sleep(retryWaitMs(response, attempt));
+            current = nextRequest(current, response);
         }
-        throw last;
+        throw new IOException("Çok fazla yönlendirme.");
     }
 
     private HttpResponse<byte[]> sendBytes(HttpRequest request) throws IOException, InterruptedException {
@@ -174,6 +198,25 @@ public final class PageClient {
 
     private static boolean retryable(int status) {
         return status == 429 || status == 502 || status == 503 || status == 504;
+    }
+
+    private static boolean redirect(int status) {
+        return status == 301 || status == 302 || status == 303 || status == 307 || status == 308;
+    }
+
+    private static HttpRequest nextRequest(HttpRequest current, HttpResponse<?> response) throws IOException {
+        String location = response.headers().firstValue("Location").orElse("");
+        if (location.isBlank()) {
+            throw new IOException("Yönlendirme adresi yok.");
+        }
+        URI next = current.uri().resolve(location);
+        if (!SafeUrls.sameHttpsSite(current.uri(), next)) {
+            throw new IOException("Yönlendirme bu kaynak için kapalı.");
+        }
+        return HttpRequest.newBuilder(current, (name, value) -> true)
+                .uri(next)
+                .GET()
+                .build();
     }
 
     private static long retryWaitMs(HttpResponse<?> response, int attempt) {

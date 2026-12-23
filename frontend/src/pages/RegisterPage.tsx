@@ -1,14 +1,13 @@
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { api } from "../api";
 import { RedirectIfAuthed, useAuth } from "../auth";
+import { BotChallenge, emptyChallenge } from "../components/BotChallenge";
 import { Brand } from "../components/Brand";
-import { applyProfileDraft } from "../draft";
 import { loginPath, safeInternalPath } from "../next";
 
 export function RegisterPage() {
-  const { refresh, googleEnabled } = useAuth();
-  const navigate = useNavigate();
+  const { googleEnabled } = useAuth();
   const [params] = useSearchParams();
   const next = safeInternalPath(params.get("next"));
   const [email, setEmail] = useState("");
@@ -16,7 +15,15 @@ export function RegisterPage() {
   const [privacy, setPrivacy] = useState(false);
   const [terms, setTerms] = useState(false);
   const [error, setError] = useState("");
+  const [done, setDone] = useState("");
   const [busy, setBusy] = useState(false);
+  const [challenge, setChallenge] = useState(emptyChallenge);
+  const [challengeRound, setChallengeRound] = useState(0);
+
+  function renewChallenge() {
+    setChallenge(emptyChallenge());
+    setChallengeRound((round) => round + 1);
+  }
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -26,15 +33,15 @@ export function RegisterPage() {
     }
     setBusy(true);
     setError("");
+    setDone("");
     try {
-      await api.register(email, password, privacy, terms);
-      await refresh();
-      await applyProfileDraft().catch(() => undefined);
-      navigate(next, { replace: true });
+      const result = await api.register(email, password, privacy, terms, challenge.id, challenge.answer, challenge.website);
+      setDone(result.message);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Kayıt olmadı.");
     } finally {
       setBusy(false);
+      renewChallenge();
     }
   }
 
@@ -44,10 +51,12 @@ export function RegisterPage() {
         <form className="auth-card" onSubmit={onSubmit}>
           <Brand />
           <h1>Kayıt ol</h1>
-          <p className="lede">E-posta ve en az 8 karakterlik bir şifre yeterli. Bu hesap kişisel çalışma alanında da kullanılır.</p>
+          <p className="lede">E-posta ve en az 8 karakterlik bir şifre yeterli. Hesap, e-postadaki bağlantı doğrulanınca açılır. Bu hesap kişisel çalışma alanında da kullanılır.</p>
           {error && <p className="banner">{error}</p>}
+          {done && <p className="banner ok">{done}</p>}
           <label>E-posta<input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required /></label>
           <label>Şifre<input type="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} minLength={8} required /></label>
+          <BotChallenge value={challenge} onChange={setChallenge} reloadKey={challengeRound} />
           <label className="check">
             <input type="checkbox" checked={privacy} onChange={(event) => setPrivacy(event.target.checked)} />
             <span><Link to="/kvkk">KVKK aydınlatma metnini</Link> okudum.</span>

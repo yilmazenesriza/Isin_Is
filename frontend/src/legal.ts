@@ -35,13 +35,13 @@ export const kvkkDoc: LegalDoc = {
       title: "2. İşlenen veriler",
       paragraphs: [
         "Hesap açmadan karşılama sayfasını ve profil taslağını görebilirsin. Taslak, tarayıcının oturum deposunda (sessionStorage, anahtar: isinis_profile_draft) tutulur; üye olunca hesaba yazılır. Sekme kapanınca tarayıcı bu taslağı siler.",
-        "Hesap: e-posta adresi, varsa şifrenin geri döndürülemez özeti, hesap oluşturma zamanı, aydınlatma metninin okunduğu ve kullanım koşullarının kabul edildiği zaman. Google ile giriş seçilirse Google hesap kimliği, Google hesabındaki e-posta ve bu e-postanın doğrulanmış olduğu bilgisi de alınır. Google ad veya profil fotoğrafı gönderebilir; bunlar hesap kaydına yazılmaz.",
+        "Hesap: e-posta adresi, varsa şifrenin geri döndürülemez özeti, e-postanın doğrulanıp doğrulanmadığı, hesap oluşturma zamanı, aydınlatma metninin okunduğu ve kullanım koşullarının kabul edildiği zaman. Şifre ile kayıtta doğrulama bağlantısı bu e-postaya gider. Google ile giriş seçilirse Google hesap kimliği, Google hesabındaki e-posta ve bu e-postanın doğrulanmış olduğu bilgisi de alınır. Google ad veya profil fotoğrafı gönderebilir; bunlar hesap kaydına yazılmaz.",
         "Profil: ad, doğum tarihi, şehir, tercih edilen iller, öğrenim, bölüm, üniversite, mezuniyet yılı, KPSS ve diğer sınav puanları, sürücü belgesi, deneyim, meslek, yetenek ve anahtar kelimeler. Cinsiyet istenmez, saklanmaz ve eşleştirmede kullanılmaz.",
         "Engelli raporu isteğe bağlıdır. Profilde yalnız «Engelli raporum var» kutusunu işaretlersen bu evet/hayır bilgisi saklanır. Rapor belgesi, engellilik oranı, tanı veya sağlık belgesi istenmez ve saklanmaz. İşaretlemezsen engelli kadro ilanları listelenmez. İşareti kaldırırsan bilgi false olarak güncellenir.",
         "Sendika üyeliği, din, siyasi düşünce, adli sicil, cinsel hayat, biyometrik veya genetik veri istenmez. Deneyim özeti ve anahtar kelime gibi serbest metinlere bunları veya sağlık ayrıntısı yazma. Yazılmışsa profilinden silebilir veya silinmesini isteyebilirsin.",
         "Eşleştirme: profiline göre üretilen ilan eşleşmeleri, puan, uygunluk sonucu ve gerekçeler; sorgulama zamanı ve kaynak tarama özeti.",
         "İletişim ve destek: bize ulaşın formundaki ad, e-posta ve mesaj. Form içeriği uygulama veritabanına yazılmaz. Aynı isinis.com.tr posta hizmeti üzerinden isinis@isinis.com.tr kutusuna e-posta olarak gider.",
-        "Teknik kayıtlar: oturumun kurulması ve güvenliğin sağlanması için IP adresi, tarayıcı bilgisi ve istek zamanı sunucu kayıtlarında işlenebilir."
+        "Teknik kayıtlar: oturumun kurulması ve güvenliğin sağlanması için IP adresi, tarayıcı bilgisi ve istek zamanı sunucu kayıtlarında işlenebilir. Giriş, kayıt, şifre sıfırlama ve iletişim formunda kısa bir doğrulama sorusu sorulur."
       ]
     },
     {
@@ -69,7 +69,7 @@ export const kvkkDoc: LegalDoc = {
         "Alıcı grupları: alan adı ve DNS, e-posta ve iletişim formu için posta hizmeti, uygulama sunucusu ve veritabanı barındırması, aynı işletmecinin Kişisel Çalışma ve İş Takibi uygulaması, Google ile giriş seçildiğinde Google, kanunen yetkili kamu kurumları.",
         "Kişisel çalışma ve iş takibi ayrı bir uygulamadır. Geçişte e-posta adresi, 90 saniye geçerli ve tek kullanımlık bir giriş biletiyle o uygulamaya iletilir. Bilet; e-posta, varsa görünen ad, son kullanma zamanı ve tekil kimlik taşır. Şifre, profil veya eşleşme sonucu bu biletle gönderilmez.",
         "Alan adının DNS hizmeti Turhost üzerindedir. Turhost markası Çizgi Telekomünikasyon Anonim Şirketi tarafından işletilir.",
-        "E-posta gönderimi, şifre sıfırlama iletisi ve bize ulaşın formu aynı posta yolunu kullanır. Posta sunucusu srvm06.trwww.com olup Turhost / Çizgi Telekomünikasyon A.Ş. altyapısındadır. Bu sunucunun adresi 185.15.41.181’dir ve İstanbul, Türkiye’de barınır. Form ve posta kutusu ayrı bir yurt dışı işleyiciye gitmez.",
+        "E-posta gönderimi, doğrulama iletisi, şifre sıfırlama iletisi ve bize ulaşın formu aynı posta yolunu kullanır. Posta sunucusu srvm06.trwww.com olup Turhost / Çizgi Telekomünikasyon A.Ş. altyapısındadır. Bu sunucunun adresi 185.15.41.181’dir ve İstanbul, Türkiye’de barınır. Form ve posta kutusu ayrı bir yurt dışı işleyiciye gitmez.",
         "Uygulama sunucusu ve veritabanı Turhost / Çizgi Telekomünikasyon A.Ş. tarafından sağlanan VPS üzerinde Türkiye’de barınır. Sunucu adresi 92.119.78.38’dir. Turhost’un yayımladığı konum İstanbul’dur. Bu barındırma yurt dışı aktarım değildir.",
         "Google ile giriş seçilirse kimlik doğrulama Google üzerinden yapılır. Bu sırada tarayıcı Google’a gider; Google hesap kimliği, e-posta ve doğrulama sonucu İşin İş’e döner. Google bu işlemi Türkiye dışında işleyebilir. E-posta ve şifre ile girişte bu aktarım olmaz. Sayfa yazı tipleri yerel sistem yazı tipiyle gösterilir; Google Fonts kullanılmaz. Aydınlatma metnini okumak, Google ile giriş veya yurt dışı aktarım için açık rıza değildir.",
         "Yetkili kamu kurumlarına, kanunen zorunlu bir talep olduğunda ve talep edilen kapsamda aktarım yapılabilir.",
@@ -288,7 +288,7 @@ export const deletionDoc: LegalDoc = {
     {
       title: "Siteden silme",
       paragraphs: [
-        "Giriş yaptıktan sonra Hesap sayfasını aç. Verilerini indirebilir veya hesap e-postanı yazarak silmeyi onaylayabilirsin.",
+        "Giriş yaptıktan sonra Hesap sayfasını aç. Verilerini indirmek veya hesabı silmek için hesap e-postanı yazman gerekir. Şifreli hesapta ayrıca şifre istenir. Yalnız Google ile açılmış hesapta Google ile yeniden doğrulama istenir.",
         "Başarılı silmede hesap, profil, eşleşmeler, sorgulama kayıtları ve şifre sıfırlama kayıtları aktif veritabanından kaldırılır. Oturum kapanır."
       ]
     },

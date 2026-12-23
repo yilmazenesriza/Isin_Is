@@ -2,6 +2,7 @@ package com.isininis.source;
 
 import com.isininis.domain.Enums;
 import com.isininis.domain.Profile;
+import com.isininis.text.SafeUrls;
 import com.isininis.text.TextKit;
 import com.isininis.text.TurkishDates;
 import org.jsoup.Jsoup;
@@ -74,7 +75,7 @@ public class KamuilanSource implements ListingSource {
 
     private FetchedJob toJob(Element link) {
         String href = link.attr("abs:href");
-        if (!href.contains("ilanDetay")) {
+        if (!href.contains("ilanDetay") || !SafeUrls.httpsHost(href, "kamuilan.sbb.gov.tr")) {
             return null;
         }
         String organization = text(link.selectFirst("span.black, p.alt_p1"));
@@ -182,6 +183,9 @@ public class KamuilanSource implements ListingSource {
     /** PDF text; empty when the document has no usable text layer; null when it could not be fetched (retry later). */
     private String readDocument(FetchedJob job) {
         try {
+            if (!SafeUrls.httpsHost(job.url(), "kamuilan.sbb.gov.tr")) {
+                return null;
+            }
             PageClient.Binary document = new PageClient().getBytes(job.url(), Map.of("Referer", HOME));
             if (!document.contentType().toLowerCase(Locale.ROOT).startsWith("application/pdf")) {
                 return null;

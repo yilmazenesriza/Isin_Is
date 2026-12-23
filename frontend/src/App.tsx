@@ -11,6 +11,7 @@ import { ProfilePage } from "./pages/ProfilePage";
 import { QueryPage } from "./pages/QueryPage";
 import { RegisterPage } from "./pages/RegisterPage";
 import { ResetPasswordPage } from "./pages/ResetPasswordPage";
+import { VerifyEmailPage } from "./pages/VerifyEmailPage";
 import { SsoContinuePage } from "./pages/SsoContinuePage";
 import { ContactPage } from "./pages/ContactPage";
 import { WelcomePage } from "./pages/WelcomePage";
@@ -38,6 +39,7 @@ export function App() {
         <Route path="/kayit" element={<RegisterPage />} />
         <Route path="/sifremi-unuttum" element={<ForgotPasswordPage />} />
         <Route path="/sifre-yenile" element={<ResetPasswordPage />} />
+        <Route path="/eposta-dogrula" element={<VerifyEmailPage />} />
         <Route path="/cikis" element={<LogoutPage />} />
         <Route path="/sso/devam" element={<SsoContinuePage />} />
         <Route path="/onay" element={<ConsentPage />} />

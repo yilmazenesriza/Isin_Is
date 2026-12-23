@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../api";
 import { Brand } from "../components/Brand";
@@ -6,10 +6,19 @@ import { Brand } from "../components/Brand";
 export function ResetPasswordPage() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
-  const [token, setToken] = useState(params.get("token") || "");
+  const [token, setToken] = useState(() => {
+    const hash = window.location.hash.startsWith("#") ? window.location.hash.slice(1) : window.location.hash;
+    return new URLSearchParams(hash).get("token") || params.get("token") || "";
+  });
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (token && window.location.hash) {
+      window.history.replaceState(null, "", "/sifre-yenile");
+    }
+  }, [token]);
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();

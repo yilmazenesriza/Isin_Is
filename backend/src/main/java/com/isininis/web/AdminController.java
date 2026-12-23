@@ -32,6 +32,7 @@ public class AdminController {
 
     @PutMapping("/settings")
     public Map<String, Object> save(@RequestBody SettingsRequest body) {
+        admins.requireAdmin(currentUser.require());
         int minutes = body == null || body.queryCooldownMinutes() == null ? -1 : body.queryCooldownMinutes();
         return Map.of("queryCooldownMinutes", settings.saveCooldownMinutes(minutes));
     }

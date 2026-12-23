@@ -37,6 +37,9 @@ public class UserAccount {
     @Column(nullable = false, columnDefinition = "integer not null default 0")
     private int sessionEpoch = 0;
 
+    @Column(nullable = false, columnDefinition = "boolean not null default true")
+    private boolean emailVerified = true;
+
     public Long getId() { return id; }
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
@@ -54,4 +57,6 @@ public class UserAccount {
     public void setAdmin(boolean admin) { this.admin = admin; }
     public int getSessionEpoch() { return sessionEpoch; }
     public void setSessionEpoch(int sessionEpoch) { this.sessionEpoch = sessionEpoch; }
+    public boolean isEmailVerified() { return emailVerified; }
+    public void setEmailVerified(boolean emailVerified) { this.emailVerified = emailVerified; }
 }

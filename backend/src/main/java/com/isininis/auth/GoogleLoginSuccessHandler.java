@@ -24,11 +24,22 @@ public class GoogleLoginSuccessHandler implements AuthenticationSuccessHandler {
             response.sendRedirect("/giris?hata=google");
             return;
         }
-        if (Boolean.FALSE.equals(user.getEmailVerified())) {
+        if (!Boolean.TRUE.equals(user.getEmailVerified())) {
             response.sendRedirect("/giris?hata=google");
             return;
         }
         try {
+            String reauthEmail = AccountReauth.consumeIntent(request);
+            if (reauthEmail != null) {
+                if (!reauthEmail.equalsIgnoreCase(user.getEmail())) {
+                    response.sendRedirect("/hesap?hata=dogrulama");
+                    return;
+                }
+                auth.loginWithGoogle(user.getSubject(), user.getEmail(), request, response);
+                AccountReauth.markReady(request);
+                response.sendRedirect("/hesap?dogrulandi=1");
+                return;
+            }
             var account = auth.loginWithGoogle(user.getSubject(), user.getEmail(), request, response);
             if (account.getPrivacyAcceptedAt() == null || account.getTermsAcceptedAt() == null) {
                 response.sendRedirect("/onay");

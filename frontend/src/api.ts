@@ -7,6 +7,7 @@ export interface SessionUser {
   privacyAccepted: boolean;
   termsAccepted: boolean;
   admin: boolean;
+  reauthReady: boolean;
 }
 
 export interface QueryLimit {
@@ -56,23 +57,30 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 export const api = {
   me: () => request<SessionUser>("/api/auth/me"),
   providers: () => request<{ google: boolean }>("/api/auth/providers"),
-  register: (email: string, password: string, acceptPrivacy: boolean, acceptTerms: boolean) =>
-    request<SessionUser>("/api/auth/register", { method: "POST", body: JSON.stringify({ email, password, acceptPrivacy, acceptTerms }) }),
+  challenge: () => request<{ id: string; question: string }>("/api/auth/challenge"),
+  register: (email: string, password: string, acceptPrivacy: boolean, acceptTerms: boolean, challengeId: string, challengeAnswer: string, website: string) =>
+    request<{ message: string }>("/api/auth/register", { method: "POST", body: JSON.stringify({ email, password, acceptPrivacy, acceptTerms, challengeId, challengeAnswer, website }) }),
+  verifyEmail: (token: string) =>
+    request<{ message: string }>("/api/auth/verify-email", { method: "POST", body: JSON.stringify({ token }) }),
+  resendVerification: (email: string, challengeId: string, challengeAnswer: string, website: string) =>
+    request<{ message: string }>("/api/auth/resend-verification", { method: "POST", body: JSON.stringify({ email, challengeId, challengeAnswer, website }) }),
   consentIntent: (acceptPrivacy: boolean, acceptTerms: boolean) =>
     request<{ message: string }>("/api/auth/consent-intent", { method: "POST", body: JSON.stringify({ acceptPrivacy, acceptTerms }) }),
   acceptLegal: () => request<SessionUser>("/api/auth/accept-legal", { method: "POST" }),
-  exportAccount: () => request<Record<string, unknown>>("/api/account/export"),
-  deleteAccount: (email: string) =>
-    request<{ message: string }>("/api/account", { method: "DELETE", body: JSON.stringify({ email }) }),
-  login: (email: string, password: string) =>
-    request<SessionUser>("/api/auth/login", { method: "POST", body: JSON.stringify({ email, password }) }),
+  exportAccount: (email: string, password: string) =>
+    request<Record<string, unknown>>("/api/account/export", { method: "POST", body: JSON.stringify({ email, password }) }),
+  deleteAccount: (email: string, password: string) =>
+    request<{ message: string }>("/api/account", { method: "DELETE", body: JSON.stringify({ email, password }) }),
+  login: (email: string, password: string, challengeId: string, challengeAnswer: string, website: string) =>
+    request<SessionUser>("/api/auth/login", { method: "POST", body: JSON.stringify({ email, password, challengeId, challengeAnswer, website }) }),
   logout: () => request<{ message: string }>("/api/auth/logout", { method: "POST" }),
-  forgotPassword: (email: string) =>
-    request<{ message: string }>("/api/auth/forgot-password", { method: "POST", body: JSON.stringify({ email }) }),
+  forgotPassword: (email: string, challengeId: string, challengeAnswer: string, website: string) =>
+    request<{ message: string }>("/api/auth/forgot-password", { method: "POST", body: JSON.stringify({ email, challengeId, challengeAnswer, website }) }),
   resetPassword: (token: string, password: string) =>
     request<{ message: string }>("/api/auth/reset-password", { method: "POST", body: JSON.stringify({ token, password }) }),
-  contact: (name: string, email: string, message: string) =>
-    request<{ message: string }>("/api/contact", { method: "POST", body: JSON.stringify({ name, email, message }) }),
+  contact: (name: string, email: string, message: string, challengeId: string, challengeAnswer: string, website: string) =>
+    request<{ message: string }>("/api/contact", { method: "POST", body: JSON.stringify({ name, email, message, challengeId, challengeAnswer, website }) }),
+  reauthIntent: () => request<{ message: string }>("/api/account/reauth-intent", { method: "POST" }),
   ssoTicket: () => request<{ ticket: string }>("/api/sso/ticket", { method: "POST" }),
   profile: () => request<Profile>("/api/profile"),
   saveProfile: (profile: Profile) =>
