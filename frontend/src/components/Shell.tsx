@@ -3,12 +3,16 @@ import { workflowEnterUrl, workflowLogoutUrl } from "../apps";
 import { useAuth } from "../auth";
 import { Brand } from "./Brand";
 
-const OPEN_WHEN_PENDING = new Set(["/kvkk", "/gizlilik", "/kosullar", "/cerez", "/hesap-silme", "/iletisim"]);
+const OPEN_WHEN_PENDING = new Set(["/kvkk", "/gizlilik", "/kosullar", "/cerez", "/hesap-silme", "/iletisim", "/yazilar"]);
+
+function canReadWhenPending(pathname: string) {
+  return OPEN_WHEN_PENDING.has(pathname) || pathname.startsWith("/yazilar/");
+}
 
 export function Shell() {
   const { user, logout } = useAuth();
   const location = useLocation();
-  if (user && (!user.privacyAccepted || !user.termsAccepted) && !OPEN_WHEN_PENDING.has(location.pathname)) {
+  if (user && (!user.privacyAccepted || !user.termsAccepted) && !canReadWhenPending(location.pathname)) {
     return <Navigate to="/onay" replace />;
   }
 
@@ -24,6 +28,7 @@ export function Shell() {
           {user
             ? <a href={workflowEnterUrl("/")}>Kişisel Çalışma ve İş Takibi</a>
             : <NavLink to="/calisma">Kişisel Çalışma ve İş Takibi</NavLink>}
+          <NavLink to="/yazilar">Yazılar</NavLink>
           <NavLink to="/iletisim">Bize ulaşın</NavLink>
         </nav>
         <div className="account">
@@ -58,6 +63,8 @@ export function Shell() {
       <footer className="foot">
         Resmî bir kurum değildir. Şartlar ilan metninden okunur; başvurmadan önce ilanın kendi sayfasını kontrol et.
         {" "}
+        <Link to="/yazilar">Yazılar</Link>
+        {" · "}
         <Link to="/iletisim">Bize ulaşın</Link>
         {" · "}
         <a href="mailto:isinis@isinis.com.tr">isinis@isinis.com.tr</a>

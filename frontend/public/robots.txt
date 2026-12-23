@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /
+Disallow: /hesap
+Disallow: /yonetim
+Disallow: /sorgula
+Disallow: /ilanlar
+Disallow: /calisma
+Disallow: /onay
+Disallow: /sifre-yenile
+Disallow: /eposta-dogrula
+Disallow: /sso/
+Disallow: /cikis
+
+Sitemap: https://isinis.com.tr/sitemap.xml

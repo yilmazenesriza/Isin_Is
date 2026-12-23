@@ -15,8 +15,11 @@ import { VerifyEmailPage } from "./pages/VerifyEmailPage";
 import { SsoContinuePage } from "./pages/SsoContinuePage";
 import { ContactPage } from "./pages/ContactPage";
 import { WelcomePage } from "./pages/WelcomePage";
+import { BlogIndexPage } from "./pages/BlogIndexPage";
+import { BlogPostPage } from "./pages/BlogPostPage";
 import { WorkflowPage } from "./pages/WorkflowPage";
 import { CookieNotice } from "./components/CookieNotice";
+import { SeoManager } from "./components/SeoManager";
 import { AccountPage } from "./pages/AccountPage";
 import { AdminPage } from "./pages/AdminPage";
 import { ConsentPage } from "./pages/ConsentPage";
@@ -34,6 +37,7 @@ function Home() {
 export function App() {
   return (
     <>
+      <SeoManager />
       <Routes>
         <Route path="/giris" element={<LoginPage />} />
         <Route path="/kayit" element={<RegisterPage />} />
@@ -52,6 +56,8 @@ export function App() {
           <Route path="calisma" element={<MembershipGate><WorkflowPage /></MembershipGate>} />
           <Route path="workflow" element={<Navigate to="/calisma" replace />} />
           <Route path="iletisim" element={<ContactPage />} />
+          <Route path="yazilar" element={<BlogIndexPage />} />
+          <Route path="yazilar/:slug" element={<BlogPostPage />} />
           <Route path="hesap" element={<MembershipGate><AccountPage /></MembershipGate>} />
           <Route path="yonetim" element={<MembershipGate><AdminPage /></MembershipGate>} />
           <Route path="kvkk" element={<LegalPage doc={kvkkDoc} />} />

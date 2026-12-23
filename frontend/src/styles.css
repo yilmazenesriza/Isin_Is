@@ -215,6 +215,17 @@ a.scan.compact:hover {
 .contact-form .scan { justify-self: start; }
 .foot a { color: var(--yellow); }
 .lede a { color: var(--yellow); }
+.welcome-actions { margin-bottom: 28px; }
+.guide { margin-bottom: 8px; }
+.guide h2 { margin: 8px 0 12px; }
+.guide h3 { margin: 0 0 6px; font-size: 18px; font-weight: 600; }
+.guide .panel p { margin: 0 0 16px; color: #ddd; line-height: 1.55; }
+.guide .panel h3 + p:last-child, .guide .panel p:last-child { margin-bottom: 10px; }
+.blog-list .panel { padding-bottom: 16px; }
+.blog-list h2 { font-size: 22px; }
+.blog-list h2 a { text-decoration: none; }
+.blog-list h2 a:hover { color: var(--yellow); }
+.blog-list p { color: #ddd; line-height: 1.55; }
 .workflow-panel { padding-bottom: 18px; }
 .workflow-actions, .match-actions {
   display: flex;
