@@ -1,5 +1,6 @@
 package com.isininis.config;
 
+import com.isininis.auth.EmailVerifiedFilter;
 import com.isininis.auth.GoogleLoginSuccessHandler;
 import com.isininis.auth.SessionEpochFilter;
 import org.springframework.beans.factory.ObjectProvider;
@@ -50,7 +51,8 @@ public class SecurityConfig {
     SecurityFilterChain securityFilterChain(HttpSecurity http,
                                             ObjectProvider<ClientRegistrationRepository> googleClients,
                                             GoogleLoginSuccessHandler googleSuccess,
-                                            SessionEpochFilter sessionEpochFilter) throws Exception {
+                                            SessionEpochFilter sessionEpochFilter,
+                                            EmailVerifiedFilter emailVerifiedFilter) throws Exception {
         CookieCsrfTokenRepository csrfTokens = CookieCsrfTokenRepository.withHttpOnlyFalse();
         csrfTokens.setCookieCustomizer(cookie -> cookie.sameSite("Lax").secure(cookieSecure).path("/"));
         CsrfTokenRequestAttributeHandler csrfHandler = new CsrfTokenRequestAttributeHandler();
@@ -84,7 +86,8 @@ public class SecurityConfig {
                 }))
                 .logout(logout -> logout.disable())
                 .addFilterAfter(new CsrfCookieFilter(), BasicAuthenticationFilter.class)
-                .addFilterAfter(sessionEpochFilter, BasicAuthenticationFilter.class);
+                .addFilterAfter(sessionEpochFilter, BasicAuthenticationFilter.class)
+                .addFilterAfter(emailVerifiedFilter, SessionEpochFilter.class);
 
         if (googleClients.getIfAvailable() != null) {
             AuthenticationFailureHandler failure = (request, response, exception) ->

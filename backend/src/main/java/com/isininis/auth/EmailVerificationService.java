@@ -58,14 +58,15 @@ public class EmailVerificationService {
         EmailVerificationToken token = new EmailVerificationToken();
         token.setUser(user);
         token.setTokenHash(sha256(raw));
-        token.setExpiresAt(Instant.now().plusSeconds(24 * 60 * 60));
+        token.setExpiresAt(Instant.now().plusSeconds(30 * 60));
+        token.setUsed(false);
         tokens.save(token);
         sendMail(user.getEmail(), """
                 İşin İş hesabını doğrulamak için bu bağlantıyı aç:
 
                 %s/eposta-dogrula#token=%s
 
-                Bağlantı 24 saat geçerlidir. Bu kaydı sen yapmadıysan bu e-postayı yok say.
+                Bağlantı 30 dakika geçerlidir. Bu kaydı sen yapmadıysan bu e-postayı yok say.
                 """.formatted(publicUrl, raw));
     }
 
@@ -86,10 +87,12 @@ public class EmailVerificationService {
         }
         EmailVerificationToken token = tokens.findByTokenHash(sha256(rawToken.trim()))
                 .orElseThrow(() -> new IllegalArgumentException("Doğrulama bağlantısı geçersiz."));
-        if (token.getExpiresAt().isBefore(Instant.now())) {
+        if (token.isUsed() || token.getExpiresAt().isBefore(Instant.now())) {
             throw new IllegalArgumentException("Doğrulama bağlantısının süresi dolmuş.");
         }
         UserAccount user = token.getUser();
+        token.setUsed(true);
+        tokens.save(token);
         user.setEmailVerified(true);
         users.save(user);
         tokens.deleteByUserId(user.getId());

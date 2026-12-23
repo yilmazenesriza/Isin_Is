@@ -51,28 +51,6 @@ export function LoginPage() {
           <p className="lede">Aynı hesap İşin İş ve kişisel çalışma alanında geçerlidir.</p>
           {error && <p className="banner">{error}</p>}
           {notice && <p className="banner ok">{notice}</p>}
-          {error === "E-postanı doğrulaman gerekiyor." && (
-            <button
-              className="ghost"
-              type="button"
-              disabled={busy}
-              onClick={async () => {
-                setBusy(true);
-                setNotice("");
-                try {
-                  const result = await api.resendVerification(email, challenge.id, challenge.answer, challenge.website);
-                  setNotice(result.message);
-                } catch (err) {
-                  setError(err instanceof Error ? err.message : "Bağlantı gönderilemedi.");
-                } finally {
-                  setBusy(false);
-                  renewChallenge();
-                }
-              }}
-            >
-              Doğrulama bağlantısını yeniden gönder
-            </button>
-          )}
           <label>E-posta<input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required /></label>
           <label>Şifre<input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required /></label>
           <BotChallenge value={challenge} onChange={setChallenge} reloadKey={challengeRound} />
@@ -94,6 +72,29 @@ export function LoginPage() {
               Google ile devam et
             </button>
           )}
+          <p className="quiet">
+            <button
+              className="ghost"
+              type="button"
+              disabled={busy}
+              onClick={async () => {
+                setBusy(true);
+                setNotice("");
+                setError("");
+                try {
+                  const result = await api.resendVerification(email, challenge.id, challenge.answer, challenge.website);
+                  setNotice(result.message);
+                } catch (err) {
+                  setError(err instanceof Error ? err.message : "Bağlantı gönderilemedi.");
+                } finally {
+                  setBusy(false);
+                  renewChallenge();
+                }
+              }}
+            >
+              Doğrulama bağlantısını yeniden gönder
+            </button>
+          </p>
           <p className="quiet"><Link to="/sifremi-unuttum">Şifremi unuttum</Link></p>
           <p className="quiet">Hesabın yok mu? <Link to={registerPath(next === "/" ? null : next)}>Kayıt ol</Link></p>
         </form>

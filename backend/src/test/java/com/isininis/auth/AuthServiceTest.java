@@ -22,6 +22,13 @@ class AuthServiceTest {
     }
 
     @Test
+    void rejectsPasswordWithoutLetterOrDigit() {
+        assertThrows(IllegalArgumentException.class, () -> AuthService.validatePassword("abcdefgh"));
+        assertThrows(IllegalArgumentException.class, () -> AuthService.validatePassword("12345678"));
+        AuthService.validatePassword("parola12");
+    }
+
+    @Test
     void rejectsRegisterWithoutLegalConsent() {
         assertThrows(IllegalArgumentException.class, () -> AuthService.requireConsent(false, true));
         assertThrows(IllegalArgumentException.class, () -> AuthService.requireConsent(true, false));

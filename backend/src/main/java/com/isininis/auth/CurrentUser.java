@@ -19,7 +19,11 @@ public class CurrentUser {
         if (authentication == null || !authentication.isAuthenticated() || authentication.getName() == null) {
             throw new IllegalArgumentException("Giriş yapman gerekiyor.");
         }
-        return users.findByEmail(authentication.getName())
+        UserAccount account = users.findByEmail(authentication.getName())
                 .orElseThrow(() -> new IllegalArgumentException("Giriş yapman gerekiyor."));
+        if (!account.isEmailVerified()) {
+            throw new IllegalArgumentException("E-postanı doğrulaman gerekiyor.");
+        }
+        return account;
     }
 }

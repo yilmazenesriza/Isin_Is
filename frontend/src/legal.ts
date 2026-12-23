@@ -35,7 +35,7 @@ export const kvkkDoc: LegalDoc = {
       title: "2. İşlenen veriler",
       paragraphs: [
         "Hesap açmadan karşılama sayfasını ve profil taslağını görebilirsin. Taslak, tarayıcının oturum deposunda (sessionStorage, anahtar: isinis_profile_draft) tutulur; üye olunca hesaba yazılır. Sekme kapanınca tarayıcı bu taslağı siler.",
-        "Hesap: e-posta adresi, varsa şifrenin geri döndürülemez özeti, e-postanın doğrulanıp doğrulanmadığı, hesap oluşturma zamanı, aydınlatma metninin okunduğu ve kullanım koşullarının kabul edildiği zaman. Şifre ile kayıtta doğrulama bağlantısı bu e-postaya gider. Google ile giriş seçilirse Google hesap kimliği, Google hesabındaki e-posta ve bu e-postanın doğrulanmış olduğu bilgisi de alınır. Google ad veya profil fotoğrafı gönderebilir; bunlar hesap kaydına yazılmaz.",
+        "Hesap: e-posta adresi, varsa şifrenin geri döndürülemez özeti, e-postanın doğrulanıp doğrulanmadığı, hesap oluşturma zamanı, aydınlatma metninin okunduğu ve kullanım koşullarının kabul edildiği zaman. Şifre ile kayıtta 30 dakika geçerli, tek kullanımlık doğrulama bağlantısı bu e-postaya gider. Google ile giriş seçilirse Google hesap kimliği, Google hesabındaki e-posta ve bu e-postanın doğrulanmış olduğu bilgisi de alınır. Google ad veya profil fotoğrafı gönderebilir; bunlar hesap kaydına yazılmaz.",
         "Profil: ad, doğum tarihi, şehir, tercih edilen iller, öğrenim, bölüm, üniversite, mezuniyet yılı, KPSS ve diğer sınav puanları, sürücü belgesi, deneyim, meslek, yetenek ve anahtar kelimeler. Cinsiyet istenmez, saklanmaz ve eşleştirmede kullanılmaz.",
         "Engelli raporu isteğe bağlıdır. Profilde yalnız «Engelli raporum var» kutusunu işaretlersen bu evet/hayır bilgisi saklanır. Rapor belgesi, engellilik oranı, tanı veya sağlık belgesi istenmez ve saklanmaz. İşaretlemezsen engelli kadro ilanları listelenmez. İşareti kaldırırsan bilgi false olarak güncellenir.",
         "Sendika üyeliği, din, siyasi düşünce, adli sicil, cinsel hayat, biyometrik veya genetik veri istenmez. Deneyim özeti ve anahtar kelime gibi serbest metinlere bunları veya sağlık ayrıntısı yazma. Yazılmışsa profilinden silebilir veya silinmesini isteyebilirsin.",
@@ -87,6 +87,7 @@ export const kvkkDoc: LegalDoc = {
           ["Hesap ve profil", "Hesap açık olduğu sürece", "Hesap silinince aktif veritabanından kaldırılır"],
           ["Eşleşme ve sorgulama kayıtları", "Hesap açık olduğu sürece", "Hesap silinince kaldırılır"],
           ["Şifre sıfırlama kaydı", "Bağlantı 30 dakika geçerlidir", "Hesap silinince kaldırılır; süresi dolan bağlantı kullanılamaz"],
+          ["E-posta doğrulama kaydı", "Bağlantı 30 dakika geçerlidir", "Kullanılınca veya hesap silinince kaldırılır; süresi dolan bağlantı kullanılamaz"],
           ["Oturum çerezi ISINIS_SESSION", "Çıkışa veya tarayıcı oturumunun bitimine kadar", "Çıkışta geçersiz olur"],
           ["Giriş bileti", "90 saniye, tek kullanım", "Süre dolunca veya kullanılınca geçersiz olur"],
           ["Profil taslağı (sessionStorage)", "Tarayıcı sekmesi açıkken", "Sekme kapanınca silinir"],

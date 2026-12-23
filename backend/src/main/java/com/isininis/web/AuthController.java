@@ -47,7 +47,7 @@ public class AuthController {
 
     @GetMapping("/challenge")
     public Map<String, String> challenge(HttpServletRequest request) {
-        limiter.check("challenge-ip", request, "", 30, Duration.ofMinutes(15));
+        limiter.check("challenge-ip", request, "", 80, Duration.ofMinutes(15));
         return challenges.issue();
     }
 

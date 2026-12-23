@@ -74,14 +74,9 @@ public class AuthService {
             Authentication authentication = authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(normalized, password == null ? "" : password));
             if (existing != null && !existing.isEmailVerified()) {
-                throw new IllegalArgumentException("E-postanı doğrulaman gerekiyor.");
+                throw new IllegalArgumentException("E-posta veya şifre hatalı.");
             }
             establishSession(authentication, request, response);
-        } catch (IllegalArgumentException ex) {
-            if ("E-postanı doğrulaman gerekiyor.".equals(ex.getMessage())) {
-                throw ex;
-            }
-            throw new IllegalArgumentException("E-posta veya şifre hatalı.");
         } catch (RuntimeException ex) {
             throw new IllegalArgumentException("E-posta veya şifre hatalı.");
         }
@@ -199,6 +194,11 @@ public class AuthService {
     static void validatePassword(String password) {
         if (password == null || password.length() < 8 || password.length() > 72) {
             throw new IllegalArgumentException("Şifre 8 ile 72 karakter arasında olmalı.");
+        }
+        boolean letter = password.chars().anyMatch(Character::isLetter);
+        boolean digit = password.chars().anyMatch(Character::isDigit);
+        if (!letter || !digit) {
+            throw new IllegalArgumentException("Şifre en az bir harf ve bir rakam içermeli.");
         }
     }
 }

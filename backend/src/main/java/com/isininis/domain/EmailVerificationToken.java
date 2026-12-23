@@ -29,6 +29,9 @@ public class EmailVerificationToken {
     @Column(nullable = false)
     private Instant expiresAt;
 
+    @Column(nullable = false, columnDefinition = "boolean not null default false")
+    private boolean used = false;
+
     public Long getId() { return id; }
     public UserAccount getUser() { return user; }
     public void setUser(UserAccount user) { this.user = user; }
@@ -36,4 +39,6 @@ public class EmailVerificationToken {
     public void setTokenHash(String tokenHash) { this.tokenHash = tokenHash; }
     public Instant getExpiresAt() { return expiresAt; }
     public void setExpiresAt(Instant expiresAt) { this.expiresAt = expiresAt; }
+    public boolean isUsed() { return used; }
+    public void setUsed(boolean used) { this.used = used; }
 }

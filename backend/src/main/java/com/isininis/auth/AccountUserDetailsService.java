@@ -20,7 +20,7 @@ public class AccountUserDetailsService implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String username) {
         UserAccount account = users.findByEmail(username)
-                .orElseThrow(() -> new UsernameNotFoundException("Kullanıcı bulunamadı."));
+                .orElseThrow(() -> new UsernameNotFoundException("Bad credentials"));
         boolean googleOnly = account.getPasswordHash() == null || account.getPasswordHash().isBlank();
         return User.withUsername(account.getEmail())
                 .password(googleOnly ? "{noop}google-only-account" : account.getPasswordHash())

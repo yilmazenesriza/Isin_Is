@@ -51,7 +51,7 @@ export function RegisterPage() {
         <form className="auth-card" onSubmit={onSubmit}>
           <Brand />
           <h1>Kayıt ol</h1>
-          <p className="lede">E-posta ve en az 8 karakterlik bir şifre yeterli. Hesap, e-postadaki bağlantı doğrulanınca açılır. Bu hesap kişisel çalışma alanında da kullanılır.</p>
+          <p className="lede">E-posta ve en az 8 karakterlik, harf ve rakam içeren bir şifre yeterli. Hesap, e-postadaki bağlantı doğrulanınca açılır. Bu hesap kişisel çalışma alanında da kullanılır.</p>
           {error && <p className="banner">{error}</p>}
           {done && <p className="banner ok">{done}</p>}
           <label>E-posta<input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required /></label>

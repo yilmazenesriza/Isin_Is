@@ -39,7 +39,7 @@ export function ResetPasswordPage() {
       <form className="auth-card" onSubmit={onSubmit}>
         <Brand />
         <h1>Yeni şifre</h1>
-        <p className="lede">E-postadaki bağlantıdaki kod burada durur. Yeni şifren en az 8 karakter olsun.</p>
+        <p className="lede">E-postadaki bağlantıdaki kod burada durur. Yeni şifren en az 8 karakter olsun ve harf ile rakam içersin.</p>
         {error && <p className="banner">{error}</p>}
         <label>Sıfırlama kodu<input value={token} onChange={(event) => setToken(event.target.value)} required /></label>
         <label>Yeni şifre<input type="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} minLength={8} required /></label>
