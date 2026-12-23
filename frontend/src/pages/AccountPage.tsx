@@ -8,7 +8,11 @@ export function AccountPage() {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const needsPassword = Boolean(user?.password);
   const needsGoogle = Boolean(user?.google) && !needsPassword;
@@ -17,6 +21,7 @@ export function AccountPage() {
   async function download(event: FormEvent) {
     event.preventDefault();
     setError("");
+    setNotice("");
     setBusy(true);
     try {
       const data = await api.exportAccount(email, password);
@@ -34,10 +39,33 @@ export function AccountPage() {
     }
   }
 
+  async function onChangePassword(event: FormEvent) {
+    event.preventDefault();
+    setError("");
+    setNotice("");
+    if (newPassword !== confirmPassword) {
+      setError("Yeni şifreler eşleşmiyor.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const result = await api.changePassword(currentPassword, newPassword);
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      setNotice(result.message);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Şifre güncellenemedi.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function onDelete(event: FormEvent) {
     event.preventDefault();
     setBusy(true);
     setError("");
+    setNotice("");
     try {
       await api.deleteAccount(email, password);
       await logout();
@@ -55,10 +83,33 @@ export function AccountPage() {
         <div>
           <p className="eyebrow">Hesap</p>
           <h1>Verilerin ve hesabın</h1>
-          <p className="lede">Kayıtlı e-posta: {user?.email}. Verilerini indirebilir veya hesabını silebilirsin.</p>
+          <p className="lede">Kayıtlı e-posta: {user?.email}. Şifreni değiştirebilir, verilerini indirebilir veya hesabını silebilirsin.</p>
         </div>
       </header>
       {error && <p className="banner">{error}</p>}
+      {notice && <p className="banner ok">{notice}</p>}
+      <section className="panel">
+        <h2>Şifre değiştir</h2>
+        {needsPassword ? (
+          <>
+            <p>Mevcut şifreni yaz. Yeni şifre en az 8 karakter olsun ve harf ile rakam içersin. Değişince diğer oturumlar kapanır.</p>
+            <form className="contact-form" onSubmit={onChangePassword}>
+              <label>Mevcut şifre
+                <input type="password" autoComplete="current-password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} required />
+              </label>
+              <label>Yeni şifre
+                <input type="password" autoComplete="new-password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} minLength={8} required />
+              </label>
+              <label>Yeni şifre tekrar
+                <input type="password" autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} minLength={8} required />
+              </label>
+              <button className="scan" type="submit" disabled={busy}>{busy ? "Kaydediliyor…" : "Şifreyi güncelle"}</button>
+            </form>
+          </>
+        ) : (
+          <p>Bu hesap Google ile açılmış. Şifre değiştirmek yerine Google ile giriş yap.</p>
+        )}
+      </section>
       <section className="panel">
         <h2>Verilerimi indir</h2>
         <p>Hesap, profil ve eşleşme özetin JSON dosyası olarak iner. Onay için e-postanı{needsPassword ? " ve şifreni" : ""} yaz.{needsGoogle ? " Yalnız Google hesabında önce Google ile yeniden doğrula." : ""}</p>

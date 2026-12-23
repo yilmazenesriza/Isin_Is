@@ -11,6 +11,7 @@ import com.isininis.repo.QueryRunRepository;
 import com.isininis.repo.UserAccountRepository;
 import com.isininis.web.ApiResponses;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,10 +30,11 @@ public class AccountService {
     private final PasswordResetTokenRepository resets;
     private final EmailVerificationTokenRepository verifications;
     private final AuthService auth;
+    private final PasswordEncoder passwords;
 
     public AccountService(CurrentUser currentUser, UserAccountRepository users, ProfileRepository profiles,
                           JobMatchRepository matches, QueryRunRepository runs, PasswordResetTokenRepository resets,
-                          EmailVerificationTokenRepository verifications, AuthService auth) {
+                          EmailVerificationTokenRepository verifications, AuthService auth, PasswordEncoder passwords) {
         this.currentUser = currentUser;
         this.users = users;
         this.profiles = profiles;
@@ -41,6 +43,7 @@ public class AccountService {
         this.resets = resets;
         this.verifications = verifications;
         this.auth = auth;
+        this.passwords = passwords;
     }
 
     @Transactional(readOnly = true)
@@ -87,6 +90,24 @@ public class AccountService {
         verifications.deleteByUserId(user.getId());
         users.delete(user);
         auth.logout(request);
+    }
+
+    @Transactional
+    public void changePassword(String currentPassword, String newPassword, HttpServletRequest request) {
+        UserAccount user = currentUser.require();
+        if (user.getPasswordHash() == null || user.getPasswordHash().isBlank()) {
+            throw new IllegalArgumentException("Bu hesap Google ile açılmış. Şifre değiştirmek yerine Google ile giriş yap.");
+        }
+        auth.confirmSecret(user, currentPassword);
+        AuthService.validatePassword(newPassword);
+        if (passwords.matches(newPassword, user.getPasswordHash())) {
+            throw new IllegalArgumentException("Yeni şifre mevcut şifreden farklı olmalı.");
+        }
+        user.setPasswordHash(passwords.encode(newPassword));
+        user.setSessionEpoch(user.getSessionEpoch() + 1);
+        users.save(user);
+        resets.deleteByUserId(user.getId());
+        request.getSession(true).setAttribute(SessionEpochFilter.SESSION_EPOCH, user.getSessionEpoch());
     }
 
     private void confirm(UserAccount user, String confirmEmail, String password, HttpServletRequest request) {

@@ -81,6 +81,8 @@ export const api = {
   contact: (name: string, email: string, message: string, challengeId: string, challengeAnswer: string, website: string) =>
     request<{ message: string }>("/api/contact", { method: "POST", body: JSON.stringify({ name, email, message, challengeId, challengeAnswer, website }) }),
   reauthIntent: () => request<{ message: string }>("/api/account/reauth-intent", { method: "POST" }),
+  changePassword: (currentPassword: string, newPassword: string) =>
+    request<{ message: string }>("/api/account/password", { method: "POST", body: JSON.stringify({ currentPassword, newPassword }) }),
   ssoTicket: () => request<{ ticket: string }>("/api/sso/ticket", { method: "POST" }),
   profile: () => request<Profile>("/api/profile"),
   saveProfile: (profile: Profile) =>

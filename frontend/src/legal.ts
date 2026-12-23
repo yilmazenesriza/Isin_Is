@@ -200,7 +200,7 @@ export const termsDoc: LegalDoc = {
       title: "Hesap",
       paragraphs: [
         "Sorgulama, eşleşen ilanlar ve kişisel çalışma alanı için üyelik gerekir. Hesap bilgilerinin doğru ve güncel olmasından sen sorumlusun.",
-        "Hesabını başkasıyla paylaşma. Şüpheli bir giriş görürsen şifreni değiştir ve bize yaz.",
+        "Hesabını başkasıyla paylaşma. Şifreni Hesap sayfasından değiştirebilirsin. Şüpheli bir giriş görürsen şifreni değiştir ve bize yaz.",
         "Hizmeti bozacak otomatik tarama, yetkisiz erişim veya başkasının hesabını kullanma yasaktır."
       ]
     },
