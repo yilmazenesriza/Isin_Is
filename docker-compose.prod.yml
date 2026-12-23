@@ -33,6 +33,10 @@ services:
       MAIL_FROM: ${MAIL_FROM:-isinis@isinis.com.tr}
       CONTACT_TO: ${CONTACT_TO:-isinis@isinis.com.tr}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      PAYTR_MERCHANT_ID: ${PAYTR_MERCHANT_ID:-}
+      PAYTR_MERCHANT_KEY: ${PAYTR_MERCHANT_KEY:-}
+      PAYTR_MERCHANT_SALT: ${PAYTR_MERCHANT_SALT:-}
+      PAYTR_TEST_MODE: ${PAYTR_TEST_MODE:-true}
     depends_on:
       db:
         condition: service_healthy

@@ -61,7 +61,8 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf
                         .csrfTokenRepository(csrfTokens)
-                        .csrfTokenRequestHandler(csrfHandler))
+                        .csrfTokenRequestHandler(csrfHandler)
+                        .ignoringRequestMatchers("/api/paytr/bildirim"))
                 .cors(Customizer.withDefaults())
                 .headers(headers -> headers
                         .contentTypeOptions(Customizer.withDefaults())
@@ -75,7 +76,7 @@ public class SecurityConfig {
                                 "/api/auth/challenge",
                                 "/api/auth/forgot-password", "/api/auth/reset-password",
                                 "/api/auth/verify-email", "/api/auth/resend-verification",
-                                "/api/auth/consent-intent", "/api/contact").permitAll()
+                                "/api/auth/consent-intent", "/api/contact", "/api/paytr/bildirim").permitAll()
                         .requestMatchers("/oauth2/**", "/login/oauth2/**").permitAll()
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().permitAll())

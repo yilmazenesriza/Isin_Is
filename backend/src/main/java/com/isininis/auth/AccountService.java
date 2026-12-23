@@ -6,6 +6,7 @@ import com.isininis.domain.UserAccount;
 import com.isininis.repo.JobMatchRepository;
 import com.isininis.repo.EmailVerificationTokenRepository;
 import com.isininis.repo.PasswordResetTokenRepository;
+import com.isininis.repo.PaymentOrderRepository;
 import com.isininis.repo.ProfileRepository;
 import com.isininis.repo.QueryRunRepository;
 import com.isininis.repo.UserAccountRepository;
@@ -29,12 +30,14 @@ public class AccountService {
     private final QueryRunRepository runs;
     private final PasswordResetTokenRepository resets;
     private final EmailVerificationTokenRepository verifications;
+    private final PaymentOrderRepository payments;
     private final AuthService auth;
     private final PasswordEncoder passwords;
 
     public AccountService(CurrentUser currentUser, UserAccountRepository users, ProfileRepository profiles,
                           JobMatchRepository matches, QueryRunRepository runs, PasswordResetTokenRepository resets,
-                          EmailVerificationTokenRepository verifications, AuthService auth, PasswordEncoder passwords) {
+                          EmailVerificationTokenRepository verifications, PaymentOrderRepository payments,
+                          AuthService auth, PasswordEncoder passwords) {
         this.currentUser = currentUser;
         this.users = users;
         this.profiles = profiles;
@@ -42,6 +45,7 @@ public class AccountService {
         this.runs = runs;
         this.resets = resets;
         this.verifications = verifications;
+        this.payments = payments;
         this.auth = auth;
         this.passwords = passwords;
     }
@@ -91,6 +95,7 @@ public class AccountService {
         });
         resets.deleteByUserId(user.getId());
         verifications.deleteByUserId(user.getId());
+        payments.deleteByUserId(user.getId());
         users.delete(user);
         auth.logout(request);
     }

@@ -45,6 +45,11 @@ isinis:
   mail-password: ${MAIL_PASSWORD:}
   contact-to: ${CONTACT_TO:isinis@isinis.com.tr}
   admin-email: ${ADMIN_EMAIL:}
+  paytr:
+    merchant-id: ${PAYTR_MERCHANT_ID:}
+    merchant-key: ${PAYTR_MERCHANT_KEY:}
+    merchant-salt: ${PAYTR_MERCHANT_SALT:}
+    test-mode: ${PAYTR_TEST_MODE:true}
   catalog:
     delay-ms: 3600000
     initial-delay-ms: 90000

@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -22,4 +23,10 @@ public interface JobMatchRepository extends JpaRepository<JobMatch, Long> {
 
     @Query("select count(m) from JobMatch m where m.profile.id = :profileId and (m.job.deadline is null or m.job.deadline >= :today)")
     long countOpenByProfileId(@Param("profileId") Long profileId, @Param("today") LocalDate today);
+
+    @Query("select m from JobMatch m join fetch m.job where m.profile.id = :profileId and m.createdAt > :after")
+    List<JobMatch> findNewByProfileId(@Param("profileId") Long profileId, @Param("after") Instant after);
+
+    @Query("select m from JobMatch m join fetch m.job where m.profile.id = :profileId and m.job.deadline between :from and :to")
+    List<JobMatch> findDeadlinesByProfileId(@Param("profileId") Long profileId, @Param("from") LocalDate from, @Param("to") LocalDate to);
 }

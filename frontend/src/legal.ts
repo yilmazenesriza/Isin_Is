@@ -41,6 +41,7 @@ export const kvkkDoc: LegalDoc = {
         "Sendika üyeliği, din, siyasi düşünce, adli sicil, cinsel hayat, biyometrik veya genetik veri istenmez. Deneyim özeti ve anahtar kelime gibi serbest metinlere bunları veya sağlık ayrıntısı yazma. Yazılmışsa profilinden silebilir veya silinmesini isteyebilirsin.",
         "Eşleştirme: profiline göre üretilen ilan eşleşmeleri, puan, uygunluk sonucu ve gerekçeler; sorgulama zamanı ve kaynak tarama özeti.",
         "İletişim ve destek: bize ulaşın formundaki ad, e-posta ve mesaj. Form içeriği uygulama veritabanına yazılmaz. Aynı isinis.com.tr posta hizmeti üzerinden isinis@isinis.com.tr kutusuna e-posta olarak gider.",
+        "Ücretli plan: ödeme sırasında yazdığın ad soyad, telefon ve fatura adresi; sipariş numarası, tutar ve ödeme sonucu. Kart numarası ve CVV İşin İş tarafından istenmez ve saklanmaz. Ödeme PayTR üzerinde alınır.",
         "Teknik kayıtlar: oturumun kurulması ve güvenliğin sağlanması için IP adresi, tarayıcı bilgisi ve istek zamanı sunucu kayıtlarında işlenebilir. Giriş, kayıt, şifre sıfırlama ve iletişim formunda kısa bir doğrulama sorusu sorulur."
       ]
     },
@@ -48,6 +49,7 @@ export const kvkkDoc: LegalDoc = {
       title: "3. Amaç, hukuki sebep ve açık rıza sınırı",
       paragraphs: [
         "Hesap açma, oturum, profil kaydı, ilan eşleştirme ve kişisel çalışma alanına aynı hesapla geçiş: sözleşmenin kurulması ve ifası, KVKK m. 5/2-c.",
+        "Ücretli planın açılması, dönem takibi ve ödeme kaydı: sözleşmenin kurulması ve ifası, KVKK m. 5/2-c. Fatura ve muhasebe için gereken kayıtlar hukuki yükümlülük kapsamında saklanabilir.",
         "Şifre sıfırlama, iletişim formu ve KVKK başvurularını yanıtlama: talebin üzerine sözleşmenin ifası veya hukuki yükümlülük, KVKK m. 5/2-c ve m. 5/2-ç.",
         "Yetkisiz erişimi önleme, kötüye kullanımı sınırlama ve hizmet güvenliği: temel haklarına zarar vermemek kaydıyla meşru menfaat, KVKK m. 5/2-f.",
         "Kayıt sırasında istenen iki onay birbirinden ayrıdır: aydınlatma metnini okuduğunun kaydı ve kullanım koşullarının kabulü. İkisi de pazarlama, reklam, yurt dışı aktarım veya engelli raporu işareti için açık rıza değildir.",
@@ -66,7 +68,8 @@ export const kvkkDoc: LegalDoc = {
     {
       title: "5. Aktarım ve yurt dışı",
       paragraphs: [
-        "Alıcı grupları: alan adı ve DNS, e-posta ve iletişim formu için posta hizmeti, uygulama sunucusu ve veritabanı barındırması, aynı işletmecinin Kişisel Çalışma ve İş Takibi uygulaması, Google ile giriş seçildiğinde Google, kanunen yetkili kamu kurumları.",
+        "Alıcı grupları: alan adı ve DNS, e-posta ve iletişim formu için posta hizmeti, uygulama sunucusu ve veritabanı barındırması, aynı işletmecinin Kişisel Çalışma ve İş Takibi uygulaması, Google ile giriş seçildiğinde Google, ücretli plan ödemesinde PayTR, kanunen yetkili kamu kurumları.",
+        "Ücretli plan seçilirse tarayıcı PayTR ödeme sayfasını açar. PayTR’ye e-posta, ad soyad, telefon, fatura adresi, sipariş numarası, tutar ve işlem IP’si gider. Kart bilgisi PayTR formunda girilir. PayTR Ödeme ve Elektronik Para Kuruluşu A.Ş. ödemeyi kendi kurallarıyla işler.",
         "Kişisel çalışma ve iş takibi ayrı bir uygulamadır. Geçişte e-posta adresi, 90 saniye geçerli ve tek kullanımlık bir giriş biletiyle o uygulamaya iletilir. Bilet; e-posta, varsa görünen ad, son kullanma zamanı ve tekil kimlik taşır. Şifre, profil veya eşleşme sonucu bu biletle gönderilmez.",
         "Alan adının DNS hizmeti Turhost üzerindedir. Turhost markası Çizgi Telekomünikasyon Anonim Şirketi tarafından işletilir.",
         "E-posta gönderimi, doğrulama iletisi, şifre sıfırlama iletisi ve bize ulaşın formu aynı posta yolunu kullanır. Posta sunucusu srvm06.trwww.com olup Turhost / Çizgi Telekomünikasyon A.Ş. altyapısındadır. Bu sunucunun adresi 185.15.41.181’dir ve İstanbul, Türkiye’de barınır. Form ve posta kutusu ayrı bir yurt dışı işleyiciye gitmez.",
@@ -86,6 +89,7 @@ export const kvkkDoc: LegalDoc = {
         rows: [
           ["Hesap ve profil", "Hesap açık olduğu sürece", "Hesap silinince aktif veritabanından kaldırılır"],
           ["Eşleşme ve sorgulama kayıtları", "Hesap açık olduğu sürece", "Hesap silinince kaldırılır"],
+          ["Ücretli plan sipariş kaydı", "Hesap açık olduğu sürece; fatura yükümlülüğü varsa o süre", "Hesap silinince uygulama kaydı kaldırılır; kanuni saklama varsa o kayıt ayrıca tutulabilir"],
           ["Şifre sıfırlama kaydı", "Bağlantı 30 dakika geçerlidir", "Hesap silinince kaldırılır; süresi dolan bağlantı kullanılamaz"],
           ["E-posta doğrulama kaydı", "Bağlantı 30 dakika geçerlidir", "Kullanılınca veya hesap silinince kaldırılır; süresi dolan bağlantı kullanılamaz"],
           ["Oturum çerezi ISINIS_SESSION", "Çıkışa veya tarayıcı oturumunun bitimine kadar", "Çıkışta geçersiz olur"],
@@ -126,7 +130,7 @@ export const kvkkDoc: LegalDoc = {
       title: "10. Site ve dış bağlantılar",
       paragraphs: [
         "Site, yazı tipi için yerel sistem yazı tipini kullanır. Tema veya reklam ölçümü için üçüncü taraf çerez çağrılmaz.",
-        "Google ile giriş seçildiğinde Google hesap sayfasına geçilir. İlanın kaynak sayfasına veya Kişisel Çalışma ve İş Takibi uygulamasına geçtiğinde o hizmetin kendi veri işleme kuralları uygulanır."
+        "Google ile giriş seçildiğinde Google hesap sayfasına geçilir. İlanın kaynak sayfasına, PayTR ödeme sayfasına veya Kişisel Çalışma ve İş Takibi uygulamasına geçtiğinde o hizmetin kendi veri işleme kuralları uygulanır."
       ]
     },
     {
@@ -149,7 +153,8 @@ export const privacyDoc: LegalDoc = {
       paragraphs: [
         "İşin İş resmî bir kurum adına hizmet vermez. Profilin işverenlere veya kamu kurumlarına iletilmez.",
         "Eşleşme sonucu başvuru garantisi değildir. İlandaki şartları kaynağın kendi sayfasından kontrol etmen gerekir.",
-        "Hesap bilgilerin diğer kullanıcılara gösterilmez. Sitede herkese açık profil, yorum veya kullanıcılar arası mesajlaşma yoktur."
+        "Hesap bilgilerin diğer kullanıcılara gösterilmez. Sitede herkese açık profil, yorum veya kullanıcılar arası mesajlaşma yoktur.",
+        "Ücretli plan ödemesi PayTR üzerinden alınır. Kart numarası İşin İş sunucusuna yazılmaz."
       ]
     },
     {
@@ -200,6 +205,7 @@ export const termsDoc: LegalDoc = {
       title: "Hesap",
       paragraphs: [
         "Sorgulama, eşleşen ilanlar ve kişisel çalışma alanı için üyelik gerekir. Hesap bilgilerinin doğru ve güncel olmasından sen sorumlusun.",
+        "Ücretsiz hesapta tarama aralığı 3 saattir. Ücretli plan aylık 49,99 TL’dir. Ödeme PayTR ile alınır. Onaylanan ödeme 30 gün açar; tarama beklemesi kalkar ve yeni uyan ilan ile yaklaşan son başvuru için e-posta gidebilir. Dönem bitince yeniden ödeme gerekir. Açık dönemi Hesap sayfasından dönem sonunda kapatabilirsin. Kartından tahsilat olmadan plan açılmaz.",
         "Hesabını başkasıyla paylaşma. Şifreni Hesap sayfasından değiştirebilirsin. Şüpheli bir giriş görürsen şifreni değiştir ve bize yaz.",
         "Hizmeti bozacak otomatik tarama, yetkisiz erişim veya başkasının hesabını kullanma yasaktır."
       ]
@@ -268,6 +274,7 @@ export const cookieDoc: LegalDoc = {
       paragraphs: [
         "Sayfa yazı tipleri yerel sistem yazı tipiyle gösterilir; Google Fonts çağrılmaz.",
         "Google ile giriş seçildiğinde tarayıcı Google hesap sayfasına gider. Google’ın kendi çerezleri o sayfada uygulanır. İşin İş, Google girişinden sonra yine yalnızca kendi oturum çerezini kullanır.",
+        "Ücretli plan ödemesinde PayTR ödeme çerçevesi açılır. PayTR’nin kendi çerezleri o ödeme adımında uygulanır.",
         "İlanın kaynak sayfasına geçtiğinde o sitenin çerez politikası uygulanır."
       ]
     },
@@ -290,7 +297,7 @@ export const deletionDoc: LegalDoc = {
       title: "Siteden silme",
       paragraphs: [
         "Giriş yaptıktan sonra Hesap sayfasını aç. Verilerini indirmek veya hesabı silmek için hesap e-postanı yazman gerekir. Şifreli hesapta ayrıca şifre istenir. Yalnız Google ile açılmış hesapta Google ile yeniden doğrulama istenir.",
-        "Başarılı silmede hesap, profil, eşleşmeler, sorgulama kayıtları ve şifre sıfırlama kayıtları aktif veritabanından kaldırılır. Oturum kapanır."
+        "Başarılı silmede hesap, profil, eşleşmeler, sorgulama kayıtları, ödeme sipariş kayıtları ve şifre sıfırlama kayıtları aktif veritabanından kaldırılır. Oturum kapanır. Fatura için kanunen saklanması gereken kayıt varsa o süre uygulanır."
       ]
     },
     {

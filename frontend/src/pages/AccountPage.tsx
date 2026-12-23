@@ -96,11 +96,34 @@ export function AccountPage() {
       <section className="panel">
         <h2>Abonelik</h2>
         {plan?.paid ? (
-          <p>
-            Ücretli planın açık. 3 saatlik tarama beklemesi yok.
-            {plan.until ? ` Dönem sonu: ${new Date(plan.until).toLocaleString("tr-TR")}.` : ""}
-            {plan.cancelAtPeriodEnd ? " İptal dönem sonunda işler." : ""}
-          </p>
+          <>
+            <p>
+              Ücretli planın açık. 3 saatlik tarama beklemesi yok.
+              {plan.until ? ` Dönem sonu: ${new Date(plan.until).toLocaleString("tr-TR")}.` : ""}
+              {plan.cancelAtPeriodEnd ? " Bu dönem bitince yenilenmeyecek." : " Dönem bitince yeniden ödeme gerekir."}
+            </p>
+            {!plan.cancelAtPeriodEnd && (
+              <button
+                className="ghost"
+                type="button"
+                disabled={busy}
+                onClick={async () => {
+                  setError("");
+                  setBusy(true);
+                  try {
+                    setPlan(await api.subscriptionCancel());
+                    setNotice("Ücretli plan dönem sonunda kapanacak.");
+                  } catch (err) {
+                    setError(err instanceof Error ? err.message : "İptal kaydedilemedi.");
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+              >
+                Dönem sonunda kapat
+              </button>
+            )}
+          </>
         ) : (
           <>
             <p>
@@ -108,28 +131,38 @@ export function AccountPage() {
               Ücretli hesapta bekleme kalkar; yeni uyan ilan ve yaklaşan son başvuru için e-posta bildirimi açılır.
               Profilin işverene gitmez. Başvuru yine ilanın kendi sayfasında yapılır.
             </p>
-            <p>Kartla ödeme henüz açık değil. İstersen plan açılınca haber verilmesini kaydedebilirsin.</p>
-            {plan?.interested ? (
-              <p className="banner ok">Plan açılınca haber verilmesi kaydedildi.</p>
+            {plan?.checkoutOpen ? (
+              <>
+                <p>Kart bilgisi PayTR sayfasında alınır. Ödeme onaylanınca 30 gün açılır. Dönem bitince yeniden ödersin.</p>
+                {plan.testMode && <p className="banner">PayTR test modunda. Gerçek tahsilat için mağaza canlıya alınmalı.</p>}
+                <Link className="scan" to="/odeme">Ücretli planı aç</Link>
+              </>
             ) : (
-              <button
-                className="scan"
-                type="button"
-                disabled={busy}
-                onClick={async () => {
-                  setError("");
-                  setBusy(true);
-                  try {
-                    setPlan(await api.subscriptionInterest());
-                  } catch (err) {
-                    setError(err instanceof Error ? err.message : "Kayıt yapılamadı.");
-                  } finally {
-                    setBusy(false);
-                  }
-                }}
-              >
-                Plan açılınca haber ver
-              </button>
+              <>
+                <p>Kartla ödeme henüz açık değil. İstersen plan açılınca haber verilmesini kaydedebilirsin.</p>
+                {plan?.interested ? (
+                  <p className="banner ok">Plan açılınca haber verilmesi kaydedildi.</p>
+                ) : (
+                  <button
+                    className="scan"
+                    type="button"
+                    disabled={busy}
+                    onClick={async () => {
+                      setError("");
+                      setBusy(true);
+                      try {
+                        setPlan(await api.subscriptionInterest());
+                      } catch (err) {
+                        setError(err instanceof Error ? err.message : "Kayıt yapılamadı.");
+                      } finally {
+                        setBusy(false);
+                      }
+                    }}
+                  >
+                    Plan açılınca haber ver
+                  </button>
+                )}
+              </>
             )}
           </>
         )}

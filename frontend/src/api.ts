@@ -24,6 +24,7 @@ export interface SubscriptionView {
   cancelAtPeriodEnd: boolean;
   interested: boolean;
   checkoutOpen: boolean;
+  testMode: boolean;
 }
 
 function csrfToken(): string {
@@ -94,6 +95,12 @@ export const api = {
     request<{ message: string }>("/api/account/password", { method: "POST", body: JSON.stringify({ currentPassword, newPassword }) }),
   subscription: () => request<SubscriptionView>("/api/account/subscription"),
   subscriptionInterest: () => request<SubscriptionView>("/api/account/subscription-interest", { method: "POST" }),
+  subscriptionCheckout: (name: string, phone: string, address: string) =>
+    request<{ iframeToken: string; merchantOid: string }>("/api/account/subscription-checkout", {
+      method: "POST",
+      body: JSON.stringify({ name, phone, address })
+    }),
+  subscriptionCancel: () => request<SubscriptionView>("/api/account/subscription-cancel", { method: "POST" }),
   ssoTicket: () => request<{ ticket: string }>("/api/sso/ticket", { method: "POST" }),
   profile: () => request<Profile>("/api/profile"),
   saveProfile: (profile: Profile) =>

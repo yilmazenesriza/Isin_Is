@@ -48,6 +48,10 @@ const PAGE_SEO: Record<string, Omit<SeoFields, "path">> = {
     title: "Çerezler | İşin İş",
     description: "İşin İş çerez kullanımı."
   },
+  "/odeme": {
+    title: "Ücretli Plan | İşin İş",
+    description: "İşin İş ücretli plan ödemesi. Kart bilgisi PayTR sayfasında alınır."
+  },
   "/hesap-silme": {
     title: "Hesap Silme | İşin İş",
     description: "İşin İş hesabını silme bilgisi."

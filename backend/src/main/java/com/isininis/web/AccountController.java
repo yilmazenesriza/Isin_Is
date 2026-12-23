@@ -43,6 +43,24 @@ public class AccountController {
         return subscriptions.rememberInterest();
     }
 
+    @PostMapping("/subscription-checkout")
+    public Map<String, Object> subscriptionCheckout(@RequestBody CheckoutBody body, HttpServletRequest request) {
+        limiter.check("checkout-ip", request, "", 8, Duration.ofMinutes(15));
+        limiter.check("checkout", request, currentUser.require().getEmail(), 5, Duration.ofMinutes(15));
+        return subscriptions.startCheckout(
+                body == null ? null : body.name(),
+                body == null ? null : body.phone(),
+                body == null ? null : body.address(),
+                request);
+    }
+
+    @PostMapping("/subscription-cancel")
+    public Map<String, Object> subscriptionCancel(HttpServletRequest request) {
+        limiter.check("subscription-ip", request, "", 8, Duration.ofMinutes(15));
+        limiter.check("subscription", request, currentUser.require().getEmail(), 5, Duration.ofMinutes(15));
+        return subscriptions.cancelAtPeriodEnd();
+    }
+
     @PostMapping("/export")
     public Map<String, Object> export(@RequestBody ConfirmBody body, HttpServletRequest request) {
         return accounts.export(body == null ? null : body.email(), body == null ? null : body.password(), request);
@@ -71,4 +89,6 @@ public class AccountController {
     public record ConfirmBody(String email, String password) {}
 
     public record PasswordBody(String currentPassword, String newPassword) {}
+
+    public record CheckoutBody(String name, String phone, String address) {}
 }

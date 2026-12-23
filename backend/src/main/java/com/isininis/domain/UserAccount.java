@@ -47,6 +47,10 @@ public class UserAccount {
 
     private Instant subscriptionInterestAt;
 
+    private Instant lastMatchAlertAt;
+
+    private Instant lastDeadlineAlertAt;
+
     public Long getId() { return id; }
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
@@ -72,4 +76,8 @@ public class UserAccount {
     public void setSubscriptionCancelAtPeriodEnd(boolean subscriptionCancelAtPeriodEnd) { this.subscriptionCancelAtPeriodEnd = subscriptionCancelAtPeriodEnd; }
     public Instant getSubscriptionInterestAt() { return subscriptionInterestAt; }
     public void setSubscriptionInterestAt(Instant subscriptionInterestAt) { this.subscriptionInterestAt = subscriptionInterestAt; }
+    public Instant getLastMatchAlertAt() { return lastMatchAlertAt; }
+    public void setLastMatchAlertAt(Instant lastMatchAlertAt) { this.lastMatchAlertAt = lastMatchAlertAt; }
+    public Instant getLastDeadlineAlertAt() { return lastDeadlineAlertAt; }
+    public void setLastDeadlineAlertAt(Instant lastDeadlineAlertAt) { this.lastDeadlineAlertAt = lastDeadlineAlertAt; }
 }

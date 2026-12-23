@@ -21,6 +21,7 @@ import { WorkflowPage } from "./pages/WorkflowPage";
 import { CookieNotice } from "./components/CookieNotice";
 import { SeoManager } from "./components/SeoManager";
 import { AccountPage } from "./pages/AccountPage";
+import { PaymentDonePage, PaymentFailPage, PaymentPage } from "./pages/PaymentPage";
 import { AdminPage } from "./pages/AdminPage";
 import { ConsentPage } from "./pages/ConsentPage";
 import { LegalPage } from "./pages/LegalPage";
@@ -59,6 +60,9 @@ export function App() {
           <Route path="yazilar" element={<BlogIndexPage />} />
           <Route path="yazilar/:slug" element={<BlogPostPage />} />
           <Route path="hesap" element={<MembershipGate><AccountPage /></MembershipGate>} />
+          <Route path="odeme" element={<MembershipGate><PaymentPage /></MembershipGate>} />
+          <Route path="odeme/tamam" element={<MembershipGate><PaymentDonePage /></MembershipGate>} />
+          <Route path="odeme/hata" element={<MembershipGate><PaymentFailPage /></MembershipGate>} />
           <Route path="yonetim" element={<MembershipGate><AdminPage /></MembershipGate>} />
           <Route path="kvkk" element={<LegalPage doc={kvkkDoc} />} />
           <Route path="gizlilik" element={<LegalPage doc={privacyDoc} />} />
