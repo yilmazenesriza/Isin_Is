@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { api } from "../api";
+import { api, type SubscriptionView } from "../api";
 import { useAuth } from "../auth";
 
 export function AccountPage() {
@@ -17,6 +17,11 @@ export function AccountPage() {
   const needsPassword = Boolean(user?.password);
   const needsGoogle = Boolean(user?.google) && !needsPassword;
   const googleReady = Boolean(user?.reauthReady);
+  const [plan, setPlan] = useState<SubscriptionView | null>(null);
+
+  useEffect(() => {
+    api.subscription().then(setPlan).catch((err: Error) => setError(err.message));
+  }, []);
 
   async function download(event: FormEvent) {
     event.preventDefault();
@@ -88,6 +93,47 @@ export function AccountPage() {
       </header>
       {error && <p className="banner">{error}</p>}
       {notice && <p className="banner ok">{notice}</p>}
+      <section className="panel">
+        <h2>Abonelik</h2>
+        {plan?.paid ? (
+          <p>
+            Ücretli planın açık. 3 saatlik tarama beklemesi yok.
+            {plan.until ? ` Dönem sonu: ${new Date(plan.until).toLocaleString("tr-TR")}.` : ""}
+            {plan.cancelAtPeriodEnd ? " İptal dönem sonunda işler." : ""}
+          </p>
+        ) : (
+          <>
+            <p>
+              Ücretsiz hesapta tarama aralığı 3 saattir. Ücretli plan aylık {(plan?.priceTry ?? 49.99).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TL olur.
+              Ücretli hesapta bekleme kalkar; yeni uyan ilan ve yaklaşan son başvuru için e-posta bildirimi açılır.
+              Profilin işverene gitmez. Başvuru yine ilanın kendi sayfasında yapılır.
+            </p>
+            <p>Kartla ödeme henüz açık değil. İstersen plan açılınca haber verilmesini kaydedebilirsin.</p>
+            {plan?.interested ? (
+              <p className="banner ok">Plan açılınca haber verilmesi kaydedildi.</p>
+            ) : (
+              <button
+                className="scan"
+                type="button"
+                disabled={busy}
+                onClick={async () => {
+                  setError("");
+                  setBusy(true);
+                  try {
+                    setPlan(await api.subscriptionInterest());
+                  } catch (err) {
+                    setError(err instanceof Error ? err.message : "Kayıt yapılamadı.");
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+              >
+                Plan açılınca haber ver
+              </button>
+            )}
+          </>
+        )}
+      </section>
       <section className="panel">
         <h2>Şifre değiştir</h2>
         {needsPassword ? (

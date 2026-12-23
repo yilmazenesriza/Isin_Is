@@ -40,6 +40,13 @@ public class UserAccount {
     @Column(nullable = false, columnDefinition = "boolean not null default true")
     private boolean emailVerified = true;
 
+    private Instant subscriptionUntil;
+
+    @Column(nullable = false, columnDefinition = "boolean not null default false")
+    private boolean subscriptionCancelAtPeriodEnd = false;
+
+    private Instant subscriptionInterestAt;
+
     public Long getId() { return id; }
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
@@ -59,4 +66,10 @@ public class UserAccount {
     public void setSessionEpoch(int sessionEpoch) { this.sessionEpoch = sessionEpoch; }
     public boolean isEmailVerified() { return emailVerified; }
     public void setEmailVerified(boolean emailVerified) { this.emailVerified = emailVerified; }
+    public Instant getSubscriptionUntil() { return subscriptionUntil; }
+    public void setSubscriptionUntil(Instant subscriptionUntil) { this.subscriptionUntil = subscriptionUntil; }
+    public boolean isSubscriptionCancelAtPeriodEnd() { return subscriptionCancelAtPeriodEnd; }
+    public void setSubscriptionCancelAtPeriodEnd(boolean subscriptionCancelAtPeriodEnd) { this.subscriptionCancelAtPeriodEnd = subscriptionCancelAtPeriodEnd; }
+    public Instant getSubscriptionInterestAt() { return subscriptionInterestAt; }
+    public void setSubscriptionInterestAt(Instant subscriptionInterestAt) { this.subscriptionInterestAt = subscriptionInterestAt; }
 }

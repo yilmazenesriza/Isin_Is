@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 class QuerySettingsServiceTest {
-    private final QuerySettingsService settings = new QuerySettingsService(null, null, null, null, null);
+    private final QuerySettingsService settings = new QuerySettingsService(null, null, null, null, null, null);
 
     @Test
     void waitsThreeHoursAfterTheLastQueryForMembers() {

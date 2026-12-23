@@ -56,6 +56,9 @@ public class AccountService {
         body.put("privacyAcceptedAt", user.getPrivacyAcceptedAt());
         body.put("termsAcceptedAt", user.getTermsAcceptedAt());
         body.put("googleLinked", user.getGoogleSubject() != null && !user.getGoogleSubject().isBlank());
+        body.put("subscriptionUntil", user.getSubscriptionUntil());
+        body.put("subscriptionCancelAtPeriodEnd", user.isSubscriptionCancelAtPeriodEnd());
+        body.put("subscriptionInterestAt", user.getSubscriptionInterestAt());
         Profile profile = profiles.findByUserId(user.getId()).orElse(null);
         body.put("profile", profile == null ? null : ApiResponses.ProfileResponse.from(profile));
         List<Map<String, Object>> matchRows = new ArrayList<>();

@@ -17,6 +17,15 @@ export interface QueryLimit {
   remainingSeconds: number;
 }
 
+export interface SubscriptionView {
+  priceTry: number;
+  paid: boolean;
+  until: string | null;
+  cancelAtPeriodEnd: boolean;
+  interested: boolean;
+  checkoutOpen: boolean;
+}
+
 function csrfToken(): string {
   const match = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/);
   return match ? decodeURIComponent(match[1]) : "";
@@ -83,6 +92,8 @@ export const api = {
   reauthIntent: () => request<{ message: string }>("/api/account/reauth-intent", { method: "POST" }),
   changePassword: (currentPassword: string, newPassword: string) =>
     request<{ message: string }>("/api/account/password", { method: "POST", body: JSON.stringify({ currentPassword, newPassword }) }),
+  subscription: () => request<SubscriptionView>("/api/account/subscription"),
+  subscriptionInterest: () => request<SubscriptionView>("/api/account/subscription-interest", { method: "POST" }),
   ssoTicket: () => request<{ ticket: string }>("/api/sso/ticket", { method: "POST" }),
   profile: () => request<Profile>("/api/profile"),
   saveProfile: (profile: Profile) =>

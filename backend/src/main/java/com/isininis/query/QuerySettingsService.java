@@ -2,6 +2,7 @@ package com.isininis.query;
 
 import com.isininis.auth.AdminAccounts;
 import com.isininis.auth.CurrentUser;
+import com.isininis.auth.SubscriptionService;
 import com.isininis.domain.AppSetting;
 import com.isininis.domain.Enums;
 import com.isininis.domain.Profile;
@@ -27,14 +28,16 @@ public class QuerySettingsService {
     private final ProfileService profiles;
     private final CurrentUser currentUser;
     private final AdminAccounts admins;
+    private final SubscriptionService subscriptions;
 
     public QuerySettingsService(AppSettingRepository settings, QueryRunRepository runs, ProfileService profiles,
-                                CurrentUser currentUser, AdminAccounts admins) {
+                                CurrentUser currentUser, AdminAccounts admins, SubscriptionService subscriptions) {
         this.settings = settings;
         this.runs = runs;
         this.profiles = profiles;
         this.currentUser = currentUser;
         this.admins = admins;
+        this.subscriptions = subscriptions;
     }
 
     @Transactional(readOnly = true)
@@ -66,14 +69,15 @@ public class QuerySettingsService {
         QueryRun latest = profile.getId() == null
                 ? null
                 : runs.findTopByProfileIdAndStatusOrderByIdDesc(profile.getId(), Enums.QueryStatus.DONE).orElse(null);
-        Instant nextAllowedAt = nextAllowedAt(user, latest, minutes);
+        boolean paid = subscriptions.active(user);
+        Instant nextAllowedAt = paid ? null : nextAllowedAt(user, latest, minutes);
         long remaining = nextAllowedAt == null ? 0 : Math.max(0, Duration.between(Instant.now(), nextAllowedAt).getSeconds());
-        return new QueryLimit(user.isAdmin(), minutes, nextAllowedAt, remaining);
+        return new QueryLimit(user.isAdmin() || paid, paid ? 0 : minutes, nextAllowedAt, remaining);
     }
 
     public void assertAllowed(UserAccount user, Long profileId) {
         UserAccount synced = admins.sync(user);
-        if (synced.isAdmin()) {
+        if (synced.isAdmin() || subscriptions.active(synced)) {
             return;
         }
         int minutes = cooldownMinutes();
