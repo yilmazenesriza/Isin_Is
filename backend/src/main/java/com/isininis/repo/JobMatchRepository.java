@@ -27,6 +27,9 @@ public interface JobMatchRepository extends JpaRepository<JobMatch, Long> {
     @Query("select m from JobMatch m join fetch m.job where m.profile.id = :profileId and m.createdAt > :after")
     List<JobMatch> findNewByProfileId(@Param("profileId") Long profileId, @Param("after") Instant after);
 
+    @Query("select m from JobMatch m join fetch m.job where m.profile.id = :profileId order by m.createdAt desc")
+    List<JobMatch> findRecentByProfileId(@Param("profileId") Long profileId);
+
     @Query("select m from JobMatch m join fetch m.job where m.profile.id = :profileId and m.job.deadline between :from and :to")
     List<JobMatch> findDeadlinesByProfileId(@Param("profileId") Long profileId, @Param("from") LocalDate from, @Param("to") LocalDate to);
 }

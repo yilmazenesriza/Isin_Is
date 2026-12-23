@@ -15,4 +15,6 @@ public interface UserAccountRepository extends JpaRepository<UserAccount, Long> 
     boolean existsByEmail(String email);
 
     List<UserAccount> findBySubscriptionUntilAfter(Instant now);
+
+    List<UserAccount> findByAdminTrue();
 }

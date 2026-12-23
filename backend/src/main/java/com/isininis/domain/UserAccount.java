@@ -51,6 +51,12 @@ public class UserAccount {
 
     private Instant lastDeadlineAlertAt;
 
+    @Column(nullable = false, columnDefinition = "boolean not null default true")
+    private boolean matchAlertsEnabled = true;
+
+    @Column(nullable = false, columnDefinition = "boolean not null default true")
+    private boolean deadlineAlertsEnabled = true;
+
     public Long getId() { return id; }
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
@@ -80,4 +86,8 @@ public class UserAccount {
     public void setLastMatchAlertAt(Instant lastMatchAlertAt) { this.lastMatchAlertAt = lastMatchAlertAt; }
     public Instant getLastDeadlineAlertAt() { return lastDeadlineAlertAt; }
     public void setLastDeadlineAlertAt(Instant lastDeadlineAlertAt) { this.lastDeadlineAlertAt = lastDeadlineAlertAt; }
+    public boolean isMatchAlertsEnabled() { return matchAlertsEnabled; }
+    public void setMatchAlertsEnabled(boolean matchAlertsEnabled) { this.matchAlertsEnabled = matchAlertsEnabled; }
+    public boolean isDeadlineAlertsEnabled() { return deadlineAlertsEnabled; }
+    public void setDeadlineAlertsEnabled(boolean deadlineAlertsEnabled) { this.deadlineAlertsEnabled = deadlineAlertsEnabled; }
 }

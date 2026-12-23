@@ -35,7 +35,7 @@ export const kvkkDoc: LegalDoc = {
       title: "2. İşlenen veriler",
       paragraphs: [
         "Hesap açmadan karşılama sayfasını ve profil taslağını görebilirsin. Taslak, tarayıcının oturum deposunda (sessionStorage, anahtar: isinis_profile_draft) tutulur; üye olunca hesaba yazılır. Sekme kapanınca tarayıcı bu taslağı siler.",
-        "Hesap: e-posta adresi, varsa şifrenin geri döndürülemez özeti, e-postanın doğrulanıp doğrulanmadığı, hesap oluşturma zamanı, aydınlatma metninin okunduğu ve kullanım koşullarının kabul edildiği zaman. Şifre ile kayıtta 30 dakika geçerli, tek kullanımlık doğrulama bağlantısı bu e-postaya gider. Google ile giriş seçilirse Google hesap kimliği, Google hesabındaki e-posta ve bu e-postanın doğrulanmış olduğu bilgisi de alınır. Google ad veya profil fotoğrafı gönderebilir; bunlar hesap kaydına yazılmaz.",
+        "Hesap: e-posta adresi, varsa şifrenin geri döndürülemez özeti, e-postanın doğrulanıp doğrulanmadığı, hesap oluşturma zamanı, aydınlatma metninin okunduğu ve kullanım koşullarının kabul edildiği zaman. Şifre ile kayıtta 30 dakika geçerli, tek kullanımlık doğrulama bağlantısı bu e-postaya gider. Google ile giriş seçilirse Google hesap kimliği, Google hesabındaki e-posta ve bu e-postanın doğrulanmış olduğu bilgisi de alınır. Google ad veya profil fotoğrafı gönderebilir; bunlar hesap kaydına yazılmaz. Ücretli plan veya admin denemesinde yeni uyan ilan ve yaklaşan son başvuru e-posta tercihleri ile son bildirim zamanı da tutulur. Bu e-postalar Hesap sayfasından kapatılabilir.",
         "Profil: ad, doğum tarihi, şehir, tercih edilen iller, öğrenim, bölüm, üniversite, mezuniyet yılı, KPSS ve diğer sınav puanları, sürücü belgesi, deneyim, meslek, yetenek ve anahtar kelimeler. Cinsiyet istenmez, saklanmaz ve eşleştirmede kullanılmaz.",
         "Engelli raporu isteğe bağlıdır. Profilde yalnız «Engelli raporum var» kutusunu işaretlersen bu evet/hayır bilgisi saklanır. Rapor belgesi, engellilik oranı, tanı veya sağlık belgesi istenmez ve saklanmaz. İşaretlemezsen engelli kadro ilanları listelenmez. İşareti kaldırırsan bilgi false olarak güncellenir.",
         "Sendika üyeliği, din, siyasi düşünce, adli sicil, cinsel hayat, biyometrik veya genetik veri istenmez. Deneyim özeti ve anahtar kelime gibi serbest metinlere bunları veya sağlık ayrıntısı yazma. Yazılmışsa profilinden silebilir veya silinmesini isteyebilirsin.",
@@ -205,7 +205,7 @@ export const termsDoc: LegalDoc = {
       title: "Hesap",
       paragraphs: [
         "Sorgulama, eşleşen ilanlar ve kişisel çalışma alanı için üyelik gerekir. Hesap bilgilerinin doğru ve güncel olmasından sen sorumlusun.",
-        "Ücretsiz hesapta tarama aralığı 3 saattir. Ücretli plan aylık 49,99 TL’dir. Ödeme PayTR ile alınır. Onaylanan ödeme 30 gün açar; tarama beklemesi kalkar ve yeni uyan ilan ile yaklaşan son başvuru için e-posta gidebilir. Dönem bitince yeniden ödeme gerekir. Açık dönemi Hesap sayfasından dönem sonunda kapatabilirsin. Kartından tahsilat olmadan plan açılmaz. Mesafeli satış sözleşmesi ile teslimat ve iade şartları ayrı sayfalardadır.",
+        "Ücretsiz hesapta tarama aralığı 3 saattir. Ücretli plan aylık 49,99 TL’dir. Ödeme PayTR ile alınır. Onaylanan ödeme 30 gün açar; tarama beklemesi kalkar ve yeni uyan ilan ile yaklaşan son başvuru için e-posta gidebilir. Bu e-postalar Hesap sayfasından kapatılabilir. Dönem bitince yeniden ödeme gerekir. Açık dönemi Hesap sayfasından dönem sonunda kapatabilirsin. Kartından tahsilat olmadan plan açılmaz. Mesafeli satış sözleşmesi ile teslimat ve iade şartları ayrı sayfalardadır.",
         "Hesabını başkasıyla paylaşma. Şifreni Hesap sayfasından değiştirebilirsin. Şüpheli bir giriş görürsen şifreni değiştir ve bize yaz.",
         "Hizmeti bozacak otomatik tarama, yetkisiz erişim veya başkasının hesabını kullanma yasaktır."
       ]
@@ -377,7 +377,7 @@ export const distanceSalesDoc: LegalDoc = {
     {
       title: "3. Hizmet ve bedel",
       paragraphs: [
-        "Hizmet, dijital ücretli plandır. Onaylanan ödeme 30 gün açar. Bu sürede 3 saatlik tarama beklemesi kalkar; yeni uyan ilan ve yaklaşan son başvuru için e-posta bildirimi açılabilir.",
+        "Hizmet, dijital ücretli plandır. Onaylanan ödeme 30 gün açar. Bu sürede 3 saatlik tarama beklemesi kalkar; yeni uyan ilan ve yaklaşan son başvuru için e-posta bildirimi açılabilir. Bildirimler Hesap sayfasından kapatılabilir.",
         "Bedel aylık 49,99 TL’dir. Vergi dahil gösterilir. Kartla ödeme PayTR ödeme sayfasında alınır. Kart numarası İşin İş sunucusuna yazılmaz.",
         "Fiziki ürün gönderilmez. Kargo yoktur. Plan, PayTR bildirimi geldikten sonra hesapta açılır."
       ]

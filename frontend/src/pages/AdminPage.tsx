@@ -9,6 +9,7 @@ export function AdminPage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [sending, setSending] = useState(false);
 
   useEffect(() => {
     if (!user?.admin) {
@@ -36,6 +37,20 @@ export function AdminPage() {
     }
   }
 
+  async function sendAlert() {
+    setSending(true);
+    setError("");
+    setMessage("");
+    try {
+      const result = await api.sendAdminAlert();
+      setMessage(result.message);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Bildirim gönderilemedi.");
+    } finally {
+      setSending(false);
+    }
+  }
+
   if (loading) {
     return <div className="page"><p className="wait">Oturum kontrol ediliyor…</p></div>;
   }
@@ -44,18 +59,17 @@ export function AdminPage() {
   }
 
   return (
-    <form className="page" onSubmit={onSubmit}>
+    <div className="page">
       <header className="mast slim">
         <div>
           <p className="eyebrow">Yönetim</p>
-          <h1>Sorgulama aralığı</h1>
+          <h1>Site ayarları</h1>
           <p className="lede">Admin dışındaki üyeler bu süre dolmadan yeniden tarama başlatamaz. 0 yazarsan bekleme kalkar.</p>
         </div>
-        <button className="scan" type="submit" disabled={saving}>{saving ? "Kaydediliyor…" : "Kaydet"}</button>
       </header>
       {message && <p className="banner ok">{message}</p>}
       {error && <p className="banner">{error}</p>}
-      <section className="panel">
+      <form className="panel" onSubmit={onSubmit}>
         <label>Bekleme süresi (saat)
           <input
             inputMode="decimal"
@@ -63,7 +77,15 @@ export function AdminPage() {
             onChange={(event) => setHours(event.target.value)}
           />
         </label>
+        <button className="scan" type="submit" disabled={saving}>{saving ? "Kaydediliyor…" : "Kaydet"}</button>
+      </form>
+      <section className="panel">
+        <h2>Ücretli plan denemesi</h2>
+        <p>Admin hesabında tarama beklemesi yok. Bildirim tercihleri Hesap sayfasındadır. Bu düğme açık olan bildirimleri şimdi gönderir.</p>
+        <button className="scan" type="button" disabled={sending} onClick={sendAlert}>
+          {sending ? "Gönderiliyor…" : "Bildirimi şimdi gönder"}
+        </button>
       </section>
-    </form>
+    </div>
   );
 }

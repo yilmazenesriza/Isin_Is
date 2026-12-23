@@ -63,6 +63,10 @@ public class AccountService {
         body.put("subscriptionUntil", user.getSubscriptionUntil());
         body.put("subscriptionCancelAtPeriodEnd", user.isSubscriptionCancelAtPeriodEnd());
         body.put("subscriptionInterestAt", user.getSubscriptionInterestAt());
+        body.put("matchAlertsEnabled", user.isMatchAlertsEnabled());
+        body.put("deadlineAlertsEnabled", user.isDeadlineAlertsEnabled());
+        body.put("lastMatchAlertAt", user.getLastMatchAlertAt());
+        body.put("lastDeadlineAlertAt", user.getLastDeadlineAlertAt());
         Profile profile = profiles.findByUserId(user.getId()).orElse(null);
         body.put("profile", profile == null ? null : ApiResponses.ProfileResponse.from(profile));
         List<Map<String, Object>> matchRows = new ArrayList<>();

@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { api, type SubscriptionView } from "../api";
+import { api, type NotificationView, type SubscriptionView } from "../api";
 import { useAuth } from "../auth";
 
 export function AccountPage() {
@@ -18,9 +18,19 @@ export function AccountPage() {
   const needsGoogle = Boolean(user?.google) && !needsPassword;
   const googleReady = Boolean(user?.reauthReady);
   const [plan, setPlan] = useState<SubscriptionView | null>(null);
+  const [alerts, setAlerts] = useState<NotificationView | null>(null);
+  const [matchAlerts, setMatchAlerts] = useState(true);
+  const [deadlineAlerts, setDeadlineAlerts] = useState(true);
 
   useEffect(() => {
     api.subscription().then(setPlan).catch((err: Error) => setError(err.message));
+    api.notifications()
+      .then((view) => {
+        setAlerts(view);
+        setMatchAlerts(view.matchAlerts);
+        setDeadlineAlerts(view.deadlineAlerts);
+      })
+      .catch((err: Error) => setError(err.message));
   }, []);
 
   async function download(event: FormEvent) {
@@ -124,6 +134,14 @@ export function AccountPage() {
               </button>
             )}
           </>
+        ) : plan?.adminTrial ? (
+          <>
+            <p>
+              Admin hesabında ücretli plan denemesi açık. 3 saatlik tarama beklemesi yok.
+              Yeni uyan ilan ve yaklaşan son başvuru için e-posta bildirimi de açık.
+              Bildirim tercihlerini aşağıdaki bölümden değiştirebilirsin.
+            </p>
+          </>
         ) : (
           <>
             <p>
@@ -165,6 +183,80 @@ export function AccountPage() {
               </>
             )}
           </>
+        )}
+      </section>
+      <section className="panel">
+        <h2>Bildirim ayarları</h2>
+        {alerts == null ? (
+          <p className="quiet">Bildirim ayarları yükleniyor…</p>
+        ) : alerts.entitled ? (
+          <>
+            <p>E-postalar {alerts.email} adresine gider. Sabah bildirimi her gün 08:15’te bakılır. İstemediğin türü kapatabilirsin.</p>
+            <label className="check">
+              <input type="checkbox" checked={matchAlerts} onChange={(event) => setMatchAlerts(event.target.checked)} />
+              Yeni uyan ilanlar için e-posta
+            </label>
+            <label className="check">
+              <input type="checkbox" checked={deadlineAlerts} onChange={(event) => setDeadlineAlerts(event.target.checked)} />
+              Son başvurusu yaklaşan ilanlar için e-posta
+            </label>
+            <p className="quiet">
+              {alerts.lastMatchAlertAt
+                ? `Son yeni ilan bildirimi: ${new Date(alerts.lastMatchAlertAt).toLocaleString("tr-TR")}.`
+                : "Yeni ilan bildirimi henüz gitmedi."}
+              {" "}
+              {alerts.lastDeadlineAlertAt
+                ? `Son başvuru bildirimi: ${new Date(alerts.lastDeadlineAlertAt).toLocaleString("tr-TR")}.`
+                : "Son başvuru bildirimi henüz gitmedi."}
+            </p>
+            <button
+              className="scan"
+              type="button"
+              disabled={busy}
+              onClick={async () => {
+                setError("");
+                setNotice("");
+                setBusy(true);
+                try {
+                  const saved = await api.saveNotifications(matchAlerts, deadlineAlerts);
+                  setAlerts(saved);
+                  setMatchAlerts(saved.matchAlerts);
+                  setDeadlineAlerts(saved.deadlineAlerts);
+                  setNotice("Bildirim ayarları kaydedildi.");
+                } catch (err) {
+                  setError(err instanceof Error ? err.message : "Bildirim ayarları kaydedilemedi.");
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            >
+              Ayarları kaydet
+            </button>
+            <button
+              className="ghost"
+              type="button"
+              disabled={busy}
+              onClick={async () => {
+                setError("");
+                setNotice("");
+                setBusy(true);
+                try {
+                  const result = await api.sendNotifications();
+                  setNotice(result.message);
+                  const view = await api.notifications();
+                  setAlerts(view);
+                } catch (err) {
+                  setError(err instanceof Error ? err.message : "Bildirim gönderilemedi.");
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            >
+              Bildirimi şimdi gönder
+            </button>
+          </>
+        ) : (
+          <p>Yeni uyan ilan ve yaklaşan son başvuru e-postası ücretli planda açılır. Açılınca bu bölümden kapatıp açabilirsin.</p>
         )}
       </section>
       <section className="panel">

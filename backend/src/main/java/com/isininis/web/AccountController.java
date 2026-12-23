@@ -3,11 +3,13 @@ package com.isininis.web;
 import com.isininis.auth.AccountReauth;
 import com.isininis.auth.AccountService;
 import com.isininis.auth.RequestLimiter;
+import com.isininis.auth.SubscriptionAlertService;
 import com.isininis.auth.SubscriptionService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -22,13 +24,32 @@ public class AccountController {
     private final com.isininis.auth.CurrentUser currentUser;
     private final RequestLimiter limiter;
     private final SubscriptionService subscriptions;
+    private final SubscriptionAlertService alerts;
 
     public AccountController(AccountService accounts, com.isininis.auth.CurrentUser currentUser, RequestLimiter limiter,
-                             SubscriptionService subscriptions) {
+                             SubscriptionService subscriptions, SubscriptionAlertService alerts) {
         this.accounts = accounts;
         this.currentUser = currentUser;
         this.limiter = limiter;
         this.subscriptions = subscriptions;
+        this.alerts = alerts;
+    }
+
+    @GetMapping("/notifications")
+    public Map<String, Object> notifications() {
+        return alerts.current();
+    }
+
+    @PutMapping("/notifications")
+    public Map<String, Object> saveNotifications(@RequestBody NotificationBody body) {
+        return alerts.save(body == null ? null : body.matchAlerts(), body == null ? null : body.deadlineAlerts());
+    }
+
+    @PostMapping("/notifications/send")
+    public Map<String, Object> sendNotifications(HttpServletRequest request) {
+        limiter.check("alert-ip", request, "", 6, Duration.ofMinutes(15));
+        limiter.check("alert", request, currentUser.require().getEmail(), 3, Duration.ofMinutes(15));
+        return alerts.sendNow();
     }
 
     @GetMapping("/subscription")
@@ -91,4 +112,6 @@ public class AccountController {
     public record PasswordBody(String currentPassword, String newPassword) {}
 
     public record CheckoutBody(String name, String phone, String address) {}
+
+    public record NotificationBody(Boolean matchAlerts, Boolean deadlineAlerts) {}
 }

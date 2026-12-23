@@ -25,6 +25,16 @@ export interface SubscriptionView {
   interested: boolean;
   checkoutOpen: boolean;
   testMode: boolean;
+  adminTrial: boolean;
+}
+
+export interface NotificationView {
+  entitled: boolean;
+  email: string;
+  matchAlerts: boolean;
+  deadlineAlerts: boolean;
+  lastMatchAlertAt: string | null;
+  lastDeadlineAlertAt: string | null;
 }
 
 function csrfToken(): string {
@@ -101,6 +111,16 @@ export const api = {
       body: JSON.stringify({ name, phone, address })
     }),
   subscriptionCancel: () => request<SubscriptionView>("/api/account/subscription-cancel", { method: "POST" }),
+  notifications: () => request<NotificationView>("/api/account/notifications"),
+  saveNotifications: (matchAlerts: boolean, deadlineAlerts: boolean) =>
+    request<NotificationView>("/api/account/notifications", {
+      method: "PUT",
+      body: JSON.stringify({ matchAlerts, deadlineAlerts })
+    }),
+  sendNotifications: () =>
+    request<{ sent: boolean; fresh: number; closing: number; message: string }>("/api/account/notifications/send", {
+      method: "POST"
+    }),
   ssoTicket: () => request<{ ticket: string }>("/api/sso/ticket", { method: "POST" }),
   profile: () => request<Profile>("/api/profile"),
   saveProfile: (profile: Profile) =>
@@ -114,6 +134,10 @@ export const api = {
     request<{ queryCooldownMinutes: number }>("/api/admin/settings", {
       method: "PUT",
       body: JSON.stringify({ queryCooldownMinutes })
+    }),
+  sendAdminAlert: () =>
+    request<{ sent: boolean; fresh: number; closing: number; message: string }>("/api/admin/subscription-alert", {
+      method: "POST"
     }),
   matches: (params?: { source?: string; sector?: string }) => {
     const query = new URLSearchParams();

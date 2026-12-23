@@ -215,6 +215,9 @@ a.scan.compact:hover {
 .paytr-frame { padding: 0; overflow: hidden; }
 .paytr-frame iframe { display: block; width: 100%; min-height: 720px; border: 0; background: #fff; }
 .contact-form .scan { justify-self: start; }
+.panel .scan { margin-top: 12px; }
+.panel .check { margin: 10px 0; }
+.panel .ghost { margin-top: 12px; margin-left: 8px; }
 .foot a { color: var(--yellow); }
 .lede a { color: var(--yellow); }
 .welcome-actions { margin-bottom: 28px; }

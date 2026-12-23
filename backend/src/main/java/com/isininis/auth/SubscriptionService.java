@@ -29,14 +29,16 @@ public class SubscriptionService {
     private final UserAccountRepository users;
     private final PaymentOrderRepository orders;
     private final PaytrClient paytr;
+    private final AdminAccounts admins;
     private final String publicUrl;
 
     public SubscriptionService(CurrentUser currentUser, UserAccountRepository users, PaymentOrderRepository orders,
-                               PaytrClient paytr, @Value("${isinis.public-url}") String publicUrl) {
+                               PaytrClient paytr, AdminAccounts admins, @Value("${isinis.public-url}") String publicUrl) {
         this.currentUser = currentUser;
         this.users = users;
         this.orders = orders;
         this.paytr = paytr;
+        this.admins = admins;
         this.publicUrl = publicUrl == null ? "" : publicUrl.replaceAll("/$", "");
     }
 
@@ -46,9 +48,9 @@ public class SubscriptionService {
                 && user.getSubscriptionUntil().isAfter(Instant.now());
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public Map<String, Object> current() {
-        return view(currentUser.require());
+        return view(admins.sync(currentUser.require()));
     }
 
     @Transactional
@@ -158,6 +160,7 @@ public class SubscriptionService {
         body.put("interested", user.getSubscriptionInterestAt() != null);
         body.put("checkoutOpen", paytr.configured());
         body.put("testMode", paytr.configured() && paytr.testMode());
+        body.put("adminTrial", user.isAdmin());
         return body;
     }
 
