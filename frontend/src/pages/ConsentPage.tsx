@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
+import { trackSignupIfPending } from "../ads";
 import { api } from "../api";
 import { useAuth } from "../auth";
 import { Brand } from "../components/Brand";
@@ -32,6 +33,7 @@ export function ConsentPage() {
     setError("");
     try {
       await api.acceptLegal();
+      trackSignupIfPending();
       await refresh();
       navigate("/profil", { replace: true });
     } catch (err) {

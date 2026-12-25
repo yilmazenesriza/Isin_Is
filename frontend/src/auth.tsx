@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { trackSignupIfPending } from "./ads";
 import { api, type SessionUser } from "./api";
 import { applyProfileDraft } from "./draft";
 import { safeInternalPath } from "./next";
@@ -37,6 +38,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!user) return;
+    if (user.privacyAccepted && user.termsAccepted) {
+      trackSignupIfPending();
+    }
     applyProfileDraft().catch(() => undefined);
     const next = safeInternalPath(sessionStorage.getItem("isinis_next"), "");
     if (!next) return;

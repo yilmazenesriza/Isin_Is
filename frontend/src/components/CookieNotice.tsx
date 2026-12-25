@@ -9,7 +9,7 @@ export function CookieNotice() {
   return (
     <div className="cookie-notice" role="dialog" aria-label="Çerez bildirimi">
       <p>
-        Oturum için zorunlu çerez kullanılır. Reklam çerezi yoktur. Ayrıntı: <Link to="/cerez">Çerez politikası</Link>
+        Oturum için zorunlu çerez kullanılır. Google Ads, kayıt dönüşümünü ölçmek için çerez kullanabilir. Ayrıntı: <Link to="/cerez">Çerez politikası</Link>
         {" · "}
         <Link to="/kvkk">KVKK</Link>
       </p>

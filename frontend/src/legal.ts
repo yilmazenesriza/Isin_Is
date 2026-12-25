@@ -1,4 +1,4 @@
-export const LEGAL_UPDATED = "23 Aralık 2026";
+export const LEGAL_UPDATED = "25 Aralık 2026";
 export const CONTACT_EMAIL = "isinis@isinis.com.tr";
 export const SITE_NAME = "İşin İş";
 export const SITE_DOMAIN = "isinis.com.tr";
@@ -55,7 +55,7 @@ export const kvkkDoc: LegalDoc = {
         "Kayıt sırasında istenen iki onay birbirinden ayrıdır: aydınlatma metnini okuduğunun kaydı ve kullanım koşullarının kabulü. İkisi de pazarlama, reklam, yurt dışı aktarım veya engelli raporu işareti için açık rıza değildir.",
         "Engelli raporu kutusu ayrı ve isteğe bağlıdır. Kutuyu işaretleyip profili kaydetmen, bu evet/hayır bilgisinin yalnız engelli kadro ilanlarını eşleştirmek için işlenmesine açık rızadır. Bu rıza, profilin işverenlere gönderilmesi anlamına gelmez. İşareti kaldırıp kaydedince rıza geri alınmış olur.",
         "İşin İş, profilini kamu kurumlarına veya işverenlere başvuru olarak göndermez. Başvuru, ilanın kendi sayfasında yapılır.",
-        "Pazarlama e-postası, reklam profili veya üçüncü kişilere veri satışı yapılmaz. İleride böyle bir faaliyet eklenirse ayrı açık rıza alınır. Aydınlatma metninin okunması bu rızanın yerine geçmez."
+        "Pazarlama e-postası gönderilmez ve kullanıcı verisi satılmaz. Google Ads, kayıt dönüşümünü ölçmek için sayfa görüntüleme ve kayıt olayını Google’a iletebilir. Bu ölçüm, profilin işverenlere gönderilmesi değildir. Aydınlatma metninin okunması reklam için ayrıca bir açık rıza yerine geçmez."
       ]
     },
     {
@@ -68,7 +68,7 @@ export const kvkkDoc: LegalDoc = {
     {
       title: "5. Aktarım ve yurt dışı",
       paragraphs: [
-        "Alıcı grupları: alan adı ve DNS, e-posta ve iletişim formu için posta hizmeti, uygulama sunucusu ve veritabanı barındırması, aynı işletmecinin Kişisel Çalışma ve İş Takibi uygulaması, Google ile giriş seçildiğinde Google, ücretli plan ödemesinde PayTR, kanunen yetkili kamu kurumları.",
+        "Alıcı grupları: alan adı ve DNS, e-posta ve iletişim formu için posta hizmeti, uygulama sunucusu ve veritabanı barındırması, aynı işletmecinin Kişisel Çalışma ve İş Takibi uygulaması, Google ile giriş seçildiğinde Google, kayıt dönüşümü ölçümü için Google Ads, ücretli plan ödemesinde PayTR, kanunen yetkili kamu kurumları.",
         "Ücretli plan seçilirse tarayıcı PayTR ödeme sayfasını açar. PayTR’ye e-posta, ad soyad, telefon, fatura adresi, sipariş numarası, tutar ve işlem IP’si gider. Kart bilgisi PayTR formunda girilir. PayTR Ödeme ve Elektronik Para Kuruluşu A.Ş. ödemeyi kendi kurallarıyla işler.",
         "Kişisel çalışma ve iş takibi ayrı bir uygulamadır. Geçişte e-posta adresi, 90 saniye geçerli ve tek kullanımlık bir giriş biletiyle o uygulamaya iletilir. Bilet; e-posta, varsa görünen ad, son kullanma zamanı ve tekil kimlik taşır. Şifre, profil veya eşleşme sonucu bu biletle gönderilmez.",
         "Alan adının DNS hizmeti Turhost üzerindedir. Turhost markası Çizgi Telekomünikasyon Anonim Şirketi tarafından işletilir.",
@@ -129,7 +129,7 @@ export const kvkkDoc: LegalDoc = {
     {
       title: "10. Site ve dış bağlantılar",
       paragraphs: [
-        "Site, yazı tipi için yerel sistem yazı tipini kullanır. Tema veya reklam ölçümü için üçüncü taraf çerez çağrılmaz.",
+        "Site, yazı tipi için yerel sistem yazı tipini kullanır. Kayıt dönüşümünü ölçmek için Google Ads etiketi kullanılır.",
         "Google ile giriş seçildiğinde Google hesap sayfasına geçilir. İlanın kaynak sayfasına, PayTR ödeme sayfasına veya Kişisel Çalışma ve İş Takibi uygulamasına geçtiğinde o hizmetin kendi veri işleme kuralları uygulanır."
       ]
     },
@@ -238,13 +238,13 @@ export const cookieDoc: LegalDoc = {
   slug: "cerez",
   title: "Çerez Politikası",
   eyebrow: "Çerezler",
-  intro: "İşin İş, reklam, ölçüm veya analitik çerez kullanmaz. Zorunlu oturum çerezi ile tarayıcı depolaması birbirinden ayrıdır.",
+  intro: "İşin İş oturum için zorunlu çerez kullanır. Kayıt dönüşümünü ölçmek için Google Ads etiketi de yer alır. Zorunlu oturum çerezi ile tarayıcı depolaması birbirinden ayrıdır.",
   sections: [
     {
-      title: "Zorunlu ve isteğe bağlı ayrımı",
+      title: "Zorunlu ve ölçüm ayrımı",
       paragraphs: [
-        "Zorunlu olan tek çerez oturum çerezidir. Analitik, reklam veya üçüncü taraf izleme çerezi yoktur. Bu yüzden ayrı bir analitik aç/kapa tercihi sunulmaz.",
-        "Çerez bildirimindeki Anladım düğmesi bilgilendirmeyi kapatır; yeni bir izleme izni vermez."
+        "Oturum çerezi hesabın çalışması için zorunludur. Buna ek olarak Google Ads dönüşüm etiketi, reklamdan gelen kayıt işlemlerini ölçmek için çerez kullanabilir ve veriyi Google’a iletebilir.",
+        "Çerez bildirimindeki Anladım düğmesi bilgilendirmeyi kapatır. Reklam çerezlerini tarayıcı ayarlarından veya reklam engelleyiciyle engelleyebilirsin."
       ]
     },
     {
@@ -257,7 +257,7 @@ export const cookieDoc: LegalDoc = {
     {
       title: "Oturum deposu ve yerel depolama",
       paragraphs: [
-        "sessionStorage çerez değildir; yalnızca açık sekmede durur. isinis_profile_draft üye olmadan doldurulan profil taslağını tutar. isinis_next girişten sonra dönülecek iç sayfayı tutar.",
+        "sessionStorage çerez değildir; yalnızca açık sekmede durur. isinis_profile_draft üye olmadan doldurulan profil taslağını tutar. isinis_next girişten sonra dönülecek iç sayfayı tutar. isinis_ads_signup Google ile kayıt tamamlandığında dönüşümün bir kez ölçülmesini sağlar.",
         "localStorage içinde yalnızca isinis_cookie_notice kaydı vardır. Bu kayıt çerez bildiriminin kapatıldığını hatırlar; e-posta, profil veya kimlik bilgisi içermez.",
         "Taslağı silmek için sekmeyi kapatman yeterlidir. Yerel kaydı tarayıcı ayarlarından silebilirsin; bildirim yeniden görünür."
       ]
@@ -274,6 +274,7 @@ export const cookieDoc: LegalDoc = {
       paragraphs: [
         "Sayfa yazı tipleri yerel sistem yazı tipiyle gösterilir; Google Fonts çağrılmaz.",
         "Google ile giriş seçildiğinde tarayıcı Google hesap sayfasına gider. Google’ın kendi çerezleri o sayfada uygulanır. İşin İş, Google girişinden sonra yine yalnızca kendi oturum çerezini kullanır.",
+        "Google Ads dönüşüm ölçümü için Google etiketi yüklenir; bu etiket Google’ın kendi çerez ve veri işleme kurallarına tabidir.",
         "Ücretli plan ödemesinde PayTR ödeme çerçevesi açılır. PayTR’nin kendi çerezleri o ödeme adımında uygulanır.",
         "İlanın kaynak sayfasına geçtiğinde o sitenin çerez politikası uygulanır."
       ]

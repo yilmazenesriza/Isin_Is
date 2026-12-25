@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { markSignupIntent, trackSignup } from "../ads";
 import { api } from "../api";
 import { RedirectIfAuthed, useAuth } from "../auth";
 import { BotChallenge, emptyChallenge } from "../components/BotChallenge";
@@ -36,6 +37,7 @@ export function RegisterPage() {
     setDone("");
     try {
       const result = await api.register(email, password, privacy, terms, challenge.id, challenge.answer, challenge.website);
+      trackSignup();
       setDone(result.message);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Kayıt olmadı.");
@@ -82,6 +84,7 @@ export function RegisterPage() {
               }
               try {
                 await api.consentIntent(privacy, terms);
+                markSignupIntent();
                 sessionStorage.setItem("isinis_next", next);
                 window.location.href = "/oauth2/authorization/google";
               } catch (err) {
