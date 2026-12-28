@@ -140,7 +140,7 @@ export function QueryPage() {
           <p className="eyebrow">2. Sorgulama</p>
           <h1>İlanları tara</h1>
           <p className="lede">
-            Kamu kaynakları arka planda da taranıp katalogda tutulur. Sorgula, kaynakları yeniler, profilinle
+            Kaynaklar arka planda da taranıp katalogda tutulur. Sorgula, kaynakları yeniler, profilinle
             kadro kadro karşılaştırır ve önceki eşleşme listesini yenisiyle değiştirir. Aynı ilan bir kez görünür.
             {limit && !limit.admin && limit.cooldownMinutes > 0
               ? ` Üyeler ${limit.cooldownMinutes >= 60 && limit.cooldownMinutes % 60 === 0
