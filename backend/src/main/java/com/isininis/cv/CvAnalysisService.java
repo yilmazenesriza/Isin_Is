@@ -3,14 +3,18 @@ package com.isininis.cv;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.isininis.auth.CurrentUser;
+import com.isininis.text.TurkishDates;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 @Service
 public class CvAnalysisService {
@@ -93,8 +97,14 @@ public class CvAnalysisService {
     }
 
     private String prompt(String cv, String job) {
+        String today = LocalDate.now(TurkishDates.ISTANBUL)
+                .format(DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.forLanguageTag("tr-TR")));
         return """
                 Sen İşin İş sitesinde çalışan bir CV inceleme yardımcısısın. Türkçe yanıt ver.
+                Bugünün tarihi %s. Tarihleri yalnızca bu güne göre değerlendir; kendi eğitim kesitindeki yılı bugün sanma.
+                Bugünden önceki veya bugüne denk gelen bir tarih gelecek değildir. Bunu yazım hatası veya gelecek deneyim diye yazma.
+                Ay ve yıl yazılmışsa, o ay bugünden önce bitmişse tarih geçmiştedir.
+                Bir tarihi yalnızca bugünden sonraysa gelecek tarih veya olası yazım hatası olarak belirt.
                 Yalnızca verilen CV metnine dayan. CV'de olmayan deneyim, diploma, puan veya beceri uydurma.
                 Sonuç bir işe alım kararı değildir. İşverene gönderilmez.
                 Yanıtı yalnızca şu JSON şemasıyla ver:
@@ -119,7 +129,7 @@ public class CvAnalysisService {
 
                 CV METNİ:
                 %s
-                """.formatted(job.isBlank() ? "(yok)" : job, cv);
+                """.formatted(today, job.isBlank() ? "(yok)" : job, cv);
     }
 
     private CvAnalysisResult parse(String raw) {
