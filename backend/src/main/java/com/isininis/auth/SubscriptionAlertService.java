@@ -81,23 +81,8 @@ public class SubscriptionAlertService {
     }
 
     @Scheduled(cron = "0 15 8 * * *", zone = "Europe/Istanbul")
-    @Transactional
     public void sendDailyAlerts() {
-        if (mailPassword == null || mailPassword.isBlank() || mailSender.getIfAvailable() == null) {
-            return;
-        }
-        Instant now = Instant.now();
-        LocalDate today = LocalDate.now(ZONE);
-        for (UserAccount user : recipients(now)) {
-            try {
-                if (!user.isDeadlineAlertsEnabled()) {
-                    continue;
-                }
-                notifyUser(user, now, today, false);
-            } catch (RuntimeException ex) {
-                log.warn("Ücretli plan bildirimi gönderilemedi: {}", ex.getMessage());
-            }
-        }
+        // Paid match and deadline emails were replaced by the optional daily digest.
     }
 
     @Transactional

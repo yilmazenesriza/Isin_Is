@@ -6,11 +6,13 @@ import com.isininis.domain.JobPosting;
 import com.isininis.domain.Profile;
 import com.isininis.domain.QueryRun;
 import com.isininis.domain.UserAccount;
+import com.isininis.query.Deadlines;
 import com.isininis.query.QueryService;
 import com.isininis.repo.JobMatchRepository;
 import com.isininis.repo.ProfileRepository;
 import com.isininis.repo.QueryRunRepository;
 import com.isininis.repo.UserAccountRepository;
+import com.isininis.text.SafeUrls;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.InternetAddress;
 import org.slf4j.Logger;
@@ -27,9 +29,12 @@ import org.springframework.transaction.annotation.Transactional;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -42,6 +47,9 @@ public class DailyDigestService {
     private static final Logger log = LoggerFactory.getLogger(DailyDigestService.class);
     private static final ZoneId ZONE = ZoneId.of("Europe/Istanbul");
     private static final int MAIL_LIMIT = 25;
+    private static final int DEADLINE_LIMIT = 12;
+    private static final int DEADLINE_DAYS = 3;
+    private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd.MM.yyyy");
 
     private final UserAccountRepository users;
     private final ProfileRepository profiles;
@@ -79,11 +87,15 @@ public class DailyDigestService {
     }
 
     @Transactional
-    public Map<String, Object> save(Integer hour, Integer minute) {
+    public Map<String, Object> save(Boolean enabled, Integer hour, Integer minute) {
+        if (enabled == null) {
+            throw new IllegalArgumentException("Günlük ilan mailini isteyip istemediğini seç.");
+        }
         if (hour == null || minute == null || hour < 0 || hour > 23 || minute < 0 || minute > 59) {
             throw new IllegalArgumentException("Mail saati 00:00 ile 23:59 arasında olmalı.");
         }
         UserAccount user = currentUser.require();
+        user.setDigestEnabled(enabled);
         user.setDigestHour(hour);
         user.setDigestMinute(minute);
         users.save(user);
@@ -138,7 +150,7 @@ public class DailyDigestService {
     }
 
     private DigestOutcome processIfDue(UserAccount user, ZonedDateTime now, Instant slot) {
-        if (user == null || !user.isActive() || !user.isEmailVerified()) {
+        if (user == null || !user.isActive() || !user.isEmailVerified() || !user.isDigestEnabled()) {
             return DigestOutcome.SKIPPED;
         }
         int hour = clampHour(user.getDigestHour());
@@ -168,13 +180,16 @@ public class DailyDigestService {
             return DigestOutcome.DONE;
         }
         List<JobMatch> fresh = newMatches(profile.getId(), previousJobs);
-        log.info("Günlük sorgulama {} için bitti. Yeni ilan: {}.", user.getId(), fresh.size());
-        if (!fresh.isEmpty()) {
+        List<JobMatch> closing = closingMatches(profile.getId(), fresh);
+        log.info("Günlük sorgulama {} için bitti. Yeni ilan: {}. Yaklaşan son başvuru: {}.",
+                user.getId(), fresh.size(), closing.size());
+        if (!fresh.isEmpty() || !closing.isEmpty()) {
             try {
-                sendMail(user.getEmail(), fresh);
+                sendMail(user.getEmail(), fresh, closing);
                 Instant mailedAt = Instant.now();
                 alignLastQuery(profile.getId(), mailedAt);
-                log.info("Günlük ilan e-postası {} için gönderildi. Yeni ilan: {}.", user.getId(), fresh.size());
+                log.info("Günlük ilan e-postası {} için gönderildi. Yeni ilan: {}. Yaklaşan son başvuru: {}.",
+                        user.getId(), fresh.size(), closing.size());
             } catch (RuntimeException ex) {
                 log.warn("Günlük ilan e-postası {} için gönderilemedi: {}", user.getId(), ex.getMessage());
             }
@@ -205,24 +220,50 @@ public class DailyDigestService {
         return fresh;
     }
 
-    private void sendMail(String to, List<JobMatch> fresh) {
+    private List<JobMatch> closingMatches(Long profileId, List<JobMatch> fresh) {
+        LocalDate today = Deadlines.today();
+        Set<Long> freshJobs = new HashSet<>();
+        for (JobMatch match : fresh) {
+            if (match.getJob() != null && match.getJob().getId() != null) {
+                freshJobs.add(match.getJob().getId());
+            }
+        }
+        List<JobMatch> closing = new ArrayList<>();
+        for (JobMatch match : matches.findDeadlinesByProfileId(profileId, today, today.plusDays(DEADLINE_DAYS))) {
+            JobPosting job = match.getJob();
+            if (job == null || job.getId() == null || freshJobs.contains(job.getId())) {
+                continue;
+            }
+            closing.add(match);
+        }
+        closing.sort(Comparator.comparing(match -> match.getJob().getDeadline(), Comparator.nullsLast(Comparator.naturalOrder())));
+        return closing;
+    }
+
+    private void sendMail(String to, List<JobMatch> fresh, List<JobMatch> closing) {
         if (mailPassword == null || mailPassword.isBlank() || mailSender.getIfAvailable() == null) {
             throw new IllegalArgumentException("Günlük ilan e-postası şu an gönderilemiyor.");
         }
-        int total = fresh.size();
-        List<JobMatch> shown = fresh.stream().limit(MAIL_LIMIT).toList();
+        int freshTotal = fresh.size();
+        int closingTotal = closing.size();
+        List<JobMatch> shownFresh = fresh.stream().limit(MAIL_LIMIT).toList();
+        List<JobMatch> shownClosing = closing.stream().limit(DEADLINE_LIMIT).toList();
         try {
             String html = new String(new ClassPathResource("mail/digest.html").getInputStream().readAllBytes(), StandardCharsets.UTF_8)
-                    .replace("{{count}}", Integer.toString(total))
-                    .replace("{{listings}}", listingHtml(shown, total))
+                    .replace("{{preheader}}", escape(preheader(freshTotal, closingTotal)))
+                    .replace("{{eyebrow}}", escape(eyebrow(freshTotal, closingTotal)))
+                    .replace("{{headline}}", escape(headline(freshTotal, closingTotal)))
+                    .replace("{{intro}}", escape(intro(freshTotal, closingTotal)))
+                    .replace("{{listings}}", sectionHtml("Yeni ilanlar", shownFresh, freshTotal, false))
+                    .replace("{{deadlines}}", sectionHtml("Yaklaşan son başvurular", shownClosing, closingTotal, true))
                     .replace("{{listUrl}}", escape(publicUrl + "/ilanlar"))
                     .replace("{{homeUrl}}", escape(publicUrl));
-            String plain = plainBody(shown, total);
+            String plain = plainBody(shownFresh, freshTotal, shownClosing, closingTotal);
             var message = mailSender.getObject().createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, StandardCharsets.UTF_8.name());
             helper.setFrom(new InternetAddress(mailFrom, "İşin İş", StandardCharsets.UTF_8.name()));
             helper.setTo(to);
-            helper.setSubject("İşin İş: son sorgundan bu yana " + total + " yeni ilan");
+            helper.setSubject(subject(freshTotal, closingTotal));
             helper.setText(plain, html);
             mailSender.getObject().send(message);
         } catch (MessagingException | IOException | RuntimeException ex) {
@@ -254,6 +295,7 @@ public class DailyDigestService {
         Map<String, Object> body = new LinkedHashMap<>();
         int hour = clampHour(user.getDigestHour());
         int minute = clampMinute(user.getDigestMinute());
+        body.put("enabled", user.isDigestEnabled());
         body.put("hour", hour);
         body.put("minute", minute);
         body.put("time", String.format("%02d:%02d", hour, minute));
@@ -262,15 +304,26 @@ public class DailyDigestService {
         return body;
     }
 
-    private String listingHtml(List<JobMatch> shown, int total) {
+    private String sectionHtml(String heading, List<JobMatch> shown, int total, boolean deadlineSection) {
+        if (shown.isEmpty()) {
+            return "";
+        }
         StringBuilder html = new StringBuilder();
+        html.append("<p style=\"margin:22px 0 8px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:#737373;\">")
+                .append(escape(heading)).append("</p>");
         html.append("<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0 0 8px;\">");
         for (JobMatch match : shown) {
             JobPosting job = match.getJob();
-            html.append("<tr><td style=\"padding:12px 0;border-top:1px solid #ececec;font-family:Segoe UI,Arial,sans-serif;\">");
-            html.append("<div style=\"font-size:16px;font-weight:700;color:#141414;\">").append(escape(title(job))).append("</div>");
+            html.append("<tr><td style=\"padding:14px 0;border-top:1px solid #ececec;font-family:Segoe UI,Arial,sans-serif;\">");
+            html.append(titleHtml(job));
             html.append("<div style=\"margin-top:4px;font-size:14px;color:#555555;\">")
                     .append(escape(city(job))).append(" · ").append(escape(company(job))).append("</div>");
+            String deadline = deadlineLabel(job);
+            if (!deadline.isBlank()) {
+                html.append("<div style=\"margin-top:6px;font-size:13px;font-weight:700;color:")
+                        .append(deadlineSection ? "#8a4b00" : "#555555").append(";\">")
+                        .append(escape(deadline)).append("</div>");
+            }
             html.append("</td></tr>");
         }
         html.append("</table>");
@@ -281,21 +334,117 @@ public class DailyDigestService {
         return html.toString();
     }
 
-    private String plainBody(List<JobMatch> shown, int total) {
+    private String titleHtml(JobPosting job) {
+        String title = escape(title(job));
+        String url = job == null ? "" : SafeUrls.httpsOnly(job.getUrl());
+        if (url.isBlank()) {
+            return "<div style=\"font-size:16px;font-weight:700;color:#141414;\">" + title + "</div>";
+        }
+        return "<a href=\"" + escape(url) + "\" style=\"font-size:16px;font-weight:700;color:#141400;text-decoration:none;\">"
+                + title + "</a>";
+    }
+
+    private String plainBody(List<JobMatch> shownFresh, int freshTotal, List<JobMatch> shownClosing, int closingTotal) {
         StringBuilder body = new StringBuilder();
-        body.append("Son sorgundan bu yana profiline uyan ").append(total).append(" yeni ilan var.\n\n");
+        body.append(intro(freshTotal, closingTotal)).append("\n\n");
+        if (!shownFresh.isEmpty()) {
+            body.append("Yeni ilanlar:\n");
+            appendPlain(body, shownFresh, freshTotal);
+            body.append('\n');
+        }
+        if (!shownClosing.isEmpty()) {
+            body.append("Yaklaşan son başvurular:\n");
+            appendPlain(body, shownClosing, closingTotal);
+            body.append('\n');
+        }
+        body.append("Liste: ").append(publicUrl).append("/ilanlar\n");
+        body.append("Mail saatini Hesap sayfasından değiştirebilirsin.\n");
+        return body.toString();
+    }
+
+    private void appendPlain(StringBuilder body, List<JobMatch> shown, int total) {
         for (JobMatch match : shown) {
             JobPosting job = match.getJob();
             body.append("- ").append(title(job)).append('\n');
             body.append("  Şehir: ").append(city(job)).append('\n');
             body.append("  Firma: ").append(company(job)).append('\n');
+            String deadline = deadlineLabel(job);
+            if (!deadline.isBlank()) {
+                body.append("  ").append(deadline).append('\n');
+            }
+            String url = job == null ? "" : SafeUrls.httpsOnly(job.getUrl());
+            if (!url.isBlank()) {
+                body.append("  ").append(url).append('\n');
+            }
         }
         if (total > shown.size()) {
-            body.append("\nve ").append(total - shown.size()).append(" ilan daha.\n");
+            body.append("ve ").append(total - shown.size()).append(" ilan daha.\n");
         }
-        body.append("\nListe: ").append(publicUrl).append("/ilanlar\n");
-        body.append("Mail saatini Hesap sayfasından değiştirebilirsin.\n");
-        return body.toString();
+    }
+
+    private static String subject(int fresh, int closing) {
+        if (fresh > 0 && closing > 0) {
+            return "İşin İş: " + fresh + " yeni ilan ve " + closing + " yaklaşan son başvuru";
+        }
+        if (fresh > 0) {
+            return "İşin İş: sana uyan " + fresh + " yeni ilan";
+        }
+        return "İşin İş: " + closing + " ilanın son başvurusu yaklaşıyor";
+    }
+
+    private static String preheader(int fresh, int closing) {
+        if (fresh > 0 && closing > 0) {
+            return "Profiline uyan yeni ilanlar ve son başvurusu yaklaşan ilanlar hazır.";
+        }
+        if (fresh > 0) {
+            return "Son sorgundan bu yana profiline uyan yeni ilanlar var.";
+        }
+        return "Profiline uyan bazı ilanların son başvurusu yaklaşıyor.";
+    }
+
+    private static String eyebrow(int fresh, int closing) {
+        if (fresh > 0 && closing > 0) {
+            return "Günlük ilan maili";
+        }
+        if (fresh > 0) {
+            return "Yeni ilanlar";
+        }
+        return "Son başvuru";
+    }
+
+    private static String headline(int fresh, int closing) {
+        if (fresh > 0 && closing > 0) {
+            return fresh + " yeni ilan, " + closing + " yaklaşan başvuru";
+        }
+        if (fresh > 0) {
+            return "Sana uyan " + fresh + " yeni ilan";
+        }
+        return closing + " ilanın son başvurusu yaklaşıyor";
+    }
+
+    private static String intro(int fresh, int closing) {
+        if (fresh > 0 && closing > 0) {
+            return "Profiline göre kaynaklar tarandı. Aşağıda yeni eklenen ilanlar ve son başvurusu yaklaşanlar var.";
+        }
+        if (fresh > 0) {
+            return "Profiline göre kaynaklar tarandı. Aşağıdaki ilanlar son sorgulamandan sonra eklendi.";
+        }
+        return "Profiline uyan ilanlardan bazılarının son başvuru tarihi yaklaşıyor. Kaçırmadan bakabilirsin.";
+    }
+
+    private static String deadlineLabel(JobPosting job) {
+        if (job == null || job.getDeadline() == null) {
+            return "";
+        }
+        LocalDate today = Deadlines.today();
+        LocalDate deadline = job.getDeadline();
+        if (deadline.equals(today)) {
+            return "Son başvuru bugün";
+        }
+        if (deadline.equals(today.plusDays(1))) {
+            return "Son başvuru yarın";
+        }
+        return "Son başvuru " + deadline.format(DAY);
     }
 
     private static String title(JobPosting job) {

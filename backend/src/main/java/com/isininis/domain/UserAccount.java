@@ -64,6 +64,9 @@ public class UserAccount {
     @Column(nullable = false, columnDefinition = "boolean not null default true")
     private boolean deadlineAlertsEnabled = true;
 
+    @Column(nullable = false, columnDefinition = "boolean not null default false")
+    private boolean digestEnabled = false;
+
     @Column(nullable = false, columnDefinition = "integer not null default 8")
     private int digestHour = 8;
 
@@ -111,6 +114,8 @@ public class UserAccount {
     public void setMatchAlertsEnabled(boolean matchAlertsEnabled) { this.matchAlertsEnabled = matchAlertsEnabled; }
     public boolean isDeadlineAlertsEnabled() { return deadlineAlertsEnabled; }
     public void setDeadlineAlertsEnabled(boolean deadlineAlertsEnabled) { this.deadlineAlertsEnabled = deadlineAlertsEnabled; }
+    public boolean isDigestEnabled() { return digestEnabled; }
+    public void setDigestEnabled(boolean digestEnabled) { this.digestEnabled = digestEnabled; }
     public int getDigestHour() { return digestHour; }
     public void setDigestHour(int digestHour) { this.digestHour = digestHour; }
     public int getDigestMinute() { return digestMinute; }

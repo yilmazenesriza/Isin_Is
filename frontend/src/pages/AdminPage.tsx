@@ -83,7 +83,7 @@ export function AdminPage() {
       </form>
       <section className="panel">
         <h2>Ücretli plan denemesi</h2>
-        <p>Admin hesabında tarama beklemesi yok. Bildirim tercihleri Hesap sayfasındadır. Bu düğme açık olan bildirimleri şimdi gönderir.</p>
+        <p>Admin hesabında tarama beklemesi yok. Günlük ilan maili Hesap sayfasından işaretlenir.</p>
         <button className="scan" type="button" disabled={sending} onClick={sendAlert}>
           {sending ? "Gönderiliyor…" : "Bildirimi şimdi gönder"}
         </button>

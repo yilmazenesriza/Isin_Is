@@ -45,7 +45,10 @@ public class AccountController {
 
     @PutMapping("/digest")
     public Map<String, Object> saveDigest(@RequestBody DigestBody body) {
-        return digest.save(body == null ? null : body.hour(), body == null ? null : body.minute());
+        return digest.save(
+                body == null ? null : body.enabled(),
+                body == null ? null : body.hour(),
+                body == null ? null : body.minute());
     }
 
     @GetMapping("/notifications")
@@ -128,5 +131,5 @@ public class AccountController {
 
     public record NotificationBody(Boolean matchAlerts, Boolean deadlineAlerts) {}
 
-    public record DigestBody(Integer hour, Integer minute) {}
+    public record DigestBody(Boolean enabled, Integer hour, Integer minute) {}
 }

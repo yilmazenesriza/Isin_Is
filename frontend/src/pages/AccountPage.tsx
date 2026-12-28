@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { api, type DigestView, type NotificationView, type SubscriptionView } from "../api";
+import { api, type DigestView, type SubscriptionView } from "../api";
 import { useAuth } from "../auth";
 
 export function AccountPage() {
@@ -18,24 +18,16 @@ export function AccountPage() {
   const needsGoogle = Boolean(user?.google) && !needsPassword;
   const googleReady = Boolean(user?.reauthReady);
   const [plan, setPlan] = useState<SubscriptionView | null>(null);
-  const [alerts, setAlerts] = useState<NotificationView | null>(null);
-  const [matchAlerts, setMatchAlerts] = useState(true);
-  const [deadlineAlerts, setDeadlineAlerts] = useState(true);
   const [digest, setDigest] = useState<DigestView | null>(null);
+  const [digestEnabled, setDigestEnabled] = useState(false);
   const [digestTime, setDigestTime] = useState("08:15");
 
   useEffect(() => {
     api.subscription().then(setPlan).catch((err: Error) => setError(err.message));
-    api.notifications()
-      .then((view) => {
-        setAlerts(view);
-        setMatchAlerts(view.matchAlerts);
-        setDeadlineAlerts(view.deadlineAlerts);
-      })
-      .catch((err: Error) => setError(err.message));
     api.digest()
       .then((view) => {
         setDigest(view);
+        setDigestEnabled(view.enabled);
         setDigestTime(view.time);
       })
       .catch((err: Error) => setError(err.message));
@@ -146,15 +138,13 @@ export function AccountPage() {
           <>
             <p>
               Admin hesabında ücretli plan denemesi açık. 3 saatlik tarama beklemesi yok.
-              Yeni uyan ilan ve yaklaşan son başvuru için e-posta bildirimi de açık.
-              Bildirim tercihlerini aşağıdaki bölümden değiştirebilirsin.
             </p>
           </>
         ) : (
           <>
             <p>
               Ücretsiz hesapta tarama aralığı 3 saattir. Ücretli plan aylık {(plan?.priceTry ?? 49.99).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TL olur.
-              Ücretli hesapta bekleme kalkar; yeni uyan ilan ve yaklaşan son başvuru için e-posta bildirimi açılır.
+              Ücretli hesapta bekleme kalkar.
               Profilin işverene gitmez. Başvuru yine ilanın kendi sayfasında yapılır.
             </p>
             {plan?.checkoutOpen ? (
@@ -200,8 +190,8 @@ export function AccountPage() {
         ) : (
           <>
             <p>
-              Her gün seçtiğin saatte profiline göre sorgulama yapılır. Son sorgundan bu yana yeni ilan varsa
-              {" "}{digest.email} adresine ünvan, şehir ve firma adıyla mail gider. Varsayılan saat 08:15’tir.
+              İstersen her gün seçtiğin saatte profiline göre sorgulama yapılır. Son sorgundan bu yana yeni ilan varsa
+              veya son başvurusu yaklaşan ilan bulunursa {" "}{digest.email} adresine ünvan, şehir ve firma adıyla mail gider. Varsayılan saat 08:15’tir.
             </p>
             <form
               className="contact-form"
@@ -214,21 +204,26 @@ export function AccountPage() {
                 setNotice("");
                 setBusy(true);
                 try {
-                  const saved = await api.saveDigest(hour, minute);
+                  const saved = await api.saveDigest(digestEnabled, hour, minute);
                   setDigest(saved);
+                  setDigestEnabled(saved.enabled);
                   setDigestTime(saved.time);
-                  setNotice("Mail saati kaydedildi.");
+                  setNotice(saved.enabled ? "Günlük ilan maili kaydedildi." : "Günlük ilan maili kapatıldı.");
                 } catch (err) {
-                  setError(err instanceof Error ? err.message : "Mail saati kaydedilemedi.");
+                  setError(err instanceof Error ? err.message : "Günlük ilan maili kaydedilemedi.");
                 } finally {
                   setBusy(false);
                 }
               }}
             >
+              <label className="check">
+                <input type="checkbox" checked={digestEnabled} onChange={(event) => setDigestEnabled(event.target.checked)} />
+                Günlük ilan maili istiyorum
+              </label>
               <label>Mail saati
                 <input type="time" value={digestTime} onChange={(event) => setDigestTime(event.target.value)} required />
               </label>
-              <button className="scan" type="submit" disabled={busy}>Saati kaydet</button>
+              <button className="scan" type="submit" disabled={busy}>Kaydet</button>
             </form>
             <p className="quiet">
               {digest.lastDigestAt
@@ -236,80 +231,6 @@ export function AccountPage() {
                 : "Günlük sorgulama henüz çalışmadı."}
             </p>
           </>
-        )}
-      </section>
-      <section className="panel">
-        <h2>Bildirim ayarları</h2>
-        {alerts == null ? (
-          <p className="quiet">Bildirim ayarları yükleniyor…</p>
-        ) : alerts.entitled ? (
-          <>
-            <p>E-postalar {alerts.email} adresine gider. Yeni uyan ilanlar günlük sorgulama mailinde yer alır. Son başvurusu yaklaşan ilanlar her gün 08:15’te bakılır. İstemediğin türü kapatabilirsin.</p>
-            <label className="check">
-              <input type="checkbox" checked={matchAlerts} onChange={(event) => setMatchAlerts(event.target.checked)} />
-              Yeni uyan ilanlar için e-posta
-            </label>
-            <label className="check">
-              <input type="checkbox" checked={deadlineAlerts} onChange={(event) => setDeadlineAlerts(event.target.checked)} />
-              Son başvurusu yaklaşan ilanlar için e-posta
-            </label>
-            <p className="quiet">
-              {alerts.lastMatchAlertAt
-                ? `Son yeni ilan bildirimi: ${new Date(alerts.lastMatchAlertAt).toLocaleString("tr-TR")}.`
-                : "Yeni ilan bildirimi henüz gitmedi."}
-              {" "}
-              {alerts.lastDeadlineAlertAt
-                ? `Son başvuru bildirimi: ${new Date(alerts.lastDeadlineAlertAt).toLocaleString("tr-TR")}.`
-                : "Son başvuru bildirimi henüz gitmedi."}
-            </p>
-            <button
-              className="scan"
-              type="button"
-              disabled={busy}
-              onClick={async () => {
-                setError("");
-                setNotice("");
-                setBusy(true);
-                try {
-                  const saved = await api.saveNotifications(matchAlerts, deadlineAlerts);
-                  setAlerts(saved);
-                  setMatchAlerts(saved.matchAlerts);
-                  setDeadlineAlerts(saved.deadlineAlerts);
-                  setNotice("Bildirim ayarları kaydedildi.");
-                } catch (err) {
-                  setError(err instanceof Error ? err.message : "Bildirim ayarları kaydedilemedi.");
-                } finally {
-                  setBusy(false);
-                }
-              }}
-            >
-              Ayarları kaydet
-            </button>
-            <button
-              className="ghost"
-              type="button"
-              disabled={busy}
-              onClick={async () => {
-                setError("");
-                setNotice("");
-                setBusy(true);
-                try {
-                  const result = await api.sendNotifications();
-                  setNotice(result.message);
-                  const view = await api.notifications();
-                  setAlerts(view);
-                } catch (err) {
-                  setError(err instanceof Error ? err.message : "Bildirim gönderilemedi.");
-                } finally {
-                  setBusy(false);
-                }
-              }}
-            >
-              Bildirimi şimdi gönder
-            </button>
-          </>
-        ) : (
-          <p>Yeni uyan ilan ve yaklaşan son başvuru e-postası ücretli planda açılır. Açılınca bu bölümden kapatıp açabilirsin.</p>
         )}
       </section>
       <section className="panel">

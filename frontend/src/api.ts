@@ -68,6 +68,7 @@ export interface NotificationView {
 }
 
 export interface DigestView {
+  enabled: boolean;
   hour: number;
   minute: number;
   time: string;
@@ -160,10 +161,10 @@ export const api = {
       method: "POST"
     }),
   digest: () => request<DigestView>("/api/account/digest"),
-  saveDigest: (hour: number, minute: number) =>
+  saveDigest: (enabled: boolean, hour: number, minute: number) =>
     request<DigestView>("/api/account/digest", {
       method: "PUT",
-      body: JSON.stringify({ hour, minute })
+      body: JSON.stringify({ enabled, hour, minute })
     }),
   ssoTicket: () => request<{ ticket: string }>("/api/sso/ticket", { method: "POST" }),
   profile: () => request<Profile>("/api/profile"),
