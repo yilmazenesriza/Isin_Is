@@ -2,7 +2,7 @@ export const SITE_URL = "https://isinis.com.tr";
 
 export const HOME_TITLE = "İşin İş: Profiline Uyan İlanları Gör";
 export const HOME_DESCRIPTION =
-  "Mesleğine ve şehrine göre kamu ve özel ilanları karşılaştır. Üyelik ücretsiz. Başvurudan önce ilanın kendi sayfasını aç.";
+  "Meslek, şehir ve çalışma düzenine göre kamu ve özel ilanları karşılaştır. Kayıt olmadan bir kez tarayabilirsin. Üyelik ücretsiz.";
 
 export type SeoFields = {
   title: string;
@@ -14,7 +14,7 @@ const PAGE_SEO: Record<string, Omit<SeoFields, "path">> = {
   "/": { title: HOME_TITLE, description: HOME_DESCRIPTION },
   "/profil": {
     title: "Profilini Yaz, İlanları Karşılaştır",
-    description: "Meslek, bölüm, şehir ve varsa KPSS, ehliyet, deneyimini yaz. Üye olmadan da doldurabilirsin."
+    description: "Meslek, şehir ve çalışma düzenini yaz. KPSS, ehliyet ve deneyimi sonra ekleyebilirsin. Üye olmadan da bir kez tarayabilirsin."
   },
   "/kayit": {
     title: "Ücretsiz Üye Ol | İşin İş",

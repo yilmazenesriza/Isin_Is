@@ -1,33 +1,17 @@
 import { Link } from "react-router-dom";
+import { StartSearch } from "../components/StartSearch";
 
 export function WelcomePage() {
   return (
     <div className="page">
-      <img className="title-image" src="/title.png" alt="İşin İş — Mesleğine uyan iş ilanlarını profilinle karşılaştır" />
-      <header className="mast slim">
-        <div>
-          <p className="eyebrow">İşin İş</p>
-          <h1>Mesleğine uyan iş ilanlarını profilinle karşılaştır</h1>
-          <p className="lede">
-            Mesleğini, bölümünü ve şehrini yazarsın. Uygulama kamu ve özel kaynaklardaki ilanları okur,
-            profiline uyanları ayırır. Üyelik ücretsizdir; CV istenmez. Kayıt olmadan bir kez sorgulayabilirsin.
-          </p>
-        </div>
-      </header>
-
-      <div className="workflow-actions welcome-actions">
-        <Link className="scan" to="/profil">Profilini doldur</Link>
-        <Link className="ghost" to="/kayit">Üye ol</Link>
-        <Link className="ghost" to="/giris">Giriş yap</Link>
-        <Link className="ghost" to="/yazilar">Yazılar</Link>
-      </div>
+      <StartSearch />
 
       <section className="guide">
         <h2>Profilini yaz, ilanlar taransın</h2>
         <div className="panel">
-          <h3>Meslek, bölüm ve şehir yeter</h3>
-          <p>Karşılaştırma bu üç bilgiyle başlar. Üye olmadan da profil taslağını doldurabilirsin.</p>
-          <h3>KPSS, ehliyet ve deneyimi isteğe bağlı ekle</h3>
+          <h3>Meslek, şehir ve çalışma düzeni yeter</h3>
+          <p>Karşılaştırma bu üç bilgiyle başlar. Üye olmadan da bir kez tarayabilirsin.</p>
+          <h3>KPSS, ehliyet ve deneyimi sonra ekle</h3>
           <p>İlanda bu şartlar geçiyorsa profilindeki bilgilerle yan yana okunur. Yoksa alanları boş bırakırsın.</p>
         </div>
       </section>
@@ -64,15 +48,15 @@ export function WelcomePage() {
         <h2>Üyelik ücretsiz, CV istenmez</h2>
         <div className="panel">
           <h3>Kayıt olmadan bir kez sorgulayabilirsin</h3>
-          <p>Profilini kaydedip bir kez tarama başlatabilirsin. Sonuçları hesapta tutmak ve yeniden sorgulamak için üyelik gerekir.</p>
+          <p>Sonuçları hesapta tutmak ve yeniden sorgulamak için üyelik gerekir.</p>
           <h3>İşin İş resmî bir kurum değildir</h3>
           <p>Şartlar ilan metninden okunur. Başvurmadan önce ilanın kendi sayfasını kontrol et.</p>
         </div>
       </section>
 
       <div className="workflow-actions">
-        <Link className="scan" to="/profil">Profilini doldur</Link>
         <Link className="ghost" to="/kayit">Ücretsiz üye ol</Link>
+        <Link className="ghost" to="/giris">Giriş yap</Link>
         <Link className="ghost" to="/iletisim">Bize ulaşın</Link>
       </div>
     </div>

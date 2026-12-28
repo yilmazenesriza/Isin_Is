@@ -5,12 +5,9 @@ import { useAuth } from "../auth";
 import { Notice } from "../components/Notice";
 import { registerPath } from "../next";
 import { PUBLISHED_OPTIONS, publishedLabel, queryWhen, type PublishedWindow } from "../days";
+import { ALL_SOURCES, loadStartWorkplaces } from "../startSearch";
 import { SOURCE_LABEL, type JobSource, type Profile, type QueryRun } from "../types";
 import { ALL_WORKPLACES, parseWorkplaceModes, WORKPLACE_OPTIONS, workplaceSummary, type WorkplaceMode } from "../workplace";
-
-const ALL_SOURCES: JobSource[] = [
-  "KAMUILAN", "KARIYER_KAPISI", "RESMI_GAZETE", "CSB_YEREL", "ILAN_GOV", "ISKUR", "TUBITAK", "LINKEDIN", "KARIYER_NET"
-];
 
 const STATUS_LABEL: Record<string, string> = {
   TAMAM: "Tamam",
@@ -65,6 +62,8 @@ export function QueryPage() {
         }
         if (nextQuery) {
           setWorkplaces(parseWorkplaceModes(nextQuery.workplaceModes));
+        } else {
+          setWorkplaces(loadStartWorkplaces());
         }
         if (nextQuery?.status === "RUNNING") {
           setRunning(true);

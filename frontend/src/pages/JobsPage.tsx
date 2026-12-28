@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../api";
+import { useAuth } from "../auth";
 import { JobCard } from "../components/JobCard";
+import { Notice } from "../components/Notice";
+import { registerPath } from "../next";
 import { isExpired, PUBLISHED_OPTIONS, publishedWithin, type PublishedWindow } from "../days";
 import { SOURCE_LABEL, type JobSource, type Match, type Sector } from "../types";
 import { ALL_WORKPLACES, classifyWorkplace, parseWorkplaceModes, WORKPLACE_OPTIONS, type WorkplaceMode } from "../workplace";
@@ -15,6 +18,7 @@ function isIstanbulCity(value: string | null | undefined): boolean {
 }
 
 export function JobsPage() {
+  const { user } = useAuth();
   const [sector, setSector] = useState<Sector | "">("");
   const [source, setSource] = useState<JobSource | "">("");
   const [city, setCity] = useState("");
@@ -168,6 +172,11 @@ export function JobsPage() {
         </fieldset>
       </div>
       {error && <p className="banner">{error}</p>}
+      {!user && !loading && visible.length > 0 && (
+        <Notice title="Bu listeyi kaybetme" actionTo={registerPath("/ilanlar")} actionLabel="Üye ol">
+          Sonuçları hesapta tutmak ve her sabah yeni ilan almak için üye ol. Üyelik ücretsizdir.
+        </Notice>
+      )}
       <section className="stack" aria-busy={loading}>
         {loading
           ? <p className="wait">Eşleşen ilanlar yükleniyor…</p>
