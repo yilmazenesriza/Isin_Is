@@ -18,17 +18,17 @@ public class AdminAccounts {
         this.adminEmail = adminEmail == null ? "" : adminEmail.trim().toLowerCase(Locale.ROOT);
     }
 
+    public boolean isBootstrap(UserAccount account) {
+        return account != null && !adminEmail.isBlank() && adminEmail.equals(account.getEmail());
+    }
+
     @Transactional
     public UserAccount sync(UserAccount account) {
-        if (account == null || adminEmail.isBlank()) {
+        if (!isBootstrap(account) || account.isAdmin()) {
             return account;
         }
-        boolean shouldAdmin = adminEmail.equals(account.getEmail());
-        if (account.isAdmin() != shouldAdmin) {
-            account.setAdmin(shouldAdmin);
-            return users.save(account);
-        }
-        return account;
+        account.setAdmin(true);
+        return users.save(account);
     }
 
     public UserAccount requireAdmin(UserAccount account) {

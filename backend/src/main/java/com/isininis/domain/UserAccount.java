@@ -34,6 +34,13 @@ public class UserAccount {
     @Column(nullable = false, columnDefinition = "boolean not null default false")
     private boolean admin = false;
 
+    @Column(nullable = false, columnDefinition = "boolean not null default true")
+    private boolean active = true;
+
+    private Instant lastLoginAt;
+
+    private Instant lastLogoutAt;
+
     @Column(nullable = false, columnDefinition = "integer not null default 0")
     private int sessionEpoch = 0;
 
@@ -72,6 +79,12 @@ public class UserAccount {
     public void setTermsAcceptedAt(Instant termsAcceptedAt) { this.termsAcceptedAt = termsAcceptedAt; }
     public boolean isAdmin() { return admin; }
     public void setAdmin(boolean admin) { this.admin = admin; }
+    public boolean isActive() { return active; }
+    public void setActive(boolean active) { this.active = active; }
+    public Instant getLastLoginAt() { return lastLoginAt; }
+    public void setLastLoginAt(Instant lastLoginAt) { this.lastLoginAt = lastLoginAt; }
+    public Instant getLastLogoutAt() { return lastLogoutAt; }
+    public void setLastLogoutAt(Instant lastLogoutAt) { this.lastLogoutAt = lastLogoutAt; }
     public int getSessionEpoch() { return sessionEpoch; }
     public void setSessionEpoch(int sessionEpoch) { this.sessionEpoch = sessionEpoch; }
     public boolean isEmailVerified() { return emailVerified; }

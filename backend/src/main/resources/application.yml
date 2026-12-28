@@ -5,6 +5,7 @@ server:
     connection-timeout: 120s
   servlet:
     session:
+      timeout: 30m
       cookie:
         name: ISINIS_SESSION
         http-only: true

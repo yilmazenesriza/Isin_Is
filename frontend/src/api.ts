@@ -28,6 +28,36 @@ export interface SubscriptionView {
   adminTrial: boolean;
 }
 
+export interface AdminMember {
+  id: number;
+  email: string;
+  fullName: string;
+  city: string;
+  admin: boolean;
+  active: boolean;
+  online: boolean;
+  emailVerified: boolean;
+  google: boolean;
+  createdAt: string | null;
+  lastLoginAt: string | null;
+  lastLogoutAt: string | null;
+  subscriptionUntil: string | null;
+  self: boolean;
+  protectedAdmin: boolean;
+}
+
+export interface AdminLogin {
+  loginAt: string;
+  logoutAt: string | null;
+}
+
+export interface AdminMemberDetail extends AdminMember {
+  department: string;
+  privacyAcceptedAt: string | null;
+  termsAcceptedAt: string | null;
+  logins: AdminLogin[];
+}
+
 export interface NotificationView {
   entitled: boolean;
   email: string;
@@ -139,6 +169,15 @@ export const api = {
     request<{ sent: boolean; fresh: number; closing: number; message: string }>("/api/admin/subscription-alert", {
       method: "POST"
     }),
+  adminMembers: (query?: string) => {
+    const params = new URLSearchParams();
+    if (query) params.set("q", query);
+    const suffix = params.toString() ? `?${params}` : "";
+    return request<AdminMember[]>(`/api/admin/members${suffix}`);
+  },
+  adminMember: (id: number) => request<AdminMemberDetail>(`/api/admin/members/${id}`),
+  saveAdminMember: (id: number, body: { email: string; fullName: string; admin: boolean; active: boolean }) =>
+    request<AdminMemberDetail>(`/api/admin/members/${id}`, { method: "PUT", body: JSON.stringify(body) }),
   matches: (params?: { source?: string; sector?: string }) => {
     const query = new URLSearchParams();
     if (params?.source) query.set("source", params.source);

@@ -32,11 +32,12 @@ public class AuthService {
     private final CurrentUser currentUser;
     private final EmailVerificationService verification;
     private final PasswordEncoder passwordEncoder;
+    private final LoginLogService loginLog;
     private final SecurityContextRepository securityContextRepository = new HttpSessionSecurityContextRepository();
 
     public AuthService(UserAccountRepository users, ProfileRepository profiles, PasswordEncoder passwords,
                        AuthenticationManager authenticationManager, CurrentUser currentUser,
-                       EmailVerificationService verification) {
+                       EmailVerificationService verification, LoginLogService loginLog) {
         this.users = users;
         this.profiles = profiles;
         this.passwords = passwords;
@@ -44,6 +45,7 @@ public class AuthService {
         this.currentUser = currentUser;
         this.verification = verification;
         this.passwordEncoder = passwords;
+        this.loginLog = loginLog;
     }
 
     @Transactional
@@ -76,7 +78,13 @@ public class AuthService {
             if (existing != null && !existing.isEmailVerified()) {
                 throw new IllegalArgumentException("E-posta veya şifre hatalı.");
             }
+            if (existing != null && !existing.isActive()) {
+                SecurityContextHolder.clearContext();
+                throw new InactiveAccountException();
+            }
             establishSession(authentication, request, response);
+        } catch (InactiveAccountException ex) {
+            throw new IllegalArgumentException("Bu hesap durdurulmuş.");
         } catch (RuntimeException ex) {
             throw new IllegalArgumentException("E-posta veya şifre hatalı.");
         }
@@ -100,6 +108,9 @@ public class AuthService {
             account.setEmail(normalized);
             account.setGoogleSubject(subject);
             account.setEmailVerified(true);
+        }
+        if (account.getId() != null && !account.isActive()) {
+            throw new IllegalArgumentException("Bu hesap durdurulmuş.");
         }
         if (Boolean.TRUE.equals(request.getSession(true).getAttribute("LEGAL_CONSENT"))) {
             acceptLegal(account);
@@ -174,6 +185,9 @@ public class AuthService {
         request.changeSessionId();
         UserAccount account = users.findByEmail(authentication.getName()).orElse(null);
         request.getSession().setAttribute(SessionEpochFilter.SESSION_EPOCH, account == null ? 0 : account.getSessionEpoch());
+        if (account != null) {
+            loginLog.recordLogin(account, request.getSession().getId());
+        }
         SecurityContext context = SecurityContextHolder.createEmptyContext();
         context.setAuthentication(authentication);
         SecurityContextHolder.setContext(context);
@@ -200,5 +214,8 @@ public class AuthService {
         if (!letter || !digit) {
             throw new IllegalArgumentException("Şifre en az bir harf ve bir rakam içermeli.");
         }
+    }
+
+    private static final class InactiveAccountException extends RuntimeException {
     }
 }

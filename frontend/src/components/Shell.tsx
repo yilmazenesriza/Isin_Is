@@ -36,6 +36,7 @@ export function Shell() {
             <>
               <NavLink to="/hesap">Hesap</NavLink>
               {user.admin && <NavLink to="/yonetim">Yönetim</NavLink>}
+              {user.admin && <NavLink to="/yonetim/uyeler">Üyeler</NavLink>}
               <span>{user.email}</span>
               <button
                 className="ghost"

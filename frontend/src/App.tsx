@@ -23,6 +23,7 @@ import { SeoManager } from "./components/SeoManager";
 import { AccountPage } from "./pages/AccountPage";
 import { PaymentDonePage, PaymentFailPage, PaymentPage } from "./pages/PaymentPage";
 import { AdminPage } from "./pages/AdminPage";
+import { MembersPage } from "./pages/MembersPage";
 import { ConsentPage } from "./pages/ConsentPage";
 import { LegalPage } from "./pages/LegalPage";
 import { aboutDoc, cookieDoc, deletionDoc, deliveryRefundDoc, distanceSalesDoc, kvkkDoc, privacyDoc, termsDoc } from "./legal";
@@ -65,6 +66,7 @@ export function App() {
           <Route path="odeme/tamam" element={<MembershipGate><PaymentDonePage /></MembershipGate>} />
           <Route path="odeme/hata" element={<MembershipGate><PaymentFailPage /></MembershipGate>} />
           <Route path="yonetim" element={<MembershipGate><AdminPage /></MembershipGate>} />
+          <Route path="yonetim/uyeler" element={<MembershipGate><MembersPage /></MembershipGate>} />
           <Route path="kvkk" element={<LegalPage doc={kvkkDoc} />} />
           <Route path="gizlilik" element={<LegalPage doc={privacyDoc} />} />
           <Route path="kosullar" element={<LegalPage doc={termsDoc} />} />

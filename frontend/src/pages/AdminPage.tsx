@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Navigate } from "react-router-dom";
 import { api } from "../api";
 import { useAuth } from "../auth";
+import { AdminNav } from "../components/AdminNav";
 
 export function AdminPage() {
   const { user, loading } = useAuth();
@@ -67,6 +68,7 @@ export function AdminPage() {
           <p className="lede">Admin dışındaki üyeler bu süre dolmadan yeniden tarama başlatamaz. 0 yazarsan bekleme kalkar.</p>
         </div>
       </header>
+      <AdminNav />
       {message && <p className="banner ok">{message}</p>}
       {error && <p className="banner">{error}</p>}
       <form className="panel" onSubmit={onSubmit}>

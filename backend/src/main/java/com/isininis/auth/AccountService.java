@@ -3,6 +3,7 @@ package com.isininis.auth;
 import com.isininis.domain.JobMatch;
 import com.isininis.domain.Profile;
 import com.isininis.domain.UserAccount;
+import com.isininis.domain.UserLoginEvent;
 import com.isininis.repo.JobMatchRepository;
 import com.isininis.repo.EmailVerificationTokenRepository;
 import com.isininis.repo.PasswordResetTokenRepository;
@@ -10,6 +11,7 @@ import com.isininis.repo.PaymentOrderRepository;
 import com.isininis.repo.ProfileRepository;
 import com.isininis.repo.QueryRunRepository;
 import com.isininis.repo.UserAccountRepository;
+import com.isininis.repo.UserLoginEventRepository;
 import com.isininis.web.ApiResponses;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -31,13 +33,14 @@ public class AccountService {
     private final PasswordResetTokenRepository resets;
     private final EmailVerificationTokenRepository verifications;
     private final PaymentOrderRepository payments;
+    private final UserLoginEventRepository loginEvents;
     private final AuthService auth;
     private final PasswordEncoder passwords;
 
     public AccountService(CurrentUser currentUser, UserAccountRepository users, ProfileRepository profiles,
                           JobMatchRepository matches, QueryRunRepository runs, PasswordResetTokenRepository resets,
                           EmailVerificationTokenRepository verifications, PaymentOrderRepository payments,
-                          AuthService auth, PasswordEncoder passwords) {
+                          UserLoginEventRepository loginEvents, AuthService auth, PasswordEncoder passwords) {
         this.currentUser = currentUser;
         this.users = users;
         this.profiles = profiles;
@@ -46,6 +49,7 @@ public class AccountService {
         this.resets = resets;
         this.verifications = verifications;
         this.payments = payments;
+        this.loginEvents = loginEvents;
         this.auth = auth;
         this.passwords = passwords;
     }
@@ -67,6 +71,17 @@ public class AccountService {
         body.put("deadlineAlertsEnabled", user.isDeadlineAlertsEnabled());
         body.put("lastMatchAlertAt", user.getLastMatchAlertAt());
         body.put("lastDeadlineAlertAt", user.getLastDeadlineAlertAt());
+        body.put("active", user.isActive());
+        body.put("lastLoginAt", user.getLastLoginAt());
+        body.put("lastLogoutAt", user.getLastLogoutAt());
+        List<Map<String, Object>> loginRows = new ArrayList<>();
+        for (UserLoginEvent event : loginEvents.findRecent(user.getId(), org.springframework.data.domain.PageRequest.of(0, 100))) {
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("loginAt", event.getLoginAt());
+            row.put("logoutAt", event.getLogoutAt());
+            loginRows.add(row);
+        }
+        body.put("logins", loginRows);
         Profile profile = profiles.findByUserId(user.getId()).orElse(null);
         body.put("profile", profile == null ? null : ApiResponses.ProfileResponse.from(profile));
         List<Map<String, Object>> matchRows = new ArrayList<>();
@@ -100,6 +115,7 @@ public class AccountService {
         resets.deleteByUserId(user.getId());
         verifications.deleteByUserId(user.getId());
         payments.deleteByUserId(user.getId());
+        loginEvents.deleteByUserId(user.getId());
         users.delete(user);
         auth.logout(request);
     }
