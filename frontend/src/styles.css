@@ -161,6 +161,13 @@ main { padding: 32px 28px 48px; flex: 1; }
   gap: 24px;
   margin-bottom: 22px;
 }
+.mast-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+  align-items: center;
+}
 .eyebrow {
   margin: 0 0 8px;
   letter-spacing: 0.08em;
@@ -563,9 +570,6 @@ textarea { resize: vertical; }
   margin-bottom: 6px;
   padding: 0;
 }
-.after-scan { margin: 0 0 18px; }
-.after-scan .scan,
-.after-scan .scan:hover { color: var(--yellow-ink); }
 .back { display: inline-block; margin-bottom: 12px; text-decoration: none; }
 .license-box {
   border: 1px solid #333;
@@ -602,7 +606,8 @@ textarea { resize: vertical; }
   .foot { padding: 16px; }
   h1 { font-size: 32px; }
   .mast, .grid, .facts, .stats, .reasons.full li, .card { display: block; }
-  .mast .scan, .mast a.scan, .after-scan .scan, .start-panel .scan {
+  .mast-actions { width: 100%; }
+  .mast .scan, .mast a.scan, .start-panel .scan {
     display: inline-block;
     width: 100%;
     text-align: center;

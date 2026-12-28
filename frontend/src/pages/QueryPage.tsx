@@ -184,15 +184,29 @@ export function QueryPage() {
                 : ""}
           </p>
         </div>
-        {guestUsed
-          ? <Link className="scan" to={registerPath("/sorgula")}>Üye ol</Link>
-          : (
-            <button className="scan" type="button" onClick={scan} disabled={running || !checked}>
-              {running ? "Taranıyor…" : "Sorgula"}
-            </button>
-          )}
+        <div className="mast-actions">
+          {guestUsed
+            ? <Link className="scan" to={registerPath("/sorgula")}>Üye ol</Link>
+            : (
+              <button className="scan" type="button" onClick={scan} disabled={running || !checked}>
+                {running ? "Taranıyor…" : "Sorgula"}
+              </button>
+            )}
+          {query && query.status !== "RUNNING"
+            ? <Link className="scan" to="/ilanlar">Eşleşen ilanları aç</Link>
+            : (
+              <button className="scan" type="button" onClick={() => setHint("query-first")}>
+                Eşleşen ilanları aç
+              </button>
+            )}
+        </div>
       </header>
 
+      {hint === "query-first" && (
+        <Notice title="Önce sorgulama yapınız">
+          Eşleşen ilanları görmek için önce Sorgula düğmesine bas.
+        </Notice>
+      )}
       {hint === "profile" && (
         <Notice title="Önce profilini doldurmalısın" actionTo="/profil" actionLabel="Profili doldur">
           Şehir, bölüm, meslek, yetenek veya anahtar kelime kaydetmen yeterli. Sonra ilanları tarayabilirsin.
@@ -290,9 +304,6 @@ export function QueryPage() {
             <div><b>{query.sources.reduce((sum, source) => sum + source.fetched, 0)}</b><span>Okunan ilan</span></div>
             <div><b>{query.sources.filter((source) => source.status === "TAMAM").length}</b><span>Ulaşılabilen kaynak</span></div>
           </section>
-          <p className="after-scan">
-            <Link className="scan" to="/ilanlar">Eşleşen ilanları aç</Link>
-          </p>
           <section className="sources">
             {query.sources.map((source) => (
               <article key={source.source} className={source.status === "HATA" ? "bad" : ""}>
