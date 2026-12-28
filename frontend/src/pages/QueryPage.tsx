@@ -290,6 +290,9 @@ export function QueryPage() {
             <div><b>{query.sources.reduce((sum, source) => sum + source.fetched, 0)}</b><span>Okunan ilan</span></div>
             <div><b>{query.sources.filter((source) => source.status === "TAMAM").length}</b><span>Ulaşılabilen kaynak</span></div>
           </section>
+          <p className="after-scan">
+            <Link className="scan" to="/ilanlar">Eşleşen ilanları aç</Link>
+          </p>
           <section className="sources">
             {query.sources.map((source) => (
               <article key={source.source} className={source.status === "HATA" ? "bad" : ""}>
@@ -302,9 +305,6 @@ export function QueryPage() {
               </article>
             ))}
           </section>
-          <p className="after-scan">
-            <Link to="/ilanlar">Eşleşen ilanları aç</Link>
-          </p>
         </>
       )}
     </div>
