@@ -36,6 +36,9 @@ public class QueryRun {
     @Column(length = 8)
     private String publishedWindow = "";
 
+    @Column(length = 40)
+    private String workplaceModes = "";
+
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(columnDefinition = "jsonb")
     private List<SourceReport> sources = new ArrayList<>();
@@ -57,4 +60,6 @@ public class QueryRun {
     public void setSources(List<SourceReport> sources) { this.sources = sources; }
     public String getPublishedWindow() { return publishedWindow; }
     public void setPublishedWindow(String publishedWindow) { this.publishedWindow = publishedWindow; }
+    public String getWorkplaceModes() { return workplaceModes == null ? "" : workplaceModes; }
+    public void setWorkplaceModes(String workplaceModes) { this.workplaceModes = workplaceModes; }
 }

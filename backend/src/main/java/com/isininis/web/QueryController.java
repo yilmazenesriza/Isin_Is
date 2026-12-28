@@ -26,11 +26,12 @@ public class QueryController {
     public ApiResponses.QueryResponse run(@RequestBody(required = false) QueryRequest request) {
         return ApiResponses.QueryResponse.from(queries.execute(
                 request == null ? null : request.sources(),
-                request == null ? null : request.publishedWindow()
+                request == null ? null : request.publishedWindow(),
+                request == null ? null : request.workplaceModes()
         ));
     }
 
-    public record QueryRequest(List<String> sources, String publishedWindow) {
+    public record QueryRequest(List<String> sources, String publishedWindow, List<String> workplaceModes) {
     }
 
     @GetMapping("/latest")

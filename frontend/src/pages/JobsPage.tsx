@@ -3,6 +3,7 @@ import { api } from "../api";
 import { JobCard } from "../components/JobCard";
 import { isExpired, PUBLISHED_OPTIONS, publishedWithin, type PublishedWindow } from "../days";
 import { SOURCE_LABEL, type JobSource, type Match, type Sector } from "../types";
+import { ALL_WORKPLACES, classifyWorkplace, parseWorkplaceModes, WORKPLACE_OPTIONS, type WorkplaceMode } from "../workplace";
 
 const sources: Array<JobSource | ""> = [
   "", "KAMUILAN", "KARIYER_KAPISI", "RESMI_GAZETE", "CSB_YEREL", "ILAN_GOV", "ISKUR", "TUBITAK", "LINKEDIN", "KARIYER_NET"
@@ -18,10 +19,23 @@ export function JobsPage() {
   const [source, setSource] = useState<JobSource | "">("");
   const [city, setCity] = useState("");
   const [published, setPublished] = useState<PublishedWindow>("");
+  const [workplaces, setWorkplaces] = useState<WorkplaceMode[]>(ALL_WORKPLACES);
   const [query, setQuery] = useState("");
   const [matches, setMatches] = useState<Match[]>([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+    api.latestQuery().then((latest) => {
+      if (!cancelled && latest) {
+        setWorkplaces(parseWorkplaceModes(latest.workplaceModes));
+      }
+    }).catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -41,6 +55,12 @@ export function JobsPage() {
       cancelled = true;
     };
   }, [sector, source]);
+
+  function toggleWorkplace(mode: WorkplaceMode) {
+    setWorkplaces((current) => current.includes(mode)
+      ? current.filter((item) => item !== mode)
+      : [...current, mode]);
+  }
 
   const cities = useMemo(() => {
     const names = new Set<string>();
@@ -66,6 +86,7 @@ export function JobsPage() {
     return matches
       .filter((match) => !isExpired(match.job.deadline))
       .filter((match) => publishedWithin(match.job.publishedAt, published))
+      .filter((match) => workplaces.includes(classifyWorkplace(match.job)))
       .filter((match) => {
         if (!city) return true;
         if (city === "İstanbul (tümü)") return isIstanbulCity(match.job.city);
@@ -83,7 +104,7 @@ export function JobsPage() {
         const right = b.job.deadline ?? "9999-99-99";
         return left.localeCompare(right) || b.score - a.score;
       });
-  }, [matches, city, query, published]);
+  }, [matches, city, query, published, workplaces]);
 
   return (
     <div className="page wide">
@@ -130,6 +151,21 @@ export function JobsPage() {
             ))}
           </select>
         </label>
+        <fieldset className="workplace-filter">
+          <legend>Çalışma düzeni</legend>
+          <div className="license-row">
+            {WORKPLACE_OPTIONS.map((option) => (
+              <label key={option.value} className="check">
+                <input
+                  type="checkbox"
+                  checked={workplaces.includes(option.value)}
+                  onChange={() => toggleWorkplace(option.value)}
+                />
+                {option.label}
+              </label>
+            ))}
+          </div>
+        </fieldset>
       </div>
       {error && <p className="banner">{error}</p>}
       <section className="stack" aria-busy={loading}>

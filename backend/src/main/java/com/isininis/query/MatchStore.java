@@ -74,11 +74,17 @@ public class MatchStore {
 
     @Transactional
     public SaveResult save(Long profileId, QueryRun run, List<FetchedJob> jobs) {
-        return save(profileId, run, jobs, run == null ? "" : run.getPublishedWindow());
+        return save(profileId, run, jobs, run == null ? "" : run.getPublishedWindow(),
+                run == null ? "" : run.getWorkplaceModes());
     }
 
     @Transactional
     public SaveResult save(Long profileId, QueryRun run, List<FetchedJob> jobs, String publishedWindow) {
+        return save(profileId, run, jobs, publishedWindow, run == null ? "" : run.getWorkplaceModes());
+    }
+
+    @Transactional
+    public SaveResult save(Long profileId, QueryRun run, List<FetchedJob> jobs, String publishedWindow, String workplaceModes) {
         Profile profile = profiles.findById(profileId).orElseThrow();
         Map<String, FetchedJob> unique = new LinkedHashMap<>();
         for (FetchedJob job : jobs) {
@@ -116,6 +122,9 @@ public class MatchStore {
                 continue;
             }
             if (!PublishedWindows.includes(posting.getPublishedAt(), publishedWindow)) {
+                continue;
+            }
+            if (!WorkplaceModes.includes(posting.getTitle(), posting.getCity(), posting.getSummary(), workplaceModes)) {
                 continue;
             }
             if (!Cities.allowed(profile.getPreferredCities(), posting.getCity(), postingText(posting))) {

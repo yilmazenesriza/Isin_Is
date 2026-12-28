@@ -91,13 +91,14 @@ public class QueryService {
             runningProfiles.remove(profileId);
             throw ex;
         }
-        finish(run.getId(), profileId, EnumSet.allOf(Enums.JobSource.class), "");
+        finish(run.getId(), profileId, EnumSet.allOf(Enums.JobSource.class), "", "");
         return runs.findById(run.getId()).orElse(run);
     }
 
-    public QueryRun execute(List<String> requestedSources, String requestedWindow) {
+    public QueryRun execute(List<String> requestedSources, String requestedWindow, List<String> requestedModes) {
         Set<Enums.JobSource> selected = selectedSources(requestedSources);
         String publishedWindow = PublishedWindows.normalize(requestedWindow);
+        String workplaceModes = WorkplaceModes.normalize(requestedModes);
         Profile profile = profiles.requireReady();
         settings.assertAllowed(currentUser.require(), profile.getId());
         failIfStale(profile.getId());
@@ -112,6 +113,7 @@ public class QueryService {
         run.setProfileId(profile.getId());
         run.setStatus(Enums.QueryStatus.RUNNING);
         run.setPublishedWindow(publishedWindow);
+        run.setWorkplaceModes(workplaceModes);
         try {
             run = runs.save(run);
         } catch (RuntimeException ex) {
@@ -121,11 +123,11 @@ public class QueryService {
         }
         Long runId = run.getId();
         Long profileId = profile.getId();
-        workers.submit(() -> finish(runId, profileId, selected, publishedWindow));
+        workers.submit(() -> finish(runId, profileId, selected, publishedWindow, workplaceModes));
         return run;
     }
 
-    private void finish(Long runId, Long profileId, Set<Enums.JobSource> selected, String publishedWindow) {
+    private void finish(Long runId, Long profileId, Set<Enums.JobSource> selected, String publishedWindow, String workplaceModes) {
         ExecutorService pool = null;
         try {
             QueryRun run = runs.findById(runId).orElseThrow();
@@ -159,7 +161,7 @@ public class QueryService {
                 batches.put(source.kind(), batch);
                 jobs.addAll(batch.jobs());
             }
-            MatchStore.SaveResult saved = store.save(profile.getId(), run, jobs, publishedWindow);
+            MatchStore.SaveResult saved = store.save(profile.getId(), run, jobs, publishedWindow, workplaceModes);
             for (ListingSource source : sources) {
                 if (reports.stream().anyMatch(report -> report.getSource() == source.kind())) {
                     continue;

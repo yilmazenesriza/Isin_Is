@@ -2,6 +2,7 @@ export type Gender = "BELIRTILMEDI" | "KADIN" | "ERKEK";
 export type EducationLevel = "LISE" | "ONLISANS" | "LISANS" | "YUKSEK_LISANS" | "DOKTORA";
 export type Target = "KAMU" | "OZEL" | "HER_IKISI";
 export type Sector = "KAMU" | "OZEL";
+export type WorkplaceMode = "ONSITE" | "REMOTE" | "HYBRID";
 export type JobSource =
   | "KAMUILAN"
   | "KARIYER_KAPISI"
@@ -61,6 +62,7 @@ export interface Job {
   summary: string;
   sector: Sector;
   municipality: boolean;
+  workplaceMode?: WorkplaceMode;
 }
 
 export interface SourceLink {
@@ -98,6 +100,7 @@ export interface QueryRun {
   totalMatchCount: number;
   sources: SourceReport[];
   publishedWindow?: string;
+  workplaceModes?: string;
 }
 
 export const SOURCE_LABEL: Record<JobSource, string> = {

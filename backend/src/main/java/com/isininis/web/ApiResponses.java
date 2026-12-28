@@ -7,6 +7,7 @@ import com.isininis.domain.MatchReason;
 import com.isininis.domain.Profile;
 import com.isininis.domain.QueryRun;
 import com.isininis.domain.SourceReport;
+import com.isininis.query.WorkplaceModes;
 import com.isininis.text.SafeUrls;
 
 import java.time.Instant;
@@ -104,12 +105,14 @@ public final class ApiResponses {
             LocalDate deadline,
             String summary,
             Enums.Sector sector,
-            boolean municipality
+            boolean municipality,
+            String workplaceMode
     ) {
         static JobResponse from(JobPosting job) {
             return new JobResponse(job.getId(), job.getSource(), job.getTitle(), job.getOrganization(),
                     job.getCity(), SafeUrls.httpsOnly(job.getUrl()), job.getPublishedAt(), job.getDeadline(), job.getSummary(),
-                    job.getSector(), job.isMunicipality());
+                    job.getSector(), job.isMunicipality(),
+                    WorkplaceModes.classify(job.getTitle(), job.getCity(), job.getSummary()));
         }
     }
 
@@ -165,7 +168,8 @@ public final class ApiResponses {
             int newMatchCount,
             int totalMatchCount,
             List<SourceReport> sources,
-            String publishedWindow
+            String publishedWindow,
+            String workplaceModes
     ) {
         public static QueryResponse from(QueryRun run) {
             if (run == null) {
@@ -174,7 +178,8 @@ public final class ApiResponses {
             return new QueryResponse(run.getId(), run.getStartedAt(), run.getFinishedAt(), run.getStatus(),
                     run.getNewMatchCount(), run.getTotalMatchCount(),
                     run.getSources() == null ? List.of() : run.getSources(),
-                    run.getPublishedWindow() == null ? "" : run.getPublishedWindow());
+                    run.getPublishedWindow() == null ? "" : run.getPublishedWindow(),
+                    run.getWorkplaceModes() == null ? "" : run.getWorkplaceModes());
         }
     }
 }

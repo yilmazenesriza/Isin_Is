@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { daysLeft } from "../days";
 import { openUrl } from "../links";
 import { SOURCE_LABEL, type Match, type Reason, type SourceLink } from "../types";
+import { classifyWorkplace, workplaceLabel } from "../workplace";
 
 function previewReasons(reasons: Reason[]): Reason[] {
   const preferred = ["BOLUM", "MESLEK", "KPSS", "EGITIM", "YETENEK", "ENGELLI"];
@@ -56,6 +57,7 @@ export function JobCard({ match }: { match: Match }) {
           )}
           {match.job.municipality && <span className="pill">Belediye</span>}
           {match.job.city && <span className="quiet">{match.job.city}</span>}
+          <span className="quiet">{workplaceLabel(classifyWorkplace(match.job))}</span>
           {left && <span className={left === "Süresi geçti" ? "quiet late" : "quiet"}>{left}</span>}
         </div>
         <h3>

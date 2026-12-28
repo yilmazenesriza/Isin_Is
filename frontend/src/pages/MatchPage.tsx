@@ -6,6 +6,7 @@ import { EvaluationPanel } from "../components/EvaluationPanel";
 import { daysLeft } from "../days";
 import { openUrl } from "../links";
 import { SOURCE_LABEL, type Match, type SourceLink } from "../types";
+import { classifyWorkplace, workplaceLabel } from "../workplace";
 
 function format(date: string | null) {
   if (!date) return "—";
@@ -56,6 +57,7 @@ export function MatchPage() {
       </header>
       <dl className="facts">
         <div><dt>Şehir</dt><dd>{match.job.city || "Belirtilmemiş"}</dd></div>
+        <div><dt>Çalışma düzeni</dt><dd>{workplaceLabel(classifyWorkplace(match.job))}</dd></div>
         <div><dt>Yayın</dt><dd>{format(match.job.publishedAt)}</dd></div>
         <div><dt>Son başvuru</dt><dd>{format(match.job.deadline)}</dd></div>
         <div><dt>Kalan süre</dt><dd>{daysLeft(match.job.deadline) || "Tarih yok"}</dd></div>

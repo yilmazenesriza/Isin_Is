@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { api, type QueryLimit } from "../api";
 import { PUBLISHED_OPTIONS, publishedLabel, queryWhen, type PublishedWindow } from "../days";
 import { SOURCE_LABEL, type JobSource, type Profile, type QueryRun } from "../types";
+import { ALL_WORKPLACES, parseWorkplaceModes, WORKPLACE_OPTIONS, workplaceSummary, type WorkplaceMode } from "../workplace";
 
 const ALL_SOURCES: JobSource[] = [
   "KAMUILAN", "KARIYER_KAPISI", "RESMI_GAZETE", "CSB_YEREL", "ILAN_GOV", "ISKUR", "TUBITAK", "LINKEDIN", "KARIYER_NET"
@@ -40,6 +41,7 @@ export function QueryPage() {
   const [checked, setChecked] = useState(false);
   const [picked, setPicked] = useState<JobSource[]>(ALL_SOURCES);
   const [published, setPublished] = useState<PublishedWindow>("");
+  const [workplaces, setWorkplaces] = useState<WorkplaceMode[]>(ALL_WORKPLACES);
   const watching = useRef(false);
   const alive = useRef(true);
 
@@ -55,6 +57,9 @@ export function QueryPage() {
           || nextQuery?.publishedWindow === "30d" || nextQuery?.publishedWindow === "90d"
           || nextQuery?.publishedWindow === "180d" || nextQuery?.publishedWindow === "365d") {
           setPublished(nextQuery.publishedWindow);
+        }
+        if (nextQuery) {
+          setWorkplaces(parseWorkplaceModes(nextQuery.workplaceModes));
         }
         if (nextQuery?.status === "RUNNING") {
           setRunning(true);
@@ -105,7 +110,7 @@ export function QueryPage() {
     setRunning(true);
     setError("");
     try {
-      const started = await api.query(picked, published);
+      const started = await api.query(picked, published, workplaces);
       setQuery(started);
       if (started.status === "RUNNING") {
         await watch();
@@ -133,6 +138,12 @@ export function QueryPage() {
       : [...current, source]);
   }
 
+  function toggleWorkplace(mode: WorkplaceMode) {
+    setWorkplaces((current) => current.includes(mode)
+      ? current.filter((item) => item !== mode)
+      : [...current, mode]);
+  }
+
   return (
     <div className="page">
       <header className="mast">
@@ -149,13 +160,12 @@ export function QueryPage() {
               : ""}
           </p>
         </div>
-        <button className="scan" type="button" onClick={scan} disabled={running || !profile?.ready || waiting || picked.length === 0}>
+        <button className="scan" type="button" onClick={scan} disabled={running || !profile?.ready || waiting || picked.length === 0 || workplaces.length === 0}>
           {running ? "Taranıyor…" : waiting ? "Bekle" : "Sorgula"}
         </button>
       </header>
 
       <section className="panel source-pick">
-        <h2>Kaynaklar</h2>
         <label className="query-window">
           Yayın tarihi
           <select
@@ -168,6 +178,21 @@ export function QueryPage() {
             ))}
           </select>
         </label>
+        <p className="quiet pick-title">Çalışma düzeni</p>
+        <div className="license-row workplace-row">
+          {WORKPLACE_OPTIONS.map((option) => (
+            <label key={option.value} className="check">
+              <input
+                type="checkbox"
+                checked={workplaces.includes(option.value)}
+                disabled={running}
+                onChange={() => toggleWorkplace(option.value)}
+              />
+              {option.label}
+            </label>
+          ))}
+        </div>
+        <p className="quiet pick-title">Kaynaklar</p>
         <label className="check">
           <input type="checkbox" checked={allSelected} onChange={toggleAll} />
           Tümünü seç
@@ -190,7 +215,7 @@ export function QueryPage() {
       {checked && (
         <p className="quiet last-query">
           {query
-            ? `Son sorgulama: ${queryWhen(query.finishedAt ?? query.startedAt)} · ${publishedLabel(query.publishedWindow)}`
+            ? `Son sorgulama: ${queryWhen(query.finishedAt ?? query.startedAt)} · ${publishedLabel(query.publishedWindow)} · ${workplaceSummary(query.workplaceModes)}`
             : "Henüz sorgulama yapılmadı."}
         </p>
       )}

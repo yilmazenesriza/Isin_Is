@@ -493,9 +493,22 @@ textarea { resize: vertical; }
 .out { display: inline-block; margin-top: 18px; }
 .last-query { margin: 0 0 16px; }
 .source-pick { margin-bottom: 16px; }
-.source-pick h2 { margin-bottom: 10px; }
 .source-pick .check { margin-bottom: 8px; }
 .query-window { max-width: 240px; margin-bottom: 14px; }
+.pick-title { margin: 0 0 8px; }
+.workplace-row { margin-bottom: 14px; }
+.workplace-filter {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 240px;
+}
+.workplace-filter legend {
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 6px;
+  padding: 0;
+}
 .after-scan { margin-top: 8px; }
 .after-scan a { color: var(--yellow); font-weight: 600; }
 .back { display: inline-block; margin-bottom: 12px; text-decoration: none; }
