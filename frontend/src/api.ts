@@ -69,6 +69,18 @@ export interface NotificationView {
   lastDeadlineAlertAt: string | null;
 }
 
+export interface CvAnalysis {
+  summary: string;
+  strengths: string[];
+  gaps: string[];
+  readability: string;
+  suggestions: string[];
+  occupation: string;
+  department: string;
+  city: string;
+  skills: string[];
+}
+
 export interface DigestView {
   enabled: boolean;
   hour: number;
@@ -207,5 +219,27 @@ export const api = {
     const suffix = query.toString() ? `?${query}` : "";
     return request<Match[]>(`/api/matches${suffix}`);
   },
-  match: (id: string) => request<Match>(`/api/matches/${id}`)
+  match: (id: string) => request<Match>(`/api/matches/${id}`),
+  cvAnalysisStatus: () => request<{ ready: boolean }>("/api/cv-analysis"),
+  analyzeCv: async (text: string, file: File | null, targetJob: string) => {
+    await ensureCsrf();
+    const body = new FormData();
+    if (file) body.set("file", file);
+    else body.set("text", text);
+    if (targetJob.trim()) body.set("targetJob", targetJob.trim());
+    const response = await fetch("/api/cv-analysis", {
+      method: "POST",
+      credentials: "include",
+      headers: { "X-XSRF-TOKEN": csrfToken() },
+      body
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (response.status === 401) {
+      throw new Error(payload.message || "Giriş yapman gerekiyor.");
+    }
+    if (!response.ok) {
+      throw new Error(payload.message || "CV analizi tamamlanamadı.");
+    }
+    return payload as CvAnalysis;
+  }
 };

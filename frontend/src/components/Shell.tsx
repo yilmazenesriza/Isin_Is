@@ -25,6 +25,7 @@ export function Shell() {
           <NavLink to="/profil">Profil</NavLink>
           <NavLink to="/sorgula">Sorgulama</NavLink>
           <NavLink to="/ilanlar">Eşleşen ilanlar</NavLink>
+          <NavLink to="/cv-analizi">CV Analizi</NavLink>
           {user
             ? <a href={workflowEnterUrl("/")}>Kişisel Çalışma ve İş Takibi</a>
             : <NavLink to="/calisma">Kişisel Çalışma ve İş Takibi</NavLink>}

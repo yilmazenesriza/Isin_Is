@@ -9,8 +9,8 @@ export function BlogIndexPage() {
           <p className="eyebrow">Yazılar</p>
           <h1>İş ararken ilanı profilinle karşılaştır</h1>
           <p className="lede">
-            Bu yazılar iş arayanlar içindir. İlan şartını okumayı, kamu ve özel kaynakları ayırmayı
-            ve başvuruyu kaynağın sayfasından yapmayı anlatır.
+            Bu yazılar iş arayanlar içindir. İlan şartını, son başvuru tarihini, kamu ve özel kaynakları
+            ve sahte duyuruları başvurmadan önce nasıl okuyacağını anlatır.
           </p>
         </div>
       </header>

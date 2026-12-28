@@ -45,6 +45,12 @@ function gateCopy(pathname: string) {
       lede: "Ücretli plan hesabına bağlanır. Üye olduktan sonra ödemeye devam edebilirsin."
     };
   }
+  if (pathname === "/cv-analizi") {
+    return {
+      title: "CV analizi için üye ol",
+      lede: "CV metni analiz için Google Gemini’ye gider, saklanmaz ve işverene gönderilmez. Üyelik ücretsizdir."
+    };
+  }
   if (pathname.startsWith("/yonetim")) {
     return {
       title: "Yönetim için giriş yap",

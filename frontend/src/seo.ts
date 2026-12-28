@@ -24,6 +24,10 @@ const PAGE_SEO: Record<string, Omit<SeoFields, "path">> = {
     title: "Giriş Yap | İşin İş",
     description: "Hesabına gir, profilinle eşleşen kamu ve özel iş ilanlarını gör."
   },
+  "/cv-analizi": {
+    title: "Yapay Zeka CV Analizi | İşin İş",
+    description: "CV’ni PDF veya metin olarak incele. Analiz saklanmaz, işverene gönderilmez."
+  },
   "/iletisim": {
     title: "Bize Ulaşın | İşin İş",
     description: "Soru, öneri veya bir sorun için yaz. E-posta: isinis@isinis.com.tr."

@@ -30,6 +30,10 @@ spring:
   jackson:
     serialization:
       write-dates-as-timestamps: false
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 3MB
   mail:
     host: ${MAIL_HOST:srvm06.trwww.com}
     port: ${MAIL_PORT:465}
@@ -55,6 +59,9 @@ isinis:
     merchant-key: ${PAYTR_MERCHANT_KEY:}
     merchant-salt: ${PAYTR_MERCHANT_SALT:}
     test-mode: ${PAYTR_TEST_MODE:true}
+  gemini:
+    api-key: ${GEMINI_API_KEY:}
+    model: ${GEMINI_MODEL:gemini-3.5-flash-lite}
   catalog:
     delay-ms: 3600000
     initial-delay-ms: 90000

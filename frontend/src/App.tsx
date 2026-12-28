@@ -14,6 +14,7 @@ import { ResetPasswordPage } from "./pages/ResetPasswordPage";
 import { VerifyEmailPage } from "./pages/VerifyEmailPage";
 import { SsoContinuePage } from "./pages/SsoContinuePage";
 import { ContactPage } from "./pages/ContactPage";
+import { CvAnalysisPage } from "./pages/CvAnalysisPage";
 import { WelcomePage } from "./pages/WelcomePage";
 import { BlogIndexPage } from "./pages/BlogIndexPage";
 import { BlogPostPage } from "./pages/BlogPostPage";
@@ -55,6 +56,7 @@ export function App() {
           <Route path="sorgula" element={<QueryPage />} />
           <Route path="ilanlar" element={<JobsPage />} />
           <Route path="ilanlar/:id" element={<MatchPage />} />
+          <Route path="cv-analizi" element={<MembershipGate><CvAnalysisPage /></MembershipGate>} />
           <Route path="calisma" element={<MembershipGate><WorkflowPage /></MembershipGate>} />
           <Route path="workflow" element={<Navigate to="/calisma" replace />} />
           <Route path="iletisim" element={<ContactPage />} />

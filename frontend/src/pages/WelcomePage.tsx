@@ -45,6 +45,16 @@ export function WelcomePage() {
       </section>
 
       <section className="guide">
+        <h2>İlanı okumadan önce</h2>
+        <div className="panel">
+          <h3>Şartı başlıktan değil metinden oku</h3>
+          <p>KPSS puan türü, ehliyet sınıfı, deneyim yılı ve çalışma düzeni çoğu zaman ilan gövdesinde durur. <Link to="/yazilar/kpss-ehliyet-deneyim-ilan-sarti">İlan şartını önce oku</Link> yazısı bu satırları tek tek anlatır.</p>
+          <h3>Aynı ilanı bir kez gör, başvuruyu kaynakta yap</h3>
+          <p>Aynı pozisyon birden fazla sitede çıkabilir. Karşılaştırmadan sonra son başvuru tarihini ve belge listesini kaynağın sayfasında kontrol et. Diğer yazılar <Link to="/yazilar">Yazılar</Link> sayfasındadır.</p>
+        </div>
+      </section>
+
+      <section className="guide">
         <h2>Üyelik ücretsiz, CV istenmez</h2>
         <div className="panel">
           <h3>Kayıt olmadan bir kez sorgulayabilirsin</h3>

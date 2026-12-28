@@ -1,4 +1,4 @@
-export const LEGAL_UPDATED = "25 Aralık 2026";
+export const LEGAL_UPDATED = "28 Aralık 2026";
 export const CONTACT_EMAIL = "isinis@isinis.com.tr";
 export const SITE_NAME = "İşin İş";
 export const SITE_DOMAIN = "isinis.com.tr";
@@ -42,7 +42,8 @@ export const kvkkDoc: LegalDoc = {
         "Eşleştirme: profiline göre üretilen ilan eşleşmeleri, puan, uygunluk sonucu ve gerekçeler; sorgulama zamanı ve kaynak tarama özeti. Üye günlük ilan mailini işaretlediyse seçtiği saatte, kaydettiği yayın tarihi, çalışma düzeni ve kaynaklara göre günlük sorgulama da çalışır. Son sorgulamadan bu yana yeni ilan varsa veya son başvurusu yaklaşan ilan bulunursa e-posta gider.",
         "İletişim ve destek: bize ulaşın formundaki ad, e-posta ve mesaj. Form içeriği uygulama veritabanına yazılmaz. Aynı isinis.com.tr posta hizmeti üzerinden isinis@isinis.com.tr kutusuna e-posta olarak gider.",
         "Ücretli plan: ödeme sırasında yazdığın ad soyad, telefon ve fatura adresi; sipariş numarası, tutar ve ödeme sonucu. Kart numarası ve CVV İşin İş tarafından istenmez ve saklanmaz. Ödeme PayTR üzerinde alınır.",
-        "Teknik kayıtlar: oturumun kurulması ve güvenliğin sağlanması için IP adresi, tarayıcı bilgisi ve istek zamanı sunucu kayıtlarında işlenebilir. Giriş, kayıt, şifre sıfırlama ve iletişim formunda kısa bir doğrulama sorusu sorulur."
+        "Teknik kayıtlar: oturumun kurulması ve güvenliğin sağlanması için IP adresi, tarayıcı bilgisi ve istek zamanı sunucu kayıtlarında işlenebilir. Giriş, kayıt, şifre sıfırlama ve iletişim formunda kısa bir doğrulama sorusu sorulur.",
+        "CV analizi isteğe bağlıdır ve üyelik ister. Yüklediğin PDF veya yapıştırdığın CV metni analiz süresince işlenir, veritabanına yazılmaz ve işverene gönderilmez. Analiz için metin Google Gemini’ye iletilir. CV’de kimlik, sağlık veya başka özel nitelikli veri varsa bunları analizden önce çıkar."
       ]
     },
     {
@@ -55,7 +56,7 @@ export const kvkkDoc: LegalDoc = {
         "Kayıt sırasında istenen iki onay birbirinden ayrıdır: aydınlatma metnini okuduğunun kaydı ve kullanım koşullarının kabulü. İkisi de pazarlama, reklam, yurt dışı aktarım veya engelli raporu işareti için açık rıza değildir.",
         "Engelli raporu kutusu ayrı ve isteğe bağlıdır. Kutuyu işaretleyip profili kaydetmen, bu evet/hayır bilgisinin yalnız engelli kadro ilanlarını eşleştirmek için işlenmesine açık rızadır. Bu rıza, profilin işverenlere gönderilmesi anlamına gelmez. İşareti kaldırıp kaydedince rıza geri alınmış olur.",
         "İşin İş, profilini kamu kurumlarına veya işverenlere başvuru olarak göndermez. Başvuru, ilanın kendi sayfasında yapılır.",
-        "Pazarlama e-postası gönderilmez ve kullanıcı verisi satılmaz. Google Ads, kayıt dönüşümünü ölçmek için sayfa görüntüleme ve kayıt olayını Google’a iletebilir. Bu ölçüm, profilin işverenlere gönderilmesi değildir. Aydınlatma metninin okunması reklam için ayrıca bir açık rıza yerine geçmez."
+        "Pazarlama e-postası gönderilmez ve kullanıcı verisi satılmaz. Google Ads, kayıt dönüşümünü ölçmek için sayfa görüntüleme ve kayıt olayını Google’a iletebilir. Google AdSense, sitede reklam göstermek için çerez ve benzeri tanımlayıcı kullanabilir. Bu ölçüm ve reklam, profilin işverenlere gönderilmesi değildir. Aydınlatma metninin okunması reklam için ayrıca bir açık rıza yerine geçmez."
       ]
     },
     {
@@ -68,13 +69,14 @@ export const kvkkDoc: LegalDoc = {
     {
       title: "5. Aktarım ve yurt dışı",
       paragraphs: [
-        "Alıcı grupları: alan adı ve DNS, e-posta ve iletişim formu için posta hizmeti, uygulama sunucusu ve veritabanı barındırması, aynı işletmecinin Kişisel Çalışma ve İş Takibi uygulaması, Google ile giriş seçildiğinde Google, kayıt dönüşümü ölçümü için Google Ads, ücretli plan ödemesinde PayTR, kanunen yetkili kamu kurumları.",
+        "Alıcı grupları: alan adı ve DNS, e-posta ve iletişim formu için posta hizmeti, uygulama sunucusu ve veritabanı barındırması, aynı işletmecinin Kişisel Çalışma ve İş Takibi uygulaması, Google ile giriş seçildiğinde Google, kayıt dönüşümü ölçümü için Google Ads, sitede reklam gösterimi için Google AdSense, CV analizi seçildiğinde Google Gemini, ücretli plan ödemesinde PayTR, kanunen yetkili kamu kurumları.",
         "Ücretli plan seçilirse tarayıcı PayTR ödeme sayfasını açar. PayTR’ye e-posta, ad soyad, telefon, fatura adresi, sipariş numarası, tutar ve işlem IP’si gider. Kart bilgisi PayTR formunda girilir. PayTR Ödeme ve Elektronik Para Kuruluşu A.Ş. ödemeyi kendi kurallarıyla işler.",
         "Kişisel çalışma ve iş takibi ayrı bir uygulamadır. Geçişte e-posta adresi, 90 saniye geçerli ve tek kullanımlık bir giriş biletiyle o uygulamaya iletilir. Bilet; e-posta, varsa görünen ad, son kullanma zamanı ve tekil kimlik taşır. Şifre, profil veya eşleşme sonucu bu biletle gönderilmez.",
         "Alan adının DNS hizmeti Turhost üzerindedir. Turhost markası Çizgi Telekomünikasyon Anonim Şirketi tarafından işletilir.",
         "E-posta gönderimi, doğrulama iletisi, şifre sıfırlama iletisi ve bize ulaşın formu aynı posta yolunu kullanır. Posta sunucusu srvm06.trwww.com olup Turhost / Çizgi Telekomünikasyon A.Ş. altyapısındadır. Bu sunucunun adresi 185.15.41.181’dir ve İstanbul, Türkiye’de barınır. Form ve posta kutusu ayrı bir yurt dışı işleyiciye gitmez.",
         "Uygulama sunucusu ve veritabanı Turhost / Çizgi Telekomünikasyon A.Ş. tarafından sağlanan VPS üzerinde Türkiye’de barınır. Sunucu adresi 92.119.78.38’dir. Turhost’un yayımladığı konum İstanbul’dur. Bu barındırma yurt dışı aktarım değildir.",
         "Google ile giriş seçilirse kimlik doğrulama Google üzerinden yapılır. Bu sırada tarayıcı Google’a gider; Google hesap kimliği, e-posta ve doğrulama sonucu İşin İş’e döner. Google bu işlemi Türkiye dışında işleyebilir. E-posta ve şifre ile girişte bu aktarım olmaz. Sayfa yazı tipleri yerel sistem yazı tipiyle gösterilir; Google Fonts kullanılmaz. Aydınlatma metnini okumak, Google ile giriş veya yurt dışı aktarım için açık rıza değildir.",
+        "CV analizi seçilirse CV metni analiz için Google Gemini’ye iletilir. Google bu metni Türkiye dışında işleyebilir. Analiz bitince İşin İş CV metnini saklamaz. CV analizi, ilan karşılaştırması için zorunlu değildir.",
         "Yetkili kamu kurumlarına, kanunen zorunlu bir talep olduğunda ve talep edilen kapsamda aktarım yapılabilir.",
         "İşin İş kullanıcı profillerini diğer kullanıcılara açmaz."
       ]
@@ -131,7 +133,7 @@ export const kvkkDoc: LegalDoc = {
     {
       title: "10. Site ve dış bağlantılar",
       paragraphs: [
-        "Site, yazı tipi için yerel sistem yazı tipini kullanır. Kayıt dönüşümünü ölçmek için Google Ads etiketi kullanılır.",
+        "Site, yazı tipi için yerel sistem yazı tipini kullanır. Kayıt dönüşümünü ölçmek için Google Ads etiketi, reklam göstermek için Google AdSense kodu kullanılır.",
         "Google ile giriş seçildiğinde Google hesap sayfasına geçilir. İlanın kaynak sayfasına, PayTR ödeme sayfasına veya Kişisel Çalışma ve İş Takibi uygulamasına geçtiğinde o hizmetin kendi veri işleme kuralları uygulanır."
       ]
     },
@@ -148,7 +150,7 @@ export const privacyDoc: LegalDoc = {
   slug: "gizlilik",
   title: "Gizlilik Politikası",
   eyebrow: "Gizlilik",
-  intro: "İşin İş, kamu kurumu değildir. İlanları kamuya açık kaynaklardan okur, profilinle karşılaştırır. Bu politika, sitede hangi bilgilerin tutulduğunu ve nasıl korunduğunu özetler. Ayrıntılı aydınlatma KVKK metnindedir.",
+  intro: "İşin İş, kamu kurumu değildir. İlanları kamuya açık kaynaklardan okur, profilinle karşılaştırır. İsteğe bağlı CV analizi ayrı sekmededir. Bu politika, sitede hangi bilgilerin tutulduğunu ve nasıl korunduğunu özetler. Ayrıntılı aydınlatma KVKK metnindedir.",
   sections: [
     {
       title: "Ne yapılır, ne yapılmaz",
@@ -157,6 +159,16 @@ export const privacyDoc: LegalDoc = {
         "Eşleşme sonucu başvuru garantisi değildir. İlandaki şartları kaynağın kendi sayfasından kontrol etmen gerekir.",
         "Hesap bilgilerin diğer kullanıcılara gösterilmez. Sitede herkese açık profil, yorum veya kullanıcılar arası mesajlaşma yoktur.",
         "Ücretli plan ödemesi PayTR üzerinden alınır. Kart numarası İşin İş sunucusuna yazılmaz."
+      ]
+    },
+    {
+      title: "Reklam ve Google çerezleri",
+      paragraphs: [
+        "Sitede reklam göstermek için Google AdSense kodu, kayıt dönüşümünü ölçmek için Google Ads etiketi yüklenir. Google dahil üçüncü taraf sağlayıcılar, bu sitedeki veya diğer sitelerdeki önceki ziyaretlere göre reklam göstermek için çerez kullanabilir.",
+        "Google’ın reklam çerezlerini kullanması, Google’ın ve iş ortaklarının bu siteye veya internetteki diğer sitelere yaptığın ziyaretlere göre reklam göstermesini sağlar. Google’ın iş ortağı sitelerinde veriyi nasıl kullandığı https://policies.google.com/technologies/partner-sites adresinde anlatılır.",
+        "Kişiselleştirilmiş reklamları https://adssettings.google.com/ adresinden kapatabilirsin. Bazı üçüncü taraf sağlayıcıların kişiselleştirilmiş reklam çerezlerini kapatmak için https://www.aboutads.info/ adresine de bakabilirsin.",
+        "Bu reklam ve ölçüm, profilinin işverenlere gönderilmesi değildir. Ayrıntı çerez politikasında ve KVKK aydınlatma metnindedir.",
+        "CV analizi seçilirse yüklenen PDF veya yapıştırılan metin analiz için Google Gemini’ye gider. CV veritabanına yazılmaz ve işverene gönderilmez."
       ]
     },
     {
@@ -240,12 +252,12 @@ export const cookieDoc: LegalDoc = {
   slug: "cerez",
   title: "Çerez Politikası",
   eyebrow: "Çerezler",
-  intro: "İşin İş oturum için zorunlu çerez kullanır. Kayıt dönüşümünü ölçmek için Google Ads etiketi de yer alır. Zorunlu oturum çerezi ile tarayıcı depolaması birbirinden ayrıdır.",
+  intro: "İşin İş oturum için zorunlu çerez kullanır. Kayıt dönüşümünü ölçmek için Google Ads etiketi, reklam göstermek için Google AdSense kodu da yer alır. Zorunlu oturum çerezi ile tarayıcı depolaması birbirinden ayrıdır.",
   sections: [
     {
       title: "Zorunlu ve ölçüm ayrımı",
       paragraphs: [
-        "Oturum çerezi hesabın çalışması için zorunludur. Buna ek olarak Google Ads dönüşüm etiketi, reklamdan gelen kayıt işlemlerini ölçmek için çerez kullanabilir ve veriyi Google’a iletebilir.",
+        "Oturum çerezi hesabın çalışması için zorunludur. Buna ek olarak Google Ads dönüşüm etiketi, reklamdan gelen kayıt işlemlerini ölçmek için çerez kullanabilir ve veriyi Google’a iletebilir. Google AdSense de reklam göstermek ve ölçmek için çerez kullanabilir.",
         "Çerez bildirimindeki Anladım düğmesi bilgilendirmeyi kapatır. Reklam çerezlerini tarayıcı ayarlarından veya reklam engelleyiciyle engelleyebilirsin."
       ]
     },
@@ -278,6 +290,9 @@ export const cookieDoc: LegalDoc = {
         "Sayfa yazı tipleri yerel sistem yazı tipiyle gösterilir; Google Fonts çağrılmaz.",
         "Google ile giriş seçildiğinde tarayıcı Google hesap sayfasına gider. Google’ın kendi çerezleri o sayfada uygulanır. İşin İş, Google girişinden sonra yine yalnızca kendi oturum çerezini kullanır.",
         "Google Ads dönüşüm ölçümü için Google etiketi yüklenir; bu etiket Google’ın kendi çerez ve veri işleme kurallarına tabidir.",
+        "Google AdSense reklam kodu sayfalara yüklenir. AdSense, reklam göstermek ve ölçmek için Google’ın kendi çerez ve veri işleme kurallarını uygular.",
+        "Google dahil üçüncü taraf sağlayıcılar, bu sitedeki veya diğer sitelerdeki önceki ziyaretlere göre reklam göstermek için çerez kullanabilir. Google’ın reklam çerezlerini kullanması, Google’ın ve iş ortaklarının bu ziyaretlere göre reklam göstermesini sağlar.",
+        "Kişiselleştirilmiş reklamları https://adssettings.google.com/ adresinden kapatabilirsin. Google’ın iş ortağı sitelerinde veriyi nasıl kullandığı https://policies.google.com/technologies/partner-sites adresindedir. Bazı üçüncü taraf sağlayıcılar için https://www.aboutads.info/ adresine de bakabilirsin.",
         "Ücretli plan ödemesinde PayTR ödeme çerçevesi açılır. PayTR’nin kendi çerezleri o ödeme adımında uygulanır.",
         "İlanın kaynak sayfasına geçtiğinde o sitenin çerez politikası uygulanır."
       ]
@@ -339,7 +354,7 @@ export const aboutDoc: LegalDoc = {
       title: "Ne yapılır",
       paragraphs: [
         "Site, kamuya açık ilan kaynaklarını okur ve yazdığın meslek, bölüm, şehir ve varsa KPSS, ehliyet, deneyim bilgileriyle karşılaştırır. Sonuç, hangi şartın uyduğunu veya kontrol gerektiğini gösterir.",
-        "Başvuru İşin İş üzerinden yapılmaz. İlanın kendi sayfasını açıp oradan başvurursun. Profilin işverene veya kamu kurumuna gönderilmez. CV yüklenmez.",
+        "Başvuru İşin İş üzerinden yapılmaz. İlanın kendi sayfasını açıp oradan başvurursun. Profilin işverene veya kamu kurumuna gönderilmez. İlan karşılaştırması CV istemez. İsteğe bağlı CV analizi ayrı sekmededir; yüklenen CV saklanmaz ve işverene gönderilmez.",
         "Üyelik ücretsizdir. Ücretsiz hesapta tarama aralığı 3 saattir. İsteğe bağlı ücretli plan aylık 49,99 TL’dir; ödeme açıldığında PayTR üzerinden alınır."
       ]
     },

@@ -1,6 +1,14 @@
 import { Link } from "react-router-dom";
 import { LEGAL_UPDATED, legalDocs, type LegalDoc } from "../legal";
 
+function linkify(text: string) {
+  return text.split(/(https?:\/\/[^\s]+)/g).map((part, index) => (
+    /^https?:\/\//.test(part)
+      ? <a key={`${part}-${index}`} href={part} target="_blank" rel="noreferrer">{part}</a>
+      : part
+  ));
+}
+
 export function LegalPage({ doc }: { doc: LegalDoc }) {
   return (
     <article className="page legal">
@@ -16,7 +24,7 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
         <section className="panel" key={section.title}>
           <h2>{section.title}</h2>
           {section.paragraphs.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
+            <p key={paragraph}>{linkify(paragraph)}</p>
           ))}
           {section.table && (
             <div className="legal-table-wrap">

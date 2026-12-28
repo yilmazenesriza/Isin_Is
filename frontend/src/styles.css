@@ -116,6 +116,12 @@ main { padding: 32px 28px 48px; flex: 1; }
 }
 .foot a { color: #d4d4d4; }
 .legal .panel p { color: #ddd; line-height: 1.55; }
+.legal .panel a, .guide .panel a { color: var(--yellow); }
+.cv-form, .cv-result { display: grid; gap: 16px; margin-top: 16px; }
+.cv-form label, .cv-form textarea, .cv-form input[type="file"] { width: 100%; }
+.cv-form textarea { resize: vertical; background: #111; border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.cv-result ul { margin: 0; padding-left: 18px; color: #ddd; line-height: 1.55; }
+.cv-result p { color: #ddd; line-height: 1.55; }
 .legal-table-wrap { overflow-x: auto; margin-top: 12px; }
 .legal-table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .legal-table th, .legal-table td {
