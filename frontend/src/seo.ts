@@ -67,6 +67,10 @@ const PAGE_SEO: Record<string, Omit<SeoFields, "path">> = {
   "/hesap-silme": {
     title: "Hesap Silme | İşin İş",
     description: "İşin İş hesabını silme bilgisi."
+  },
+  "/calisma": {
+    title: "Kişisel Çalışma ve İş Takibi | İşin İş",
+    description: "Beğendiğin ilanı iş takibine ekle. Başvuru sürecin aynı hesapta durur."
   }
 };
 

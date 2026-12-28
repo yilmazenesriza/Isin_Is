@@ -12,16 +12,14 @@ export function MembershipGate({ children }: { children: ReactNode }) {
     return <div className="page"><p className="wait">Oturum kontrol ediliyor…</p></div>;
   }
   if (!user) {
+    const copy = gateCopy(location.pathname);
     return (
       <div className="page">
         <header className="mast slim">
           <div>
             <p className="eyebrow">Üyelik</p>
-            <h1>Sorgulamak için üye ol</h1>
-            <p className="lede">
-              İlanlar senin profilinle karşılaştırılır ve sonuçlar hesabında durur. Üyelik ücretsizdir.
-              Profil taslağın bu tarayıcıda kalır; üye olunca kaydedilir.
-            </p>
+            <h1>{copy.title}</h1>
+            <p className="lede">{copy.lede}</p>
           </div>
         </header>
         <div className="workflow-actions">
@@ -32,4 +30,29 @@ export function MembershipGate({ children }: { children: ReactNode }) {
     );
   }
   return children;
+}
+
+function gateCopy(pathname: string) {
+  if (pathname === "/calisma" || pathname === "/workflow") {
+    return {
+      title: "İş takibi için üye ol",
+      lede: "Beğendiğin ilanı kişisel çalışma ve iş takibine eklersin. Başvuru sürecin aynı hesapta durur. Üyelik ücretsizdir."
+    };
+  }
+  if (pathname.startsWith("/odeme")) {
+    return {
+      title: "Ödeme için üye ol",
+      lede: "Ücretli plan hesabına bağlanır. Üye olduktan sonra ödemeye devam edebilirsin."
+    };
+  }
+  if (pathname.startsWith("/yonetim")) {
+    return {
+      title: "Yönetim için giriş yap",
+      lede: "Bu bölüm yönetici hesabına açıktır."
+    };
+  }
+  return {
+    title: "Hesabın için üye ol",
+    lede: "Hesap ayarların, günlük ilan maili ve üyelik bilgilerin burada durur. Üyelik ücretsizdir."
+  };
 }

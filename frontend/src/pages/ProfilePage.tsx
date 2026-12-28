@@ -4,7 +4,6 @@ import { api } from "../api";
 import { useAuth } from "../auth";
 import { CITIES, DEPARTMENTS, KEYWORDS, LICENSE_CLASSES, OCCUPATIONS, SKILLS } from "../catalog";
 import { loadProfileDraft, saveProfileDraft } from "../draft";
-import { registerPath } from "../next";
 import { decimalValue, integerValue, sanitizeDecimal, sanitizeInteger } from "../numbers";
 import { EMPTY_PROFILE, type EducationLevel, type Profile, type Target } from "../types";
 
@@ -23,8 +22,12 @@ export function ProfilePage() {
     if (loading) return;
     setReady(false);
     if (!user) {
-      setProfile(loadProfileDraft() ?? EMPTY_PROFILE);
-      setReady(true);
+      api.profile()
+        .then((next) => {
+          setProfile(next.id || next.ready ? next : (loadProfileDraft() ?? next));
+        })
+        .catch(() => setProfile(loadProfileDraft() ?? EMPTY_PROFILE))
+        .finally(() => setReady(true));
       return;
     }
     api.profile()
@@ -48,14 +51,15 @@ export function ProfilePage() {
     setError("");
     setMessage("");
     try {
-      if (!user) {
-        saveProfileDraft(profile);
-        navigate(registerPath("/sorgula"));
-        return;
-      }
       const saved = await api.saveProfile(profile);
       setProfile(saved);
       setNumberDrafts({});
+      if (!user) {
+        saveProfileDraft(saved);
+        setMessage("Profil kaydedildi. Kayıt olmadan bir kez sorgulayabilirsin.");
+        navigate("/sorgula");
+        return;
+      }
       setMessage("Profil kaydedildi. Sorgulama sekmesinden ilanları tarayabilirsin.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Kayıt olmadı.");
@@ -112,7 +116,7 @@ export function ProfilePage() {
           <h1>Bilgilerini kaydet</h1>
           <p className="lede">Meslek, bölüm ve şehir yeter. Öğretmen, hemşire, şoför, memur veya başka bir iş arıyor olabilirsin; KPSS, ehliyet ve deneyim ilan şartlarıyla karşılaştırılır. Sağlık belgesi, sendika, adli sicil veya kimlik belgesi yazma. Engelli kadro ilanları için isteğe bağlı olarak engelli raporun olduğunu işaretleyebilirsin; raporun kendisi istenmez. Ayrıntı: <a href="/kvkk">KVKK</a>.</p>
         </div>
-        <button className="scan" type="submit" disabled={saving || !ready}>{saving ? "Kaydediliyor…" : user ? "Kaydet" : "Üye ol ve sorgula"}</button>
+        <button className="scan" type="submit" disabled={saving || !ready}>{saving ? "Kaydediliyor…" : user ? "Kaydet" : "Kaydet ve sorgula"}</button>
       </header>
       {message && <p className="banner ok">{message}</p>}
       {error && <p className="banner">{error}</p>}

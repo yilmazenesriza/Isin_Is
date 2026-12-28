@@ -10,7 +10,7 @@ export function WelcomePage() {
           <h1>Mesleğine uyan iş ilanlarını profilinle karşılaştır</h1>
           <p className="lede">
             Mesleğini, bölümünü ve şehrini yazarsın. Uygulama kamu ve özel kaynaklardaki ilanları okur,
-            profiline uyanları ayırır. Üyelik ücretsizdir; CV istenmez. Sorgulama için üye olman gerekir.
+            profiline uyanları ayırır. Üyelik ücretsizdir; CV istenmez. Kayıt olmadan bir kez sorgulayabilirsin.
           </p>
         </div>
       </header>
@@ -63,8 +63,8 @@ export function WelcomePage() {
       <section className="guide">
         <h2>Üyelik ücretsiz, CV istenmez</h2>
         <div className="panel">
-          <h3>Sorgulama için üye olman gerekir</h3>
-          <p>Profilini önce görebilirsin. İlan taraması ve eşleşen liste üyelikten sonra açılır.</p>
+          <h3>Kayıt olmadan bir kez sorgulayabilirsin</h3>
+          <p>Profilini kaydedip bir kez tarama başlatabilirsin. Sonuçları hesapta tutmak ve yeniden sorgulamak için üyelik gerekir.</p>
           <h3>İşin İş resmî bir kurum değildir</h3>
           <p>Şartlar ilan metninden okunur. Başvurmadan önce ilanın kendi sayfasını kontrol et.</p>
         </div>

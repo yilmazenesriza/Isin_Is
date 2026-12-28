@@ -33,11 +33,13 @@ public class AuthService {
     private final EmailVerificationService verification;
     private final PasswordEncoder passwordEncoder;
     private final LoginLogService loginLog;
+    private final com.isininis.profile.GuestProfiles guests;
     private final SecurityContextRepository securityContextRepository = new HttpSessionSecurityContextRepository();
 
     public AuthService(UserAccountRepository users, ProfileRepository profiles, PasswordEncoder passwords,
                        AuthenticationManager authenticationManager, CurrentUser currentUser,
-                       EmailVerificationService verification, LoginLogService loginLog) {
+                       EmailVerificationService verification, LoginLogService loginLog,
+                       com.isininis.profile.GuestProfiles guests) {
         this.users = users;
         this.profiles = profiles;
         this.passwords = passwords;
@@ -46,6 +48,7 @@ public class AuthService {
         this.verification = verification;
         this.passwordEncoder = passwords;
         this.loginLog = loginLog;
+        this.guests = guests;
     }
 
     @Transactional
@@ -88,8 +91,10 @@ public class AuthService {
         } catch (RuntimeException ex) {
             throw new IllegalArgumentException("E-posta veya şifre hatalı.");
         }
-        return users.findByEmail(normalized)
+        UserAccount account = users.findByEmail(normalized)
                 .orElseThrow(() -> new IllegalArgumentException("E-posta veya şifre hatalı."));
+        guests.claim(account, request, response);
+        return account;
     }
 
     @Transactional
@@ -123,6 +128,7 @@ public class AuthService {
         Authentication authentication = new UsernamePasswordAuthenticationToken(
                 account.getEmail(), null, java.util.List.of(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_USER")));
         establishSession(authentication, request, response);
+        guests.claim(account, request, response);
         return account;
     }
 

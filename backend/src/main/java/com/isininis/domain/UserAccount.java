@@ -75,6 +75,8 @@ public class UserAccount {
 
     private Instant lastDigestAt;
 
+    private Instant digestSettingsChangedAt;
+
     public Long getId() { return id; }
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
@@ -122,4 +124,6 @@ public class UserAccount {
     public void setDigestMinute(int digestMinute) { this.digestMinute = digestMinute; }
     public Instant getLastDigestAt() { return lastDigestAt; }
     public void setLastDigestAt(Instant lastDigestAt) { this.lastDigestAt = lastDigestAt; }
+    public Instant getDigestSettingsChangedAt() { return digestSettingsChangedAt; }
+    public void setDigestSettingsChangedAt(Instant digestSettingsChangedAt) { this.digestSettingsChangedAt = digestSettingsChangedAt; }
 }

@@ -24,7 +24,7 @@ export const blogPosts: BlogPost[] = [
         heading: "Profil için hangi bilgiler yeter",
         paragraphs: [
           "Meslek, bölüm ve şehir temel karşılaştırmayı başlatır. KPSS puanı, ehliyet sınıfı ve deneyim yılı varsa eklersin. Bu alanlar ilan metnindeki şartlarla yan yana okunur.",
-          "Profil taslağını üye olmadan da doldurabilirsin. İlanları taramak ve eşleşenleri hesapta tutmak için üyelik gerekir. Üyelik ücretsizdir."
+          "Profilini üye olmadan da kaydedebilir, bir kez sorgulayabilirsin. Sonuçları hesapta tutmak ve yeniden taramak için üyelik gerekir. Üyelik ücretsizdir."
         ]
       },
       {

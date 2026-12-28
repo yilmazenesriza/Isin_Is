@@ -192,6 +192,7 @@ export function AccountPage() {
             <p>
               İstersen her gün seçtiğin saatte profiline göre sorgulama yapılır. Son sorgundan bu yana yeni ilan varsa
               veya son başvurusu yaklaşan ilan bulunursa {" "}{digest.email} adresine ünvan, şehir ve firma adıyla mail gider. Varsayılan saat 08:15’tir.
+              Bu ayarı günde bir kez değiştirebilirsin. Bugünkü günlük sorgulama yapıldıysa yeni saat yarın geçerli olur.
             </p>
             <form
               className="contact-form"
@@ -217,15 +218,18 @@ export function AccountPage() {
               }}
             >
               <label className="check">
-                <input type="checkbox" checked={digestEnabled} onChange={(event) => setDigestEnabled(event.target.checked)} />
+                <input type="checkbox" checked={digestEnabled} disabled={digest.canChange === false} onChange={(event) => setDigestEnabled(event.target.checked)} />
                 Günlük ilan maili istiyorum
               </label>
               <label>Mail saati
-                <input type="time" value={digestTime} onChange={(event) => setDigestTime(event.target.value)} required />
+                <input type="time" value={digestTime} disabled={digest.canChange === false} onChange={(event) => setDigestTime(event.target.value)} required />
               </label>
-              <button className="scan" type="submit" disabled={busy}>Kaydet</button>
+              <button className="scan" type="submit" disabled={busy || digest.canChange === false}>Kaydet</button>
             </form>
             <p className="quiet">
+              {digest.changedToday
+                ? "Bugünkü değişikliğini yaptın. Yarın tekrar değiştirebilirsin. "
+                : ""}
               {digest.lastDigestAt
                 ? `Son günlük sorgulama: ${new Date(digest.lastDigestAt).toLocaleString("tr-TR")}.`
                 : "Günlük sorgulama henüz çalışmadı."}

@@ -19,6 +19,7 @@ public class DigestColumns implements ApplicationRunner {
         addColumn("digest_minute", "alter table app_users add column digest_minute integer not null default 15");
         addColumn("last_digest_at", "alter table app_users add column last_digest_at timestamptz");
         addColumn("digest_enabled", "alter table app_users add column digest_enabled boolean not null default false");
+        addColumn("digest_settings_changed_at", "alter table app_users add column digest_settings_changed_at timestamptz");
         jdbc.execute("update app_users set digest_hour = 8 where digest_hour is null");
         jdbc.execute("update app_users set digest_minute = 15 where digest_minute is null");
     }

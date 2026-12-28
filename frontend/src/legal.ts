@@ -34,7 +34,7 @@ export const kvkkDoc: LegalDoc = {
     {
       title: "2. İşlenen veriler",
       paragraphs: [
-        "Hesap açmadan karşılama sayfasını ve profil taslağını görebilirsin. Taslak, tarayıcının oturum deposunda (sessionStorage, anahtar: isinis_profile_draft) tutulur; üye olunca hesaba yazılır. Sekme kapanınca tarayıcı bu taslağı siler.",
+        "Hesap açmadan karşılama sayfasını görebilir, profilini kaydedip bir kez sorgulayabilirsin. Kayıtsız profil ve bu tek sorgunun eşleşmeleri ISINIS_GUEST çereziyle tanınır; üye olunca hesaba aktarılır. Kullanılmayan kayıtsız kayıtlar 30 gün sonra silinir. Tarayıcıdaki profil taslağı ayrıca sessionStorage içinde (anahtar: isinis_profile_draft) durur; sekme kapanınca silinir.",
         "Hesap: e-posta adresi, varsa şifrenin geri döndürülemez özeti, e-postanın doğrulanıp doğrulanmadığı, hesap oluşturma zamanı, aydınlatma metninin okunduğu ve kullanım koşullarının kabul edildiği zaman, hesabın aktif olup olmadığı. Şifre ile kayıtta 30 dakika geçerli, tek kullanımlık doğrulama bağlantısı bu e-postaya gider. Google ile giriş seçilirse Google hesap kimliği, Google hesabındaki e-posta ve bu e-postanın doğrulanmış olduğu bilgisi de alınır. Google ad veya profil fotoğrafı gönderebilir; bunlar hesap kaydına yazılmaz. Kayıtlı üyeler günlük ilan mailini Hesap sayfasından işaretleyebilir. İşaretlenirse seçilen saat, varsayılan 08:15, ve son günlük sorgulama zamanı tutulur. Her girişin ve çıkışın zamanı kaydedilir. Kayıt, oturum güvenliği ve üye yönetimi içindir. Hesap verilerini indirdiğinde son giriş ve çıkış zamanların da dosyada olur.",
         "Profil: ad, doğum tarihi, şehir, tercih edilen iller, öğrenim, bölüm, üniversite, mezuniyet yılı, KPSS ve diğer sınav puanları, sürücü belgesi, deneyim, meslek, yetenek ve anahtar kelimeler. Cinsiyet istenmez, saklanmaz ve eşleştirmede kullanılmaz.",
         "Engelli raporu isteğe bağlıdır. Profilde yalnız «Engelli raporum var» kutusunu işaretlersen bu evet/hayır bilgisi saklanır. Rapor belgesi, engellilik oranı, tanı veya sağlık belgesi istenmez ve saklanmaz. İşaretlemezsen engelli kadro ilanları listelenmez. İşareti kaldırırsan bilgi false olarak güncellenir.",
@@ -93,6 +93,7 @@ export const kvkkDoc: LegalDoc = {
           ["Şifre sıfırlama kaydı", "Bağlantı 30 dakika geçerlidir", "Hesap silinince kaldırılır; süresi dolan bağlantı kullanılamaz"],
           ["E-posta doğrulama kaydı", "Bağlantı 30 dakika geçerlidir", "Kullanılınca veya hesap silinince kaldırılır; süresi dolan bağlantı kullanılamaz"],
           ["Oturum çerezi ISINIS_SESSION", "Çıkışa veya tarayıcı oturumunun bitimine kadar", "Çıkışta geçersiz olur"],
+          ["Kayıtsız sorgu çerezi ISINIS_GUEST", "30 gün veya üye olana kadar", "Üye olunca veya süre dolunca silinir"],
           ["Giriş ve çıkış zamanları", "Hesap açık olduğu sürece", "Hesap silinince kaldırılır"],
           ["Giriş bileti", "90 saniye, tek kullanım", "Süre dolunca veya kullanılınca geçersiz olur"],
           ["Profil taslağı (sessionStorage)", "Tarayıcı sekmesi açıkken", "Sekme kapanınca silinir"],
@@ -205,7 +206,7 @@ export const termsDoc: LegalDoc = {
     {
       title: "Hesap",
       paragraphs: [
-        "Sorgulama, eşleşen ilanlar ve kişisel çalışma alanı için üyelik gerekir. Hesap bilgilerinin doğru ve güncel olmasından sen sorumlusun.",
+        "Kayıt olmadan bir kez sorgulama yapılabilir. Sonraki sorgulamalar, sonuçları hesapta tutmak ve kişisel çalışma alanı için üyelik gerekir. Hesap bilgilerinin doğru ve güncel olmasından sen sorumlusun.",
         "Ücretsiz hesapta tarama aralığı 3 saattir. Ücretli plan aylık 49,99 TL’dir. Ödeme PayTR ile alınır. Onaylanan ödeme 30 gün açar; tarama beklemesi kalkar. Dönem bitince yeniden ödeme gerekir. Açık dönemi Hesap sayfasından dönem sonunda kapatabilirsin. Kartından tahsilat olmadan plan açılmaz. Mesafeli satış sözleşmesi ile teslimat ve iade şartları ayrı sayfalardadır.",
         "Hesabını başkasıyla paylaşma. Şifreni Hesap sayfasından değiştirebilirsin. Şüpheli bir giriş görürsen şifreni değiştir ve bize yaz.",
         "Hizmeti bozacak otomatik tarama, yetkisiz erişim veya başkasının hesabını kullanma yasaktır."
@@ -252,6 +253,7 @@ export const cookieDoc: LegalDoc = {
       title: "Zorunlu oturum çerezi",
       paragraphs: [
         "Giriş yaptığında ISINIS_SESSION adlı çerez oluşur. Bu çerez oturumu tanır, HttpOnly’dir, SameSite=Lax olarak gönderilir ve reklam amacıyla kullanılmaz.",
+        "Kayıt olmadan profil kaydedip sorgularsan ISINIS_GUEST adlı çerez oluşur. Bu çerez bir kerelik sorguyu ve sonuçları tanır, HttpOnly’dir, SameSite=Lax olarak gönderilir ve reklam amacıyla kullanılmaz.",
         "Çerezi tarayıcıdan silersen veya engellersen giriş yapılamaz. Çıkış yapınca oturum kapanır."
       ]
     },

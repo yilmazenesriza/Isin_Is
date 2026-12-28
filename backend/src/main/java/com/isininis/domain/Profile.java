@@ -30,6 +30,9 @@ public class Profile {
     @JoinColumn(name = "user_id", unique = true)
     private UserAccount user;
 
+    @Column(length = 64, unique = true)
+    private String guestToken;
+
     private String fullName;
     private LocalDate birthDate;
 
@@ -93,6 +96,9 @@ public class Profile {
     public Long getId() { return id; }
     public UserAccount getUser() { return user; }
     public void setUser(UserAccount user) { this.user = user; }
+    public String getGuestToken() { return guestToken; }
+    public void setGuestToken(String guestToken) { this.guestToken = guestToken; }
+    public boolean guest() { return user == null; }
     public String getFullName() { return fullName; }
     public void setFullName(String fullName) { this.fullName = fullName; }
     public LocalDate getBirthDate() { return birthDate; }

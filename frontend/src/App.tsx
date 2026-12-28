@@ -52,9 +52,9 @@ export function App() {
         <Route element={<Shell />}>
           <Route index element={<Home />} />
           <Route path="profil" element={<ProfilePage />} />
-          <Route path="sorgula" element={<MembershipGate><QueryPage /></MembershipGate>} />
-          <Route path="ilanlar" element={<MembershipGate><JobsPage /></MembershipGate>} />
-          <Route path="ilanlar/:id" element={<MembershipGate><MatchPage /></MembershipGate>} />
+          <Route path="sorgula" element={<QueryPage />} />
+          <Route path="ilanlar" element={<JobsPage />} />
+          <Route path="ilanlar/:id" element={<MatchPage />} />
           <Route path="calisma" element={<MembershipGate><WorkflowPage /></MembershipGate>} />
           <Route path="workflow" element={<Navigate to="/calisma" replace />} />
           <Route path="iletisim" element={<ContactPage />} />

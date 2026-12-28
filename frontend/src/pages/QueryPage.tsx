@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, type QueryLimit } from "../api";
+import { useAuth } from "../auth";
+import { Notice } from "../components/Notice";
+import { registerPath } from "../next";
 import { PUBLISHED_OPTIONS, publishedLabel, queryWhen, type PublishedWindow } from "../days";
 import { SOURCE_LABEL, type JobSource, type Profile, type QueryRun } from "../types";
 import { ALL_WORKPLACES, parseWorkplaceModes, WORKPLACE_OPTIONS, workplaceSummary, type WorkplaceMode } from "../workplace";
@@ -33,11 +36,13 @@ function pause(ms: number) {
 }
 
 export function QueryPage() {
+  const { user } = useAuth();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [query, setQuery] = useState<QueryRun | null>(null);
   const [limit, setLimit] = useState<QueryLimit | null>(null);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState("");
+  const [hint, setHint] = useState("");
   const [checked, setChecked] = useState(false);
   const [picked, setPicked] = useState<JobSource[]>(ALL_SOURCES);
   const [published, setPublished] = useState<PublishedWindow>("");
@@ -107,8 +112,25 @@ export function QueryPage() {
   }
 
   async function scan() {
-    setRunning(true);
     setError("");
+    if (!profile?.ready) {
+      setHint("profile");
+      return;
+    }
+    if (workplaces.length === 0) {
+      setHint("workplace");
+      return;
+    }
+    if (picked.length === 0) {
+      setHint("source");
+      return;
+    }
+    if (waiting) {
+      setHint("wait");
+      return;
+    }
+    setHint("");
+    setRunning(true);
     try {
       const started = await api.query(picked, published, workplaces);
       setQuery(started);
@@ -125,7 +147,8 @@ export function QueryPage() {
     }
   }
 
-  const waiting = Boolean(limit && !limit.admin && limit.remainingSeconds > 0);
+  const guestUsed = Boolean(limit?.guest && limit.guestQueryUsed);
+  const waiting = guestUsed || Boolean(limit && !limit.admin && !limit.guest && limit.remainingSeconds > 0);
   const allSelected = picked.length === ALL_SOURCES.length;
 
   function toggleAll() {
@@ -153,17 +176,57 @@ export function QueryPage() {
           <p className="lede">
             Kaynaklar arka planda da taranıp katalogda tutulur. Sorgula, kaynakları yeniler, profilinle
             kadro kadro karşılaştırır ve önceki eşleşme listesini yenisiyle değiştirir. Aynı ilan bir kez görünür.
-            {limit && !limit.admin && limit.cooldownMinutes > 0
-              ? ` Üyeler ${limit.cooldownMinutes >= 60 && limit.cooldownMinutes % 60 === 0
-                ? `${limit.cooldownMinutes / 60} saatte bir`
-                : `${limit.cooldownMinutes} dakikada bir`} sorgulayabilir.`
-              : ""}
+            {!user
+              ? " Kayıt olmadan bir kez sorgulayabilirsin. Sonuçları hesapta tutmak ve yeniden taramak için üye ol."
+              : limit && !limit.admin && limit.cooldownMinutes > 0
+                ? ` Üyeler ${limit.cooldownMinutes >= 60 && limit.cooldownMinutes % 60 === 0
+                  ? `${limit.cooldownMinutes / 60} saatte bir`
+                  : `${limit.cooldownMinutes} dakikada bir`} sorgulayabilir.`
+                : ""}
           </p>
         </div>
-        <button className="scan" type="button" onClick={scan} disabled={running || !profile?.ready || waiting || picked.length === 0 || workplaces.length === 0}>
-          {running ? "Taranıyor…" : waiting ? "Bekle" : "Sorgula"}
-        </button>
+        {guestUsed
+          ? <Link className="scan" to={registerPath("/sorgula")}>Üye ol</Link>
+          : (
+            <button className="scan" type="button" onClick={scan} disabled={running || !checked}>
+              {running ? "Taranıyor…" : "Sorgula"}
+            </button>
+          )}
       </header>
+
+      {hint === "profile" && (
+        <Notice title="Önce profilini doldurmalısın" actionTo="/profil" actionLabel="Profili doldur">
+          Şehir, bölüm, meslek, yetenek veya anahtar kelime kaydetmen yeterli. Sonra ilanları tarayabilirsin.
+        </Notice>
+      )}
+      {hint === "workplace" && (
+        <Notice title="Çalışma düzeni seç">
+          Taramadan önce İş Yerinde, Uzaktan veya Hibrit seçeneklerinden en az birini işaretle.
+        </Notice>
+      )}
+      {hint === "source" && (
+        <Notice title="Kaynak seç">
+          Taramadan önce en az bir kaynak işaretle.
+        </Notice>
+      )}
+      {error && (
+        <Notice tone="error" title="Sorgulama tamamlanamadı">{error}</Notice>
+      )}
+      {guestUsed && (
+        <Notice title="Bir kerelik hakkını kullandın" actionTo={registerPath("/sorgula")} actionLabel="Üye ol">
+          Sonuçları görmeye devam edebilirsin. Yeniden taramak için üye ol.
+        </Notice>
+      )}
+      {(hint === "wait" || waiting) && !guestUsed && limit && (
+        <Notice title="Biraz beklemen gerekiyor">
+          Yeni sorgulama için {waitLabel(limit.remainingSeconds)} beklemen gerekiyor.
+        </Notice>
+      )}
+      {checked && !profile?.ready && hint !== "profile" && (
+        <Notice title="Önce profilini doldurmalısın" actionTo="/profil" actionLabel="Profili doldur">
+          Şehir, bölüm, meslek, yetenek veya anahtar kelime kaydetmen yeterli. KPSS isteğe bağlıdır.
+        </Notice>
+      )}
 
       <section className="panel source-pick">
         <label className="query-window">
@@ -207,25 +270,12 @@ export function QueryPage() {
         </div>
       </section>
 
-      {error && <p className="banner">{error}</p>}
-      {waiting && limit && (
-        <p className="banner">Yeni sorgulama için {waitLabel(limit.remainingSeconds)} beklemen gerekiyor.</p>
-      )}
-
       {checked && (
         <p className="quiet last-query">
           {query
             ? `Son sorgulama: ${queryWhen(query.finishedAt ?? query.startedAt)} · ${publishedLabel(query.publishedWindow)} · ${workplaceSummary(query.workplaceModes)}`
             : "Henüz sorgulama yapılmadı."}
         </p>
-      )}
-
-      {checked && !profile?.ready && (
-        <section className="callout">
-          <h2>Önce profilini kaydet</h2>
-          <p>Şehir, bölüm, meslek, yetenek veya anahtar kelime kaydetmen yeterli. KPSS isteğe bağlıdır; puanın yoksa özel sektör ilanları yine taranır.</p>
-          <Link to="/profil">Profil sekmesine git</Link>
-        </section>
       )}
 
       {running && (

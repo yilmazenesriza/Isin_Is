@@ -11,6 +11,10 @@ import java.util.Optional;
 public interface ProfileRepository extends JpaRepository<Profile, Long> {
     Optional<Profile> findByUserId(Long userId);
 
+    Optional<Profile> findByGuestToken(String guestToken);
+
+    List<Profile> findByUserIsNullAndUpdatedAtBefore(java.time.Instant cutoff);
+
     @Query("select p from Profile p where p.user.id in :ids")
     List<Profile> findByUserIds(Collection<Long> ids);
 }

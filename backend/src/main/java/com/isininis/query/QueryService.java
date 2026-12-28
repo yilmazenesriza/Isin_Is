@@ -42,6 +42,8 @@ public class QueryService {
     private final MatchStore store;
     private final QuerySettingsService settings;
     private final CurrentUser currentUser;
+    private final com.isininis.profile.GuestProfiles guests;
+    private final com.isininis.auth.RequestLimiter limiter;
     private final List<ListingSource> sources;
     private final ConcurrentHashMap<Long, Boolean> runningProfiles = new ConcurrentHashMap<>();
     private final Semaphore slots = new Semaphore(2);
@@ -49,7 +51,8 @@ public class QueryService {
 
     public QueryService(ProfileService profiles, ProfileRepository profileRows, QueryRunRepository runs,
                         JobMatchRepository matches, MatchStore store, QuerySettingsService settings,
-                        CurrentUser currentUser, List<ListingSource> sources) {
+                        CurrentUser currentUser, com.isininis.profile.GuestProfiles guests,
+                        com.isininis.auth.RequestLimiter limiter, List<ListingSource> sources) {
         this.profiles = profiles;
         this.profileRows = profileRows;
         this.runs = runs;
@@ -57,6 +60,8 @@ public class QueryService {
         this.store = store;
         this.settings = settings;
         this.currentUser = currentUser;
+        this.guests = guests;
+        this.limiter = limiter;
         this.sources = sources;
     }
 
@@ -100,7 +105,19 @@ public class QueryService {
         String publishedWindow = PublishedWindows.normalize(requestedWindow);
         String workplaceModes = WorkplaceModes.normalize(requestedModes);
         Profile profile = profiles.requireReady();
-        settings.assertAllowed(currentUser.require(), profile.getId());
+        var user = currentUser.optional();
+        if (user == null) {
+            guests.assertCanQuery(profile);
+            var attrs = (org.springframework.web.context.request.ServletRequestAttributes)
+                    org.springframework.web.context.request.RequestContextHolder.getRequestAttributes();
+            if (attrs != null) {
+                limiter.check("guest-query-ip", attrs.getRequest(), "", 3, Duration.ofDays(1));
+            }
+            profile.setUpdatedAt(Instant.now());
+            profileRows.save(profile);
+        } else {
+            settings.assertAllowed(user, profile.getId());
+        }
         failIfStale(profile.getId());
         if (runningProfiles.putIfAbsent(profile.getId(), Boolean.TRUE) != null) {
             throw new IllegalArgumentException("Bu profil için tarama zaten sürüyor.");

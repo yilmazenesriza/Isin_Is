@@ -15,6 +15,8 @@ export interface QueryLimit {
   cooldownMinutes: number;
   nextAllowedAt: string | null;
   remainingSeconds: number;
+  guest?: boolean;
+  guestQueryUsed?: boolean;
 }
 
 export interface SubscriptionView {
@@ -74,6 +76,8 @@ export interface DigestView {
   time: string;
   email: string;
   lastDigestAt: string | null;
+  canChange: boolean;
+  changedToday: boolean;
 }
 
 function csrfToken(): string {

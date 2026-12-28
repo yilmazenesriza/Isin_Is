@@ -95,9 +95,19 @@ public class DailyDigestService {
             throw new IllegalArgumentException("Mail saati 00:00 ile 23:59 arasında olmalı.");
         }
         UserAccount user = currentUser.require();
+        boolean unchanged = user.isDigestEnabled() == enabled
+                && clampHour(user.getDigestHour()) == hour
+                && clampMinute(user.getDigestMinute()) == minute;
+        if (unchanged) {
+            return view(user);
+        }
+        if (changedToday(user)) {
+            throw new IllegalArgumentException("Günlük ilan maili ayarını günde bir kez değiştirebilirsin. Yarın tekrar değiştirebilirsin.");
+        }
         user.setDigestEnabled(enabled);
         user.setDigestHour(hour);
         user.setDigestMinute(minute);
+        user.setDigestSettingsChangedAt(Instant.now());
         users.save(user);
         return view(user);
     }
@@ -161,6 +171,9 @@ public class DailyDigestService {
         }
         Instant slotStart = slotTime.toInstant();
         if (user.getLastDigestAt() != null && !user.getLastDigestAt().isBefore(slotStart)) {
+            return DigestOutcome.SKIPPED;
+        }
+        if (digestedToday(user, now.toLocalDate())) {
             return DigestOutcome.SKIPPED;
         }
         Profile profile = profiles.findByUserId(user.getId()).orElse(null);
@@ -301,7 +314,22 @@ public class DailyDigestService {
         body.put("time", String.format("%02d:%02d", hour, minute));
         body.put("email", user.getEmail());
         body.put("lastDigestAt", user.getLastDigestAt() == null ? null : user.getLastDigestAt().toString());
+        boolean locked = changedToday(user);
+        body.put("canChange", !locked);
+        body.put("changedToday", locked);
         return body;
+    }
+
+    private static boolean changedToday(UserAccount user) {
+        return onDay(user.getDigestSettingsChangedAt(), LocalDate.now(ZONE));
+    }
+
+    private static boolean digestedToday(UserAccount user, LocalDate today) {
+        return onDay(user.getLastDigestAt(), today);
+    }
+
+    private static boolean onDay(Instant at, LocalDate day) {
+        return at != null && at.atZone(ZONE).toLocalDate().equals(day);
     }
 
     private String sectionHtml(String heading, List<JobMatch> shown, int total, boolean deadlineSection) {
@@ -358,7 +386,7 @@ public class DailyDigestService {
             body.append('\n');
         }
         body.append("Liste: ").append(publicUrl).append("/ilanlar\n");
-        body.append("Mail saatini Hesap sayfasından değiştirebilirsin.\n");
+        body.append("Mail saatini günde bir kez Hesap sayfasından değiştirebilirsin.\n");
         return body.toString();
     }
 

@@ -29,15 +29,18 @@ public class QuerySettingsService {
     private final CurrentUser currentUser;
     private final AdminAccounts admins;
     private final SubscriptionService subscriptions;
+    private final com.isininis.profile.GuestProfiles guests;
 
     public QuerySettingsService(AppSettingRepository settings, QueryRunRepository runs, ProfileService profiles,
-                                CurrentUser currentUser, AdminAccounts admins, SubscriptionService subscriptions) {
+                                CurrentUser currentUser, AdminAccounts admins, SubscriptionService subscriptions,
+                                com.isininis.profile.GuestProfiles guests) {
         this.settings = settings;
         this.runs = runs;
         this.profiles = profiles;
         this.currentUser = currentUser;
         this.admins = admins;
         this.subscriptions = subscriptions;
+        this.guests = guests;
     }
 
     @Transactional(readOnly = true)
@@ -63,7 +66,13 @@ public class QuerySettingsService {
 
     @Transactional(readOnly = true)
     public QueryLimit currentLimit() {
-        UserAccount user = admins.sync(currentUser.require());
+        UserAccount user = currentUser.optional();
+        if (user == null) {
+            Profile guest = guests.current().orElse(null);
+            boolean used = guest != null && guests.queryUsed(guest.getId());
+            return new QueryLimit(false, 0, null, 0, true, used);
+        }
+        user = admins.sync(user);
         int minutes = cooldownMinutes();
         Profile profile = profiles.current();
         QueryRun latest = profile.getId() == null
@@ -72,7 +81,7 @@ public class QuerySettingsService {
         boolean paid = subscriptions.active(user);
         Instant nextAllowedAt = paid ? null : nextAllowedAt(user, latest, minutes);
         long remaining = nextAllowedAt == null ? 0 : Math.max(0, Duration.between(Instant.now(), nextAllowedAt).getSeconds());
-        return new QueryLimit(user.isAdmin() || paid, paid ? 0 : minutes, nextAllowedAt, remaining);
+        return new QueryLimit(user.isAdmin() || paid, paid ? 0 : minutes, nextAllowedAt, remaining, false, false);
     }
 
     public void assertAllowed(UserAccount user, Long profileId) {
@@ -124,6 +133,7 @@ public class QuerySettingsService {
         return "Yeni sorgulama için " + Math.max(1, minutes) + " dakika beklemen gerekiyor.";
     }
 
-    public record QueryLimit(boolean admin, int cooldownMinutes, Instant nextAllowedAt, long remainingSeconds) {
+    public record QueryLimit(boolean admin, int cooldownMinutes, Instant nextAllowedAt, long remainingSeconds,
+                             boolean guest, boolean guestQueryUsed) {
     }
 }

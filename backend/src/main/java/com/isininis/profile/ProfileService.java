@@ -19,22 +19,29 @@ import java.util.List;
 public class ProfileService {
     private final ProfileRepository profiles;
     private final CurrentUser currentUser;
+    private final GuestProfiles guests;
 
-    public ProfileService(ProfileRepository profiles, CurrentUser currentUser) {
+    public ProfileService(ProfileRepository profiles, CurrentUser currentUser, GuestProfiles guests) {
         this.profiles = profiles;
         this.currentUser = currentUser;
+        this.guests = guests;
     }
 
     @Transactional(readOnly = true)
     public Profile current() {
-        UserAccount user = currentUser.require();
-        return profiles.findByUserId(user.getId()).orElseGet(Profile::new);
+        UserAccount user = currentUser.optional();
+        if (user != null) {
+            return profiles.findByUserId(user.getId()).orElseGet(Profile::new);
+        }
+        return guests.current().orElseGet(Profile::new);
     }
 
     @Transactional
     public Profile save(ProfileRequest request) {
-        UserAccount user = currentUser.require();
-        Profile profile = profiles.findByUserId(user.getId()).orElseGet(() -> createEmpty(user));
+        UserAccount user = currentUser.optional();
+        Profile profile = user != null
+                ? profiles.findByUserId(user.getId()).orElseGet(() -> createEmpty(user))
+                : guests.requireOrCreate();
         profile.setFullName(clean(request.fullName(), 80));
         profile.setBirthDate(request.birthDate());
         profile.setGender(Enums.Gender.BELIRTILMEDI);
@@ -67,9 +74,10 @@ public class ProfileService {
 
     @Transactional(readOnly = true)
     public Profile requireReady() {
-        UserAccount user = currentUser.require();
-        Profile profile = profiles.findByUserId(user.getId())
-                .orElseThrow(() -> new IllegalArgumentException("Önce profilini kaydet."));
+        Profile profile = current();
+        if (profile.getId() == null) {
+            throw new IllegalArgumentException("Önce profilini kaydet.");
+        }
         if (!profile.readyToQuery()) {
             throw new IllegalArgumentException("Eşleştirme için şehir, bölüm, meslek, yetenek veya anahtar kelime gerekli. KPSS isteğe bağlıdır.");
         }

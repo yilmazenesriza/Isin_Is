@@ -15,14 +15,30 @@ public class CurrentUser {
     }
 
     public UserAccount require() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication == null || !authentication.isAuthenticated() || authentication.getName() == null) {
+        UserAccount account = optional();
+        if (account == null) {
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            if (authentication != null && authentication.isAuthenticated() && authentication.getName() != null
+                    && !"anonymousUser".equals(authentication.getName())) {
+                UserAccount existing = users.findByEmail(authentication.getName()).orElse(null);
+                if (existing != null && !existing.isEmailVerified()) {
+                    throw new IllegalArgumentException("E-postanı doğrulaman gerekiyor.");
+                }
+            }
             throw new IllegalArgumentException("Giriş yapman gerekiyor.");
         }
-        UserAccount account = users.findByEmail(authentication.getName())
-                .orElseThrow(() -> new IllegalArgumentException("Giriş yapman gerekiyor."));
-        if (!account.isEmailVerified()) {
-            throw new IllegalArgumentException("E-postanı doğrulaman gerekiyor.");
+        return account;
+    }
+
+    public UserAccount optional() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !authentication.isAuthenticated() || authentication.getName() == null
+                || "anonymousUser".equals(authentication.getName())) {
+            return null;
+        }
+        UserAccount account = users.findByEmail(authentication.getName()).orElse(null);
+        if (account == null || !account.isEmailVerified() || !account.isActive()) {
+            return null;
         }
         return account;
     }
