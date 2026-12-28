@@ -77,6 +77,15 @@ public class UserAccount {
 
     private Instant digestSettingsChangedAt;
 
+    @Column(nullable = false, length = 8, columnDefinition = "varchar(8) not null default ''")
+    private String digestPublishedWindow = "";
+
+    @Column(nullable = false, length = 40, columnDefinition = "varchar(40) not null default ''")
+    private String digestWorkplaceModes = "";
+
+    @Column(nullable = false, length = 240, columnDefinition = "varchar(240) not null default ''")
+    private String digestSources = "";
+
     public Long getId() { return id; }
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
@@ -126,4 +135,10 @@ public class UserAccount {
     public void setLastDigestAt(Instant lastDigestAt) { this.lastDigestAt = lastDigestAt; }
     public Instant getDigestSettingsChangedAt() { return digestSettingsChangedAt; }
     public void setDigestSettingsChangedAt(Instant digestSettingsChangedAt) { this.digestSettingsChangedAt = digestSettingsChangedAt; }
+    public String getDigestPublishedWindow() { return digestPublishedWindow; }
+    public void setDigestPublishedWindow(String digestPublishedWindow) { this.digestPublishedWindow = digestPublishedWindow; }
+    public String getDigestWorkplaceModes() { return digestWorkplaceModes; }
+    public void setDigestWorkplaceModes(String digestWorkplaceModes) { this.digestWorkplaceModes = digestWorkplaceModes; }
+    public String getDigestSources() { return digestSources; }
+    public void setDigestSources(String digestSources) { this.digestSources = digestSources; }
 }

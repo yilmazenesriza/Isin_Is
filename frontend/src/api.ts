@@ -78,6 +78,9 @@ export interface DigestView {
   lastDigestAt: string | null;
   canChange: boolean;
   changedToday: boolean;
+  publishedWindow: string;
+  workplaceModes: string[];
+  sources: string[];
 }
 
 function csrfToken(): string {
@@ -165,10 +168,10 @@ export const api = {
       method: "POST"
     }),
   digest: () => request<DigestView>("/api/account/digest"),
-  saveDigest: (enabled: boolean, hour: number, minute: number) =>
+  saveDigest: (enabled: boolean, hour: number, minute: number, publishedWindow: string, workplaceModes: string[], sources: string[]) =>
     request<DigestView>("/api/account/digest", {
       method: "PUT",
-      body: JSON.stringify({ enabled, hour, minute })
+      body: JSON.stringify({ enabled, hour, minute, publishedWindow, workplaceModes, sources })
     }),
   ssoTicket: () => request<{ ticket: string }>("/api/sso/ticket", { method: "POST" }),
   profile: () => request<Profile>("/api/profile"),

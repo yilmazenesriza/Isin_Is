@@ -33,7 +33,7 @@ import java.util.concurrent.TimeUnit;
 
 @Service
 public class QueryService {
-    private static final Duration STALE_AFTER = Duration.ofMinutes(3);
+    private static final Duration STALE_AFTER = Duration.ofMinutes(4);
 
     private final ProfileService profiles;
     private final ProfileRepository profileRows;
@@ -70,6 +70,11 @@ public class QueryService {
      * profile or the source slots are already busy, so the caller can retry.
      */
     public QueryRun runScheduled(Long profileId) {
+        return runScheduled(profileId, null, "", null);
+    }
+
+    public QueryRun runScheduled(Long profileId, List<String> requestedSources, String requestedWindow,
+                                 List<String> requestedModes) {
         if (profileId == null) {
             return null;
         }
@@ -77,6 +82,9 @@ public class QueryService {
         if (profile == null || !profile.readyToQuery()) {
             return null;
         }
+        Set<Enums.JobSource> selected = selectedSources(requestedSources);
+        String publishedWindow = PublishedWindows.normalize(requestedWindow);
+        String workplaceModes = WorkplaceModes.normalize(requestedModes);
         failIfStale(profileId);
         if (runningProfiles.putIfAbsent(profileId, Boolean.TRUE) != null) {
             return null;
@@ -88,7 +96,8 @@ public class QueryService {
         QueryRun run = new QueryRun();
         run.setProfileId(profileId);
         run.setStatus(Enums.QueryStatus.RUNNING);
-        run.setPublishedWindow("");
+        run.setPublishedWindow(publishedWindow);
+        run.setWorkplaceModes(workplaceModes);
         try {
             run = runs.save(run);
         } catch (RuntimeException ex) {
@@ -96,7 +105,7 @@ public class QueryService {
             runningProfiles.remove(profileId);
             throw ex;
         }
-        finish(run.getId(), profileId, EnumSet.allOf(Enums.JobSource.class), "", "");
+        finish(run.getId(), profileId, selected, publishedWindow, workplaceModes);
         return runs.findById(run.getId()).orElse(run);
     }
 
@@ -171,7 +180,8 @@ public class QueryService {
                 ListingSource source = active.get(i);
                 SourceBatch batch;
                 try {
-                    batch = futures.get(i).get(120, TimeUnit.SECONDS);
+                    int waitSeconds = source.kind() == Enums.JobSource.LINKEDIN ? 170 : 120;
+                    batch = futures.get(i).get(waitSeconds, TimeUnit.SECONDS);
                 } catch (Exception ex) {
                     batch = SourceBatch.failed(source.kind().name() + " yanıtı zaman aşımına uğradı.");
                 }

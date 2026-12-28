@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -48,7 +49,10 @@ public class AccountController {
         return digest.save(
                 body == null ? null : body.enabled(),
                 body == null ? null : body.hour(),
-                body == null ? null : body.minute());
+                body == null ? null : body.minute(),
+                body == null ? null : body.publishedWindow(),
+                body == null ? null : body.workplaceModes(),
+                body == null ? null : body.sources());
     }
 
     @GetMapping("/notifications")
@@ -131,5 +135,6 @@ public class AccountController {
 
     public record NotificationBody(Boolean matchAlerts, Boolean deadlineAlerts) {}
 
-    public record DigestBody(Boolean enabled, Integer hour, Integer minute) {}
+    public record DigestBody(Boolean enabled, Integer hour, Integer minute, String publishedWindow,
+                             List<String> workplaceModes, List<String> sources) {}
 }

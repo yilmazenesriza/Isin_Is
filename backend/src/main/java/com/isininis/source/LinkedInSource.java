@@ -29,9 +29,12 @@ public class LinkedInSource implements ListingSource {
         return target != Enums.Target.KAMU;
     }
 
+    private static final int PAGE_LIMIT = 40;
+    private static final int ENRICH_LIMIT = 8;
+
     @Override
     public SourceBatch fetch(Profile profile) {
-        List<String> terms = SearchTerms.linkedIn(profile, 5);
+        List<String> terms = SearchTerms.linkedIn(profile, 8);
         if (terms.isEmpty()) {
             return SourceBatch.empty("LinkedIn için meslek, yetenek, anahtar kelime veya deneyim özeti gerekli.");
         }
@@ -39,30 +42,45 @@ public class LinkedInSource implements ListingSource {
             PageClient client = new PageClient();
             Map<String, FetchedJob> jobs = new LinkedHashMap<>();
             String failure = null;
-            for (int i = 0; i < terms.size(); i++) {
-                String term = terms.get(i);
-                try {
-                    if (i > 0) {
-                        Thread.sleep(2200);
-                    }
-                    String url = "https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords="
-                            + PageClient.encode(term)
-                            + "&location=Turkiye&geoId=102105699&f_TPR=r2592000&start=0";
-                    Document doc = Jsoup.parse(client.get(url));
-                    for (Element card : doc.select("div.job-search-card")) {
-                        FetchedJob job = toJob(card);
-                        if (job != null) {
-                            jobs.putIfAbsent(job.externalId(), job);
+            boolean firstRequest = true;
+            boolean limited = false;
+            for (String term : terms) {
+                int start = 0;
+                while (start <= PAGE_LIMIT) {
+                    try {
+                        if (!firstRequest) {
+                            Thread.sleep(1200);
                         }
-                    }
-                } catch (InterruptedException ex) {
-                    Thread.currentThread().interrupt();
-                    return SourceBatch.failed("LinkedIn taraması yarıda kesildi.");
-                } catch (Exception ex) {
-                    failure = ex.getMessage();
-                    if (failure != null && failure.contains("429")) {
+                        firstRequest = false;
+                        String url = "https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords="
+                                + PageClient.encode(term)
+                                + "&location=Turkiye&geoId=102105699&f_TPR=r2592000&start=" + start;
+                        Document doc = Jsoup.parse(client.get(url));
+                        var cards = doc.select("div.job-search-card");
+                        if (cards.isEmpty()) {
+                            break;
+                        }
+                        for (Element card : cards) {
+                            FetchedJob job = toJob(card);
+                            if (job != null) {
+                                jobs.putIfAbsent(job.externalId(), job);
+                            }
+                        }
+                        start += cards.size();
+                    } catch (InterruptedException ex) {
+                        Thread.currentThread().interrupt();
+                        return SourceBatch.failed("LinkedIn taraması yarıda kesildi.");
+                    } catch (Exception ex) {
+                        failure = ex.getMessage();
+                        if (failure != null && failure.contains("429")) {
+                            limited = true;
+                            break;
+                        }
                         break;
                     }
+                }
+                if (limited) {
+                    break;
                 }
             }
             if (jobs.isEmpty()) {
@@ -72,7 +90,7 @@ public class LinkedInSource implements ListingSource {
             List<FetchedJob> list = new ArrayList<>(jobs.values());
             enrich(client, list, terms);
             String message = "LinkedIn açık ilanlarında " + String.join(", ", terms) + " arandı.";
-            if (failure != null && failure.contains("429")) {
+            if (limited) {
                 message += " Devamı istek sınırı nedeniyle okunamadı.";
             }
             return new SourceBatch(list, list.size(), message, true);
@@ -108,13 +126,16 @@ public class LinkedInSource implements ListingSource {
 
     private void enrich(PageClient client, List<FetchedJob> jobs, List<String> terms) {
         int used = 0;
-        for (int i = 0; i < jobs.size() && used < 3; i++) {
+        for (int i = 0; i < jobs.size() && used < ENRICH_LIMIT; i++) {
             FetchedJob job = jobs.get(i);
             boolean hit = terms.stream().anyMatch(term -> TextKit.containsTerm(job.title(), term));
             if (!hit) {
                 continue;
             }
             try {
+                if (used > 0) {
+                    Thread.sleep(800);
+                }
                 Document doc = Jsoup.parse(client.get("https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/" + job.externalId()));
                 Element body = doc.selectFirst("div.show-more-less-html__markup");
                 String summary = body == null ? "" : body.text();

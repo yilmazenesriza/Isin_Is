@@ -13,9 +13,9 @@ class SearchTermsTest {
     void linkedInPrefersKeywordsAndSkillsOverOccupationTitles() {
         Profile profile = filledProfile();
 
-        List<String> terms = SearchTerms.linkedIn(profile, 5);
+        List<String> terms = SearchTerms.linkedIn(profile, 8);
 
-        assertEquals(List.of("Backend", "Frontend", "Full Stack", "Fullstack", "Developer"), terms);
+        assertEquals(List.of("Backend", "Frontend", "Full Stack", "Fullstack", "Java", "JavaScript", "Oracle", "PostgreSQL"), terms);
         assertTrue(SearchTerms.from(profile, 3).contains("Yazılım Geliştirme Uzmanı"));
     }
 

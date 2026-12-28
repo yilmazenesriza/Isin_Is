@@ -74,6 +74,9 @@ public class AccountService {
         body.put("digestEnabled", user.isDigestEnabled());
         body.put("digestHour", user.getDigestHour());
         body.put("digestMinute", user.getDigestMinute());
+        body.put("digestPublishedWindow", user.getDigestPublishedWindow());
+        body.put("digestWorkplaceModes", user.getDigestWorkplaceModes());
+        body.put("digestSources", user.getDigestSources());
         body.put("lastDigestAt", user.getLastDigestAt());
         body.put("active", user.isActive());
         body.put("lastLoginAt", user.getLastLoginAt());

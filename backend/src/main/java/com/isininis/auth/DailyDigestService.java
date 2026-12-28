@@ -7,7 +7,9 @@ import com.isininis.domain.Profile;
 import com.isininis.domain.QueryRun;
 import com.isininis.domain.UserAccount;
 import com.isininis.query.Deadlines;
+import com.isininis.query.PublishedWindows;
 import com.isininis.query.QueryService;
+import com.isininis.query.WorkplaceModes;
 import com.isininis.repo.JobMatchRepository;
 import com.isininis.repo.ProfileRepository;
 import com.isininis.repo.QueryRunRepository;
@@ -87,17 +89,24 @@ public class DailyDigestService {
     }
 
     @Transactional
-    public Map<String, Object> save(Boolean enabled, Integer hour, Integer minute) {
+    public Map<String, Object> save(Boolean enabled, Integer hour, Integer minute, String publishedWindow,
+                                    List<String> workplaceModes, List<String> sources) {
         if (enabled == null) {
             throw new IllegalArgumentException("Günlük ilan mailini isteyip istemediğini seç.");
         }
         if (hour == null || minute == null || hour < 0 || hour > 23 || minute < 0 || minute > 59) {
             throw new IllegalArgumentException("Mail saati 00:00 ile 23:59 arasında olmalı.");
         }
+        String window = PublishedWindows.normalize(publishedWindow);
+        String modes = workplaceModes == null ? "" : WorkplaceModes.normalize(workplaceModes);
+        String selectedSources = sources == null ? "" : sourcesText(sources);
         UserAccount user = currentUser.require();
         boolean unchanged = user.isDigestEnabled() == enabled
                 && clampHour(user.getDigestHour()) == hour
-                && clampMinute(user.getDigestMinute()) == minute;
+                && clampMinute(user.getDigestMinute()) == minute
+                && window.equals(blank(user.getDigestPublishedWindow()))
+                && modes.equals(blank(user.getDigestWorkplaceModes()))
+                && selectedSources.equals(blank(user.getDigestSources()));
         if (unchanged) {
             return view(user);
         }
@@ -107,6 +116,9 @@ public class DailyDigestService {
         user.setDigestEnabled(enabled);
         user.setDigestHour(hour);
         user.setDigestMinute(minute);
+        user.setDigestPublishedWindow(window);
+        user.setDigestWorkplaceModes(modes);
+        user.setDigestSources(selectedSources);
         user.setDigestSettingsChangedAt(Instant.now());
         users.save(user);
         return view(user);
@@ -182,7 +194,11 @@ public class DailyDigestService {
             return DigestOutcome.DONE;
         }
         Set<Long> previousJobs = previousJobIds(profile.getId());
-        QueryRun run = queries.runScheduled(profile.getId());
+        QueryRun run = queries.runScheduled(
+                profile.getId(),
+                sourceList(user.getDigestSources()),
+                blank(user.getDigestPublishedWindow()),
+                modeList(user.getDigestWorkplaceModes()));
         if (run == null) {
             return DigestOutcome.BUSY;
         }
@@ -317,7 +333,56 @@ public class DailyDigestService {
         boolean locked = changedToday(user);
         body.put("canChange", !locked);
         body.put("changedToday", locked);
+        body.put("publishedWindow", blank(user.getDigestPublishedWindow()));
+        body.put("workplaceModes", modeList(user.getDigestWorkplaceModes()));
+        body.put("sources", sourceList(user.getDigestSources()));
         return body;
+    }
+
+    private static List<String> sourceList(String stored) {
+        String value = blank(stored);
+        if (value.isEmpty()) {
+            List<String> all = new ArrayList<>();
+            for (Enums.JobSource source : Enums.JobSource.values()) {
+                all.add(source.name());
+            }
+            return all;
+        }
+        return List.of(value.split(","));
+    }
+
+    private static String sourcesText(List<String> requested) {
+        if (requested == null || requested.isEmpty()) {
+            throw new IllegalArgumentException("En az bir kaynak seç.");
+        }
+        List<String> ordered = new ArrayList<>();
+        for (Enums.JobSource source : Enums.JobSource.values()) {
+            for (String raw : requested) {
+                if (raw != null && source.name().equals(raw.trim())) {
+                    ordered.add(source.name());
+                    break;
+                }
+            }
+        }
+        if (ordered.isEmpty() || ordered.size() != requested.stream().filter(raw -> raw != null && !raw.isBlank()).count()) {
+            throw new IllegalArgumentException("Kaynak seçimi geçersiz.");
+        }
+        if (ordered.size() == Enums.JobSource.values().length) {
+            return "";
+        }
+        return String.join(",", ordered);
+    }
+
+    private static List<String> modeList(String stored) {
+        String value = blank(stored);
+        if (value.isEmpty()) {
+            return List.of(WorkplaceModes.ONSITE, WorkplaceModes.REMOTE, WorkplaceModes.HYBRID);
+        }
+        return List.of(value.split(","));
+    }
+
+    private static String blank(String value) {
+        return value == null ? "" : value.trim();
     }
 
     private static boolean changedToday(UserAccount user) {

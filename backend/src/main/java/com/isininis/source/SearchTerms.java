@@ -39,8 +39,8 @@ public final class SearchTerms {
     /** LinkedIn başlıkları çoğu zaman meslek unvanı yerine Java, Full Stack gibi kelimeler kullanır. */
     public static List<String> linkedIn(Profile profile, int limit) {
         Set<String> terms = new LinkedHashSet<>();
-        addDistinctive(terms, profile.getKeywords(), 6);
-        addDistinctive(terms, profile.skillSignals(), 8);
+        addDistinctive(terms, profile.getKeywords(), 4);
+        addDistinctive(terms, profile.skillSignals(), 4);
         addDistinctive(terms, experience(profile), 4);
         addDistinctive(terms, profile.getOccupations(), 4);
         addDepartment(terms, profile);

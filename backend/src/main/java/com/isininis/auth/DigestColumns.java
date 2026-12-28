@@ -20,8 +20,14 @@ public class DigestColumns implements ApplicationRunner {
         addColumn("last_digest_at", "alter table app_users add column last_digest_at timestamptz");
         addColumn("digest_enabled", "alter table app_users add column digest_enabled boolean not null default false");
         addColumn("digest_settings_changed_at", "alter table app_users add column digest_settings_changed_at timestamptz");
+        addColumn("digest_published_window", "alter table app_users add column digest_published_window varchar(8) not null default ''");
+        addColumn("digest_workplace_modes", "alter table app_users add column digest_workplace_modes varchar(40) not null default ''");
+        addColumn("digest_sources", "alter table app_users add column digest_sources varchar(240) not null default ''");
         jdbc.execute("update app_users set digest_hour = 8 where digest_hour is null");
         jdbc.execute("update app_users set digest_minute = 15 where digest_minute is null");
+        jdbc.execute("update app_users set digest_published_window = '' where digest_published_window is null");
+        jdbc.execute("update app_users set digest_workplace_modes = '' where digest_workplace_modes is null");
+        jdbc.execute("update app_users set digest_sources = '' where digest_sources is null");
     }
 
     private void addColumn(String name, String sql) {

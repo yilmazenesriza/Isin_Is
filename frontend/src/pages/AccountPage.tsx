@@ -2,6 +2,13 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api, type DigestView, type SubscriptionView } from "../api";
 import { useAuth } from "../auth";
+import { PUBLISHED_OPTIONS, type PublishedWindow } from "../days";
+import { SOURCE_LABEL, type JobSource } from "../types";
+import { ALL_WORKPLACES, parseWorkplaceModes, WORKPLACE_OPTIONS, type WorkplaceMode } from "../workplace";
+
+const ALL_SOURCES: JobSource[] = [
+  "KAMUILAN", "KARIYER_KAPISI", "RESMI_GAZETE", "CSB_YEREL", "ILAN_GOV", "ISKUR", "TUBITAK", "LINKEDIN", "KARIYER_NET"
+];
 
 export function AccountPage() {
   const { user, logout } = useAuth();
@@ -21,6 +28,9 @@ export function AccountPage() {
   const [digest, setDigest] = useState<DigestView | null>(null);
   const [digestEnabled, setDigestEnabled] = useState(false);
   const [digestTime, setDigestTime] = useState("08:15");
+  const [published, setPublished] = useState<PublishedWindow>("");
+  const [workplaces, setWorkplaces] = useState<WorkplaceMode[]>(ALL_WORKPLACES);
+  const [sources, setSources] = useState<JobSource[]>(ALL_SOURCES);
 
   useEffect(() => {
     api.subscription().then(setPlan).catch((err: Error) => setError(err.message));
@@ -29,6 +39,13 @@ export function AccountPage() {
         setDigest(view);
         setDigestEnabled(view.enabled);
         setDigestTime(view.time);
+        setPublished(view.publishedWindow === "1d" || view.publishedWindow === "7d" || view.publishedWindow === "30d"
+          || view.publishedWindow === "90d" || view.publishedWindow === "180d" || view.publishedWindow === "365d"
+          ? view.publishedWindow
+          : "");
+        setWorkplaces(parseWorkplaceModes((view.workplaceModes ?? []).join(",")));
+        const picked = ALL_SOURCES.filter((source) => (view.sources ?? []).includes(source));
+        setSources(picked.length > 0 ? picked : ALL_SOURCES);
       })
       .catch((err: Error) => setError(err.message));
   }, []);
@@ -190,14 +207,23 @@ export function AccountPage() {
         ) : (
           <>
             <p>
-              İstersen her gün seçtiğin saatte profiline göre sorgulama yapılır. Son sorgundan bu yana yeni ilan varsa
-              veya son başvurusu yaklaşan ilan bulunursa {" "}{digest.email} adresine ünvan, şehir ve firma adıyla mail gider. Varsayılan saat 08:15’tir.
-              Bu ayarı günde bir kez değiştirebilirsin. Bugünkü günlük sorgulama yapıldıysa yeni saat yarın geçerli olur.
+              İstersen her gün seçtiğin saatte, aşağıdaki yayın tarihi, çalışma düzeni ve kaynaklara göre sorgulama yapılır.
+              Son sorgundan bu yana yeni ilan varsa veya son başvurusu yaklaşan ilan bulunursa {digest.email} adresine
+              ünvan, şehir ve firma adıyla mail gider. Varsayılan saat 08:15’tir.
+              Saat, açık/kapalı seçimi ve kriterler günde bir kez değişir. Bugünkü günlük sorgulama yapıldıysa yeni ayar yarın geçerli olur.
             </p>
             <form
               className="contact-form"
               onSubmit={async (event) => {
                 event.preventDefault();
+                if (workplaces.length === 0) {
+                  setError("En az bir çalışma düzeni seç.");
+                  return;
+                }
+                if (sources.length === 0) {
+                  setError("En az bir kaynak seç.");
+                  return;
+                }
                 const [hourText, minuteText] = digestTime.split(":");
                 const hour = Number(hourText);
                 const minute = Number(minuteText);
@@ -205,7 +231,7 @@ export function AccountPage() {
                 setNotice("");
                 setBusy(true);
                 try {
-                  const saved = await api.saveDigest(digestEnabled, hour, minute);
+                  const saved = await api.saveDigest(digestEnabled, hour, minute, published, workplaces, sources);
                   setDigest(saved);
                   setDigestEnabled(saved.enabled);
                   setDigestTime(saved.time);
@@ -224,6 +250,59 @@ export function AccountPage() {
               <label>Mail saati
                 <input type="time" value={digestTime} disabled={digest.canChange === false} onChange={(event) => setDigestTime(event.target.value)} required />
               </label>
+              <label className="query-window">
+                Yayın tarihi
+                <select
+                  value={published}
+                  disabled={digest.canChange === false}
+                  onChange={(event) => setPublished(event.target.value as PublishedWindow)}
+                >
+                  {PUBLISHED_OPTIONS.map((option) => (
+                    <option key={option.value || "all"} value={option.value}>{option.label}</option>
+                  ))}
+                </select>
+              </label>
+              <p className="quiet pick-title">Çalışma düzeni</p>
+              <div className="license-row workplace-row">
+                {WORKPLACE_OPTIONS.map((option) => (
+                  <label key={option.value} className="check">
+                    <input
+                      type="checkbox"
+                      checked={workplaces.includes(option.value)}
+                      disabled={digest.canChange === false}
+                      onChange={() => setWorkplaces((current) => current.includes(option.value)
+                        ? current.filter((item) => item !== option.value)
+                        : [...current, option.value])}
+                    />
+                    {option.label}
+                  </label>
+                ))}
+              </div>
+              <p className="quiet pick-title">Kaynaklar</p>
+              <label className="check">
+                <input
+                  type="checkbox"
+                  checked={sources.length === ALL_SOURCES.length}
+                  disabled={digest.canChange === false}
+                  onChange={() => setSources(sources.length === ALL_SOURCES.length ? [] : ALL_SOURCES)}
+                />
+                Tümünü seç
+              </label>
+              <div className="license-row">
+                {ALL_SOURCES.map((source) => (
+                  <label key={source} className="check">
+                    <input
+                      type="checkbox"
+                      checked={sources.includes(source)}
+                      disabled={digest.canChange === false}
+                      onChange={() => setSources((current) => current.includes(source)
+                        ? current.filter((item) => item !== source)
+                        : [...current, source])}
+                    />
+                    {SOURCE_LABEL[source]}
+                  </label>
+                ))}
+              </div>
               <button className="scan" type="submit" disabled={busy || digest.canChange === false}>Kaydet</button>
             </form>
             <p className="quiet">
