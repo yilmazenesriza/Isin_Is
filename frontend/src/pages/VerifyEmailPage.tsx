@@ -34,10 +34,13 @@ export function VerifyEmailPage() {
     <div className="auth-shell">
       <div className="auth-card">
         <Brand />
-        <h1>E-posta doğrulama</h1>
+        <h1>{error ? "E-posta doğrulama" : "Hesabın hazır"}</h1>
         {error && <p className="banner">{error}</p>}
         {message && <p className="banner ok">{message}</p>}
-        <p className="quiet"><Link to="/giris">Girişe dön</Link></p>
+        {message && !message.startsWith("E-posta doğrulanıyor") && (
+          <Link className="scan" to="/giris">Giriş yap</Link>
+        )}
+        {error && <p className="quiet"><Link to="/giris">Girişe dön</Link></p>}
       </div>
     </div>
   );

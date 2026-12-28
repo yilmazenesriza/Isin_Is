@@ -8,11 +8,15 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.SimpleMailMessage;
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.InternetAddress;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
@@ -61,13 +65,8 @@ public class EmailVerificationService {
         token.setExpiresAt(Instant.now().plusSeconds(30 * 60));
         token.setUsed(false);
         tokens.save(token);
-        sendMail(user.getEmail(), """
-                İşin İş hesabını doğrulamak için bu bağlantıyı aç:
-
-                %s/eposta-dogrula#token=%s
-
-                Bağlantı 30 dakika geçerlidir. Bu kaydı sen yapmadıysan bu e-postayı yok say.
-                """.formatted(publicUrl, raw));
+        String link = publicUrl + "/eposta-dogrula#token=" + raw;
+        sendMail(user.getEmail(), link);
     }
 
     @Transactional
@@ -98,18 +97,40 @@ public class EmailVerificationService {
         tokens.deleteByUserId(user.getId());
     }
 
-    private void sendMail(String to, String body) {
+    private void sendMail(String to, String link) {
         try {
-            SimpleMailMessage message = new SimpleMailMessage();
-            message.setFrom(mailFrom);
-            message.setTo(to);
-            message.setSubject("İşin İş e-posta doğrulama");
-            message.setText(body);
+            String html = new String(new ClassPathResource("mail/verification.html").getInputStream().readAllBytes(), StandardCharsets.UTF_8)
+                    .replace("{{verifyUrl}}", escape(link))
+                    .replace("{{homeUrl}}", escape(publicUrl));
+            String plain = """
+                    İşin İş hesabın hazır.
+
+                    Mesleğini, bölümünü ve şehrini yazman yeterli. Kamu ve özel ilanlar profilinle karşılaştırılır. Üyelik ücretsizdir, CV istenmez.
+
+                    Hesabını doğrula:
+                    %s
+
+                    Bağlantı 30 dakika geçerlidir. Bu kaydı sen yapmadıysan bu e-postayı yok say.
+                    """.formatted(link);
+            var message = mailSender.getObject().createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, StandardCharsets.UTF_8.name());
+            helper.setFrom(new InternetAddress(mailFrom, "İşin İş", StandardCharsets.UTF_8.name()));
+            helper.setTo(to);
+            helper.setSubject("Hesabın hazır — sana uyan ilanlar bir adım ötede");
+            helper.setText(plain, html);
             mailSender.getObject().send(message);
-        } catch (RuntimeException ex) {
+        } catch (MessagingException | IOException | RuntimeException ex) {
             log.warn("Doğrulama e-postası gönderilemedi: {}", ex.getMessage());
             throw new IllegalArgumentException("Doğrulama e-postası gönderilemedi.");
         }
+    }
+
+    private static String escape(String value) {
+        return value
+                .replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;")
+                .replace("\"", "&quot;");
     }
 
     private static String newToken() {

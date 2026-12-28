@@ -89,7 +89,7 @@ public class AuthController {
     public Map<String, String> verifyEmail(@RequestBody TokenBody body, HttpServletRequest request) {
         limiter.check("verify", request, "", 10, Duration.ofMinutes(15));
         verification.verify(body == null ? null : body.token());
-        return Map.of("message", "E-posta doğrulandı. Giriş yapabilirsin.");
+        return Map.of("message", "E-posta doğrulandı. Giriş yap, profilini kaydet ve sana uyan ilanları gör.");
     }
 
     @PostMapping("/resend-verification")
