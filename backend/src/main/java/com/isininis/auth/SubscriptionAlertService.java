@@ -90,7 +90,7 @@ public class SubscriptionAlertService {
         LocalDate today = LocalDate.now(ZONE);
         for (UserAccount user : recipients(now)) {
             try {
-                if (!user.isMatchAlertsEnabled() && !user.isDeadlineAlertsEnabled()) {
+                if (!user.isDeadlineAlertsEnabled()) {
                     continue;
                 }
                 notifyUser(user, now, today, false);
@@ -166,7 +166,7 @@ public class SubscriptionAlertService {
         Instant matchAfter = manual
                 ? now.minusSeconds(7 * 24 * 3600)
                 : (user.getLastMatchAlertAt() == null ? now.minusSeconds(24 * 3600) : user.getLastMatchAlertAt());
-        List<JobMatch> fresh = user.isMatchAlertsEnabled()
+        List<JobMatch> fresh = manual && user.isMatchAlertsEnabled()
                 ? matches.findNewByProfileId(profile.getId(), matchAfter)
                 : List.of();
         if (manual && user.isMatchAlertsEnabled() && fresh.isEmpty()) {

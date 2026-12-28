@@ -13,6 +13,10 @@ server:
         secure: ${SESSION_COOKIE_SECURE:false}
 
 spring:
+  task:
+    scheduling:
+      pool:
+        size: 4
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:55432/isinis}
     username: ${SPRING_DATASOURCE_USERNAME:isinis}

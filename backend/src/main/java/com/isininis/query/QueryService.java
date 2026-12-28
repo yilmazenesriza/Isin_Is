@@ -60,6 +60,41 @@ public class QueryService {
         this.sources = sources;
     }
 
+    /**
+     * Background profile query used by the daily digest. Returns null when this
+     * profile or the source slots are already busy, so the caller can retry.
+     */
+    public QueryRun runScheduled(Long profileId) {
+        if (profileId == null) {
+            return null;
+        }
+        Profile profile = profileRows.findById(profileId).orElse(null);
+        if (profile == null || !profile.readyToQuery()) {
+            return null;
+        }
+        failIfStale(profileId);
+        if (runningProfiles.putIfAbsent(profileId, Boolean.TRUE) != null) {
+            return null;
+        }
+        if (!slots.tryAcquire()) {
+            runningProfiles.remove(profileId);
+            return null;
+        }
+        QueryRun run = new QueryRun();
+        run.setProfileId(profileId);
+        run.setStatus(Enums.QueryStatus.RUNNING);
+        run.setPublishedWindow("");
+        try {
+            run = runs.save(run);
+        } catch (RuntimeException ex) {
+            slots.release();
+            runningProfiles.remove(profileId);
+            throw ex;
+        }
+        finish(run.getId(), profileId, EnumSet.allOf(Enums.JobSource.class), "");
+        return runs.findById(run.getId()).orElse(run);
+    }
+
     public QueryRun execute(List<String> requestedSources, String requestedWindow) {
         Set<Enums.JobSource> selected = selectedSources(requestedSources);
         String publishedWindow = PublishedWindows.normalize(requestedWindow);

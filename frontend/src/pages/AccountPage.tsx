@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { api, type NotificationView, type SubscriptionView } from "../api";
+import { api, type DigestView, type NotificationView, type SubscriptionView } from "../api";
 import { useAuth } from "../auth";
 
 export function AccountPage() {
@@ -21,6 +21,8 @@ export function AccountPage() {
   const [alerts, setAlerts] = useState<NotificationView | null>(null);
   const [matchAlerts, setMatchAlerts] = useState(true);
   const [deadlineAlerts, setDeadlineAlerts] = useState(true);
+  const [digest, setDigest] = useState<DigestView | null>(null);
+  const [digestTime, setDigestTime] = useState("08:15");
 
   useEffect(() => {
     api.subscription().then(setPlan).catch((err: Error) => setError(err.message));
@@ -29,6 +31,12 @@ export function AccountPage() {
         setAlerts(view);
         setMatchAlerts(view.matchAlerts);
         setDeadlineAlerts(view.deadlineAlerts);
+      })
+      .catch((err: Error) => setError(err.message));
+    api.digest()
+      .then((view) => {
+        setDigest(view);
+        setDigestTime(view.time);
       })
       .catch((err: Error) => setError(err.message));
   }, []);
@@ -186,12 +194,57 @@ export function AccountPage() {
         )}
       </section>
       <section className="panel">
+        <h2>Günlük ilan maili</h2>
+        {digest == null ? (
+          <p className="quiet">Mail saati yükleniyor…</p>
+        ) : (
+          <>
+            <p>
+              Her gün seçtiğin saatte profiline göre sorgulama yapılır. Son sorgundan bu yana yeni ilan varsa
+              {" "}{digest.email} adresine ünvan, şehir ve firma adıyla mail gider. Varsayılan saat 08:15’tir.
+            </p>
+            <form
+              className="contact-form"
+              onSubmit={async (event) => {
+                event.preventDefault();
+                const [hourText, minuteText] = digestTime.split(":");
+                const hour = Number(hourText);
+                const minute = Number(minuteText);
+                setError("");
+                setNotice("");
+                setBusy(true);
+                try {
+                  const saved = await api.saveDigest(hour, minute);
+                  setDigest(saved);
+                  setDigestTime(saved.time);
+                  setNotice("Mail saati kaydedildi.");
+                } catch (err) {
+                  setError(err instanceof Error ? err.message : "Mail saati kaydedilemedi.");
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            >
+              <label>Mail saati
+                <input type="time" value={digestTime} onChange={(event) => setDigestTime(event.target.value)} required />
+              </label>
+              <button className="scan" type="submit" disabled={busy}>Saati kaydet</button>
+            </form>
+            <p className="quiet">
+              {digest.lastDigestAt
+                ? `Son günlük sorgulama: ${new Date(digest.lastDigestAt).toLocaleString("tr-TR")}.`
+                : "Günlük sorgulama henüz çalışmadı."}
+            </p>
+          </>
+        )}
+      </section>
+      <section className="panel">
         <h2>Bildirim ayarları</h2>
         {alerts == null ? (
           <p className="quiet">Bildirim ayarları yükleniyor…</p>
         ) : alerts.entitled ? (
           <>
-            <p>E-postalar {alerts.email} adresine gider. Sabah bildirimi her gün 08:15’te bakılır. İstemediğin türü kapatabilirsin.</p>
+            <p>E-postalar {alerts.email} adresine gider. Yeni uyan ilanlar günlük sorgulama mailinde yer alır. Son başvurusu yaklaşan ilanlar her gün 08:15’te bakılır. İstemediğin türü kapatabilirsin.</p>
             <label className="check">
               <input type="checkbox" checked={matchAlerts} onChange={(event) => setMatchAlerts(event.target.checked)} />
               Yeni uyan ilanlar için e-posta

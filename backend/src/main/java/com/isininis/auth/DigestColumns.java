@@ -1,0 +1,39 @@
+package com.isininis.auth;
+
+import org.springframework.boot.ApplicationArguments;
+import org.springframework.boot.ApplicationRunner;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Component;
+
+@Component
+public class DigestColumns implements ApplicationRunner {
+    private final JdbcTemplate jdbc;
+
+    public DigestColumns(JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    @Override
+    public void run(ApplicationArguments args) {
+        addColumn("digest_hour", "alter table app_users add column digest_hour integer not null default 8");
+        addColumn("digest_minute", "alter table app_users add column digest_minute integer not null default 15");
+        addColumn("last_digest_at", "alter table app_users add column last_digest_at timestamptz");
+        jdbc.execute("update app_users set digest_hour = 8 where digest_hour is null");
+        jdbc.execute("update app_users set digest_minute = 15 where digest_minute is null");
+    }
+
+    private void addColumn(String name, String sql) {
+        Integer count = jdbc.queryForObject(
+                """
+                select count(*)
+                from information_schema.columns
+                where table_schema = 'public' and table_name = 'app_users' and column_name = ?
+                """,
+                Integer.class,
+                name
+        );
+        if (count == null || count == 0) {
+            jdbc.execute(sql);
+        }
+    }
+}

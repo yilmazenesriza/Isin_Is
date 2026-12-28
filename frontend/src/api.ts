@@ -67,6 +67,14 @@ export interface NotificationView {
   lastDeadlineAlertAt: string | null;
 }
 
+export interface DigestView {
+  hour: number;
+  minute: number;
+  time: string;
+  email: string;
+  lastDigestAt: string | null;
+}
+
 function csrfToken(): string {
   const match = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/);
   return match ? decodeURIComponent(match[1]) : "";
@@ -150,6 +158,12 @@ export const api = {
   sendNotifications: () =>
     request<{ sent: boolean; fresh: number; closing: number; message: string }>("/api/account/notifications/send", {
       method: "POST"
+    }),
+  digest: () => request<DigestView>("/api/account/digest"),
+  saveDigest: (hour: number, minute: number) =>
+    request<DigestView>("/api/account/digest", {
+      method: "PUT",
+      body: JSON.stringify({ hour, minute })
     }),
   ssoTicket: () => request<{ ticket: string }>("/api/sso/ticket", { method: "POST" }),
   profile: () => request<Profile>("/api/profile"),

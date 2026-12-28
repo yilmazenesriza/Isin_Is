@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yeni ilanlar</title>
+</head>
+<body style="margin:0;padding:0;background:#f3f3f3;">
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;">
+    Son sorgundan bu yana profiline uyan yeni ilanlar var.
+  </div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f3f3;padding:28px 12px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:18px;overflow:hidden;">
+          <tr>
+            <td style="background:#f5e000;padding:22px 28px;">
+              <table role="presentation" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td style="padding-right:12px;">
+                    <img src="{{homeUrl}}/logo.png" width="40" height="40" alt="" style="display:block;border:0;border-radius:10px;">
+                  </td>
+                  <td style="font-family:Segoe UI,Arial,sans-serif;font-size:18px;font-weight:700;color:#141400;">
+                    İşin İş
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:32px 28px 8px;font-family:Segoe UI,Arial,sans-serif;color:#141414;">
+              <p style="margin:0 0 8px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:#737373;">Günlük sorgulama</p>
+              <h1 style="margin:0 0 14px;font-size:26px;line-height:1.25;font-weight:700;">Son sorgundan bu yana {{count}} yeni ilan</h1>
+              <p style="margin:0 0 18px;font-size:16px;line-height:1.55;color:#333333;">
+                Profiline göre kaynaklar tarandı. Aşağıdaki ilanlar son sorgulamandan sonra eklendi.
+              </p>
+              {{listings}}
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:8px 28px 24px;">
+              <table role="presentation" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td style="background:#f5e000;border-radius:12px;">
+                    <a href="{{listUrl}}" style="display:inline-block;padding:14px 22px;font-family:Segoe UI,Arial,sans-serif;font-size:16px;font-weight:700;color:#141400;text-decoration:none;">
+                      İlanları aç
+                    </a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:16px 28px 22px;border-top:1px solid #ececec;font-family:Segoe UI,Arial,sans-serif;font-size:12px;line-height:1.5;color:#888888;">
+              İşin İş · <a href="{{homeUrl}}" style="color:#555555;text-decoration:none;">isinis.com.tr</a><br>
+              Resmî bir kurum değildir. İlanı başvurmadan önce kendi sayfasından kontrol et. Mail saatini Hesap sayfasından değiştirebilirsin.
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

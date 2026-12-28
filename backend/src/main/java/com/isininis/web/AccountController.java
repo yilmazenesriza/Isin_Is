@@ -2,6 +2,7 @@ package com.isininis.web;
 
 import com.isininis.auth.AccountReauth;
 import com.isininis.auth.AccountService;
+import com.isininis.auth.DailyDigestService;
 import com.isininis.auth.RequestLimiter;
 import com.isininis.auth.SubscriptionAlertService;
 import com.isininis.auth.SubscriptionService;
@@ -25,14 +26,26 @@ public class AccountController {
     private final RequestLimiter limiter;
     private final SubscriptionService subscriptions;
     private final SubscriptionAlertService alerts;
+    private final DailyDigestService digest;
 
     public AccountController(AccountService accounts, com.isininis.auth.CurrentUser currentUser, RequestLimiter limiter,
-                             SubscriptionService subscriptions, SubscriptionAlertService alerts) {
+                             SubscriptionService subscriptions, SubscriptionAlertService alerts, DailyDigestService digest) {
         this.accounts = accounts;
         this.currentUser = currentUser;
         this.limiter = limiter;
         this.subscriptions = subscriptions;
         this.alerts = alerts;
+        this.digest = digest;
+    }
+
+    @GetMapping("/digest")
+    public Map<String, Object> digest() {
+        return digest.current();
+    }
+
+    @PutMapping("/digest")
+    public Map<String, Object> saveDigest(@RequestBody DigestBody body) {
+        return digest.save(body == null ? null : body.hour(), body == null ? null : body.minute());
     }
 
     @GetMapping("/notifications")
@@ -114,4 +127,6 @@ public class AccountController {
     public record CheckoutBody(String name, String phone, String address) {}
 
     public record NotificationBody(Boolean matchAlerts, Boolean deadlineAlerts) {}
+
+    public record DigestBody(Integer hour, Integer minute) {}
 }

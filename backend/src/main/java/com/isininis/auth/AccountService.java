@@ -71,6 +71,9 @@ public class AccountService {
         body.put("deadlineAlertsEnabled", user.isDeadlineAlertsEnabled());
         body.put("lastMatchAlertAt", user.getLastMatchAlertAt());
         body.put("lastDeadlineAlertAt", user.getLastDeadlineAlertAt());
+        body.put("digestHour", user.getDigestHour());
+        body.put("digestMinute", user.getDigestMinute());
+        body.put("lastDigestAt", user.getLastDigestAt());
         body.put("active", user.isActive());
         body.put("lastLoginAt", user.getLastLoginAt());
         body.put("lastLogoutAt", user.getLastLogoutAt());

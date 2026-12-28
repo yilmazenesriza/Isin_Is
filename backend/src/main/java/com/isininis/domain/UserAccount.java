@@ -64,6 +64,14 @@ public class UserAccount {
     @Column(nullable = false, columnDefinition = "boolean not null default true")
     private boolean deadlineAlertsEnabled = true;
 
+    @Column(nullable = false, columnDefinition = "integer not null default 8")
+    private int digestHour = 8;
+
+    @Column(nullable = false, columnDefinition = "integer not null default 15")
+    private int digestMinute = 15;
+
+    private Instant lastDigestAt;
+
     public Long getId() { return id; }
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
@@ -103,4 +111,10 @@ public class UserAccount {
     public void setMatchAlertsEnabled(boolean matchAlertsEnabled) { this.matchAlertsEnabled = matchAlertsEnabled; }
     public boolean isDeadlineAlertsEnabled() { return deadlineAlertsEnabled; }
     public void setDeadlineAlertsEnabled(boolean deadlineAlertsEnabled) { this.deadlineAlertsEnabled = deadlineAlertsEnabled; }
+    public int getDigestHour() { return digestHour; }
+    public void setDigestHour(int digestHour) { this.digestHour = digestHour; }
+    public int getDigestMinute() { return digestMinute; }
+    public void setDigestMinute(int digestMinute) { this.digestMinute = digestMinute; }
+    public Instant getLastDigestAt() { return lastDigestAt; }
+    public void setLastDigestAt(Instant lastDigestAt) { this.lastDigestAt = lastDigestAt; }
 }
