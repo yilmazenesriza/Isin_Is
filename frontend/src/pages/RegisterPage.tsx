@@ -39,6 +39,10 @@ export function RegisterPage() {
       const result = await api.register(email, password, privacy, terms, challenge.id, challenge.answer, challenge.website);
       trackSignup();
       setDone(result.message);
+      setEmail("");
+      setPassword("");
+      setPrivacy(false);
+      setTerms(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Kayıt olmadı.");
     } finally {

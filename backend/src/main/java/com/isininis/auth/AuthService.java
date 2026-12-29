@@ -82,13 +82,16 @@ public class AuthService {
             Authentication authentication = authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(normalized, password == null ? "" : password));
             if (existing != null && !existing.isEmailVerified()) {
-                throw new IllegalArgumentException("E-posta veya şifre hatalı.");
+                SecurityContextHolder.clearContext();
+                throw new UnverifiedEmailException();
             }
             if (existing != null && !existing.isActive()) {
                 SecurityContextHolder.clearContext();
                 throw new InactiveAccountException();
             }
             establishSession(authentication, request, response);
+        } catch (UnverifiedEmailException ex) {
+            throw new IllegalArgumentException("E-postanı doğrulaman gerekiyor. Gelen kutundaki bağlantıyı aç veya doğrulama bağlantısını yeniden gönder.");
         } catch (InactiveAccountException ex) {
             throw new IllegalArgumentException("Bu hesap durdurulmuş.");
         } catch (RuntimeException ex) {
@@ -231,5 +234,8 @@ public class AuthService {
     }
 
     private static final class InactiveAccountException extends RuntimeException {
+    }
+
+    private static final class UnverifiedEmailException extends RuntimeException {
     }
 }
