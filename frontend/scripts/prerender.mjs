@@ -64,6 +64,7 @@ function homeBody() {
       <h1>Meslek ve şehre göre iş ilanlarını gör</h1>
       <p>Kamu ve özel iş ilanlarını meslek, şehir ve çalışma düzenine göre karşılaştır. Kayıt olmadan bir kez tarayabilirsin. Üyelik ücretsizdir, CV istenmez.</p>
       <p><a href="/is-ilanlari" title="Meslek ve şehre göre iş ilanları">İş ilanları</a> · <a href="/kamu-is-ilanlari" title="Kamu iş ilanları">Kamu iş ilanları</a> · <a href="/ozel-sektor-is-ilanlari" title="Özel sektör iş ilanları">Özel sektör iş ilanları</a> · <a href="/kpss-personel-alimi" title="KPSS personel alımı">KPSS personel alımı</a> · <a href="/part-time-is-ilanlari" title="Part time iş ilanları">Part time iş ilanları</a> · <a href="/uzaktan-is-ilanlari" title="Uzaktan iş ilanları">Uzaktan iş ilanları</a></p>
+      <p><a href="/profil" title="İş ilanı için profil yaz">KPSS, ehliyet ve deneyimle profilini yaz</a></p>
       <h2>İş ilanlarına meslek, şehir ve çalışma düzeniyle bak</h2>
       <p>Kamu iş ilanları, özel sektör ilanları, KPSS personel alımı, part time ve uzaktan işler ayrı rehberlerde anlatılır. Tarama yine profilindeki üç bilgiyle başlar. Hemşire, öğretmen, şoför, memur, muhasebe veya yazılım gibi net bir unvan, uzun bir cümleden daha iyi eşleşir.</p>
       <h2>Profilini yaz, ilanlar taransın</h2>

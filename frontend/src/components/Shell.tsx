@@ -22,7 +22,7 @@ export function Shell() {
       <header className="top">
         <Brand />
         <nav>
-          {!user && <NavLink to="/profil" title="İş ilanı için profil yaz">Nasıl çalışır</NavLink>}
+          {!user && <NavLink to="/" end title="İş ilanlarına bak">Nasıl çalışır</NavLink>}
           <NavLink to="/profil" title="İş ilanı için profil yaz">Profil</NavLink>
           <NavLink to="/sorgula" title="İş ilanı sorgula">Sorgulama</NavLink>
           <NavLink to="/ilanlar" title="Eşleşen iş ilanları">Eşleşen ilanlar</NavLink>
