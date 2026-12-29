@@ -3,7 +3,7 @@ import { workflowEnterUrl, workflowLogoutUrl } from "../apps";
 import { useAuth } from "../auth";
 import { Brand } from "./Brand";
 
-const OPEN_WHEN_PENDING = new Set(["/hakkimizda", "/kvkk", "/gizlilik", "/kosullar", "/mesafeli-satis", "/teslimat-iade", "/cerez", "/hesap-silme", "/iletisim", "/yazilar"]);
+const OPEN_WHEN_PENDING = new Set(["/hakkimizda", "/kvkk", "/gizlilik", "/kosullar", "/mesafeli-satis", "/teslimat-iade", "/cerez", "/hesap-silme", "/iletisim", "/yazilar", "/is-ilanlari", "/kamu-is-ilanlari", "/ozel-sektor-is-ilanlari", "/kpss-personel-alimi", "/part-time-is-ilanlari", "/uzaktan-is-ilanlari"]);
 
 function canReadWhenPending(pathname: string) {
   return OPEN_WHEN_PENDING.has(pathname) || pathname.startsWith("/yazilar/");
@@ -65,6 +65,12 @@ export function Shell() {
       <footer className="foot">
         Resmî bir kurum değildir. Şartlar ilan metninden okunur; başvurmadan önce ilanın kendi sayfasını kontrol et.
         {" "}
+        <Link to="/is-ilanlari">İş ilanları</Link>
+        {" · "}
+        <Link to="/kamu-is-ilanlari">Kamu iş ilanları</Link>
+        {" · "}
+        <Link to="/kpss-personel-alimi">KPSS personel alımı</Link>
+        {" · "}
         <Link to="/yazilar">Yazılar</Link>
         {" · "}
         <Link to="/hakkimizda">Hakkımızda</Link>

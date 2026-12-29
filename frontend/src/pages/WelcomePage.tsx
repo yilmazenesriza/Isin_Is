@@ -1,10 +1,32 @@
 import { Link } from "react-router-dom";
 import { StartSearch } from "../components/StartSearch";
+import { HOME_FAQS } from "../guides";
 
 export function WelcomePage() {
   return (
     <div className="page">
       <StartSearch />
+
+      <section className="guide">
+        <h2>İş ilanlarına meslek, şehir ve çalışma düzeniyle bak</h2>
+        <div className="panel">
+          <h3>Kamu ve özel ilanlar aynı taramada durur</h3>
+          <p>Kamu iş ilanları, özel sektör ilanları, KPSS personel alımı, part time ve uzaktan işler ayrı rehberlerde anlatılır. Tarama yine profilindeki üç bilgiyle başlar.</p>
+          <p className="guide-links">
+            <Link to="/is-ilanlari">İş ilanları</Link>
+            {" · "}
+            <Link to="/kamu-is-ilanlari">Kamu iş ilanları</Link>
+            {" · "}
+            <Link to="/ozel-sektor-is-ilanlari">Özel sektör iş ilanları</Link>
+            {" · "}
+            <Link to="/kpss-personel-alimi">KPSS personel alımı</Link>
+            {" · "}
+            <Link to="/part-time-is-ilanlari">Part time iş ilanları</Link>
+            {" · "}
+            <Link to="/uzaktan-is-ilanlari">Uzaktan iş ilanları</Link>
+          </p>
+        </div>
+      </section>
 
       <section className="guide">
         <h2>Profilini yaz, ilanlar taransın</h2>
@@ -61,6 +83,18 @@ export function WelcomePage() {
           <p>Sonuçları hesapta tutmak ve yeniden sorgulamak için üyelik gerekir.</p>
           <h3>İşin İş resmî bir kurum değildir</h3>
           <p>Şartlar ilan metninden okunur. Başvurmadan önce ilanın kendi sayfasını kontrol et.</p>
+        </div>
+      </section>
+
+      <section className="guide">
+        <h2>Sık sorulanlar</h2>
+        <div className="panel">
+          {HOME_FAQS.map((faq) => (
+            <div key={faq.question}>
+              <h3>{faq.question}</h3>
+              <p>{faq.answer}</p>
+            </div>
+          ))}
         </div>
       </section>
 

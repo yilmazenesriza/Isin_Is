@@ -105,7 +105,7 @@ a { color: inherit; }
 .auth-card a { color: var(--yellow); }
 .google { display: block; }
 
-main { padding: 32px 28px 48px; flex: 1; }
+main { padding: 32px 28px calc(48px + var(--cookie-offset, 0px)); flex: 1; }
 .page { max-width: 920px; }
 .page.wide { max-width: 1080px; }
 .foot {
@@ -200,6 +200,9 @@ a.scan:hover {
   text-decoration: none;
 }
 .scan:disabled { opacity: 0.55; cursor: pointer; }
+.scan, a.scan, .start-search, .start-panel {
+  scroll-margin-bottom: calc(var(--cookie-offset, 0px) + 16px);
+}
 .challenge { display: grid; gap: 8px; }
 .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .scan.compact,
@@ -207,6 +210,7 @@ a.scan.compact,
 a.scan.compact:hover {
   padding: 8px 14px;
   font-size: 13px;
+  white-space: nowrap;
 }
 .steps {
   list-style: none;
@@ -243,6 +247,8 @@ a.scan.compact:hover {
 .guide h3 { margin: 0 0 6px; font-size: 18px; font-weight: 600; }
 .guide .panel p { margin: 0 0 16px; color: #ddd; line-height: 1.55; }
 .guide .panel h3 + p:last-child, .guide .panel p:last-child { margin-bottom: 10px; }
+.guide-links { margin: 0 0 10px; }
+.guide-links a, .legal-nav a { color: var(--yellow); }
 .blog-list .panel { padding-bottom: 16px; }
 .blog-list h2 { font-size: 22px; }
 .blog-list h2 a { text-decoration: none; }
@@ -627,7 +633,7 @@ textarea { resize: vertical; }
     flex-wrap: wrap;
   }
   .account span { overflow-wrap: anywhere; }
-  main { padding: 18px 16px 36px; }
+  main { padding: 18px 16px calc(36px + var(--cookie-offset, 0px)); }
   .foot { padding: 16px; }
   h1 { font-size: 32px; }
   .mast, .grid, .facts, .stats, .reasons.full li, .card { display: block; }
@@ -655,7 +661,10 @@ textarea { resize: vertical; }
     width: auto;
     flex-direction: column;
     align-items: stretch;
+    padding: 10px 12px;
+    gap: 8px;
   }
+  .cookie-notice p { font-size: 12px; line-height: 1.35; }
   .cookie-notice .scan { margin-top: 0; width: 100%; }
   .auth-card h1 { font-size: 28px; }
   .workflow-actions, .match-actions { display: grid; }

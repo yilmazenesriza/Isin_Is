@@ -7,9 +7,9 @@ export function BlogIndexPage() {
       <header className="mast slim">
         <div>
           <p className="eyebrow">Yazılar</p>
-          <h1>İş ararken ilanı profilinle karşılaştır</h1>
+          <h1>İş arama yazıları: ilan, KPSS ve başvuru</h1>
           <p className="lede">
-            Bu yazılar iş arayanlar içindir. İlan şartını, son başvuru tarihini, kamu ve özel kaynakları
+            Bu yazılar iş arayanlar içindir. İş ilanı şartını, KPSS satırını, son başvuru tarihini, kamu ve özel kaynakları
             ve sahte duyuruları başvurmadan önce nasıl okuyacağını anlatır.
           </p>
         </div>
