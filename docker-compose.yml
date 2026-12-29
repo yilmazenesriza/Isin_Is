@@ -30,6 +30,7 @@ services:
       MAIL_PASSWORD: ${MAIL_PASSWORD:-}
       MAIL_FROM: ${MAIL_FROM:-isinis@isinis.com.tr}
       CONTACT_TO: ${CONTACT_TO:-isinis@isinis.com.tr}
+      SIGNUP_NOTIFY_TO: ${SIGNUP_NOTIFY_TO:-yilmazenesriza@gmail.com}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       PAYTR_MERCHANT_ID: ${PAYTR_MERCHANT_ID:-}
       PAYTR_MERCHANT_KEY: ${PAYTR_MERCHANT_KEY:-}

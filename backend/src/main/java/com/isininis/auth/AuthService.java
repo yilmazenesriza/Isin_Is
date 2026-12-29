@@ -34,12 +34,13 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final LoginLogService loginLog;
     private final com.isininis.profile.GuestProfiles guests;
+    private final SignupNotifyService signupNotify;
     private final SecurityContextRepository securityContextRepository = new HttpSessionSecurityContextRepository();
 
     public AuthService(UserAccountRepository users, ProfileRepository profiles, PasswordEncoder passwords,
                        AuthenticationManager authenticationManager, CurrentUser currentUser,
                        EmailVerificationService verification, LoginLogService loginLog,
-                       com.isininis.profile.GuestProfiles guests) {
+                       com.isininis.profile.GuestProfiles guests, SignupNotifyService signupNotify) {
         this.users = users;
         this.profiles = profiles;
         this.passwords = passwords;
@@ -49,6 +50,7 @@ public class AuthService {
         this.passwordEncoder = passwords;
         this.loginLog = loginLog;
         this.guests = guests;
+        this.signupNotify = signupNotify;
     }
 
     @Transactional
@@ -67,6 +69,7 @@ public class AuthService {
         users.save(account);
         createProfile(account);
         verification.send(account);
+        signupNotify.registered(account, "E-posta");
     }
 
     public UserAccount login(String email, String password, HttpServletRequest request, HttpServletResponse response) {
@@ -104,6 +107,7 @@ public class AuthService {
         }
         String normalized = normalizeEmail(email);
         UserAccount account = users.findByGoogleSubject(subject).orElse(null);
+        boolean created = false;
         if (account == null) {
             UserAccount existing = users.findByEmail(normalized).orElse(null);
             if (existing != null) {
@@ -113,6 +117,7 @@ public class AuthService {
             account.setEmail(normalized);
             account.setGoogleSubject(subject);
             account.setEmailVerified(true);
+            created = true;
         }
         if (account.getId() != null && !account.isActive()) {
             throw new IllegalArgumentException("Bu hesap durdurulmuş.");
@@ -124,6 +129,9 @@ public class AuthService {
         users.save(account);
         if (profiles.findByUserId(account.getId()).isEmpty()) {
             createProfile(account);
+        }
+        if (created) {
+            signupNotify.registered(account, "Google");
         }
         Authentication authentication = new UsernamePasswordAuthenticationToken(
                 account.getEmail(), null, java.util.List.of(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_USER")));

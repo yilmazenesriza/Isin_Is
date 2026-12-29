@@ -266,6 +266,7 @@ The backend reads `backend/src/main/resources/application.yml`. No API keys or s
 | `MAIL_USERNAME` | `isinis@isinis.com.tr` | SMTP username |
 | `MAIL_PASSWORD` | empty | SMTP password; required before reset mail can be sent |
 | `MAIL_FROM` | `isinis@isinis.com.tr` | From address for password-reset mail |
+| `SIGNUP_NOTIFY_TO` | `yilmazenesriza@gmail.com` | Address that receives a notice when a new account is created |
 | `GOOGLE_CLIENT_ID` | empty | Google OAuth client id; login button works after this and the secret are set |
 | `GOOGLE_CLIENT_SECRET` | empty | Google OAuth client secret |
 
