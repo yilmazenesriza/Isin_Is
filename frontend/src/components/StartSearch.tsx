@@ -123,9 +123,15 @@ export function StartSearch({ compact = false }: { compact?: boolean }) {
         <button className="scan" type="submit" disabled={busy}>
           {guestUsed ? "Eşleşen ilanları aç" : busy ? "İlanlar aranıyor…" : "İlanları göster"}
         </button>
-        <p className="quiet start-profile-link">
-          <Link to="/profil" title="İş ilanı için profil yaz">KPSS, ehliyet ve deneyimle profilini yaz</Link>
-        </p>
+        <div className="start-profile-invite">
+          <div>
+            <strong>Profilini oluştur</strong>
+            <p>{guestUsed
+              ? "İlk bakışın tamam. KPSS, ehliyet ve deneyimini yazarsan sonraki ilanlar profilinle karşılaştırılır."
+              : "KPSS, ehliyet ve deneyimini eklersen ilan şartları profilinle yan yana okunur. Üyelik ücretsizdir, CV istenmez."}</p>
+          </div>
+          <Link className="ghost" to="/profil" title="İş ilanı için profil yaz">KPSS, ehliyet ve deneyimle profilini yaz</Link>
+        </div>
       </div>
     </form>
   );

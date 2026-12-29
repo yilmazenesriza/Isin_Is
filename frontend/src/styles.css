@@ -242,8 +242,33 @@ a.scan.compact:hover {
 .start-panel { display: grid; gap: 14px; }
 .start-panel .scan { justify-self: start; margin-top: 4px; }
 .start-search.compact .start-panel { margin-top: 0; }
-.start-profile-link { margin: 0; }
-.start-profile-link a { color: var(--yellow); }
+.start-profile-invite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  margin-top: 4px;
+  padding: 16px 0 10px;
+  border-top: 1px solid var(--line);
+}
+.start-profile-invite strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 15px;
+}
+.start-profile-invite p {
+  margin: 0;
+  max-width: 52ch;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.start-profile-invite .ghost {
+  margin: 0;
+  padding: 10px 14px;
+  white-space: nowrap;
+}
 .crumbs {
   max-width: 920px;
   margin: 0 0 18px;
@@ -652,6 +677,12 @@ textarea { resize: vertical; }
     width: 100%;
     text-align: center;
     margin-top: 12px;
+  }
+  .start-profile-invite { align-items: stretch; }
+  .start-profile-invite .ghost {
+    width: 100%;
+    text-align: center;
+    white-space: normal;
   }
   .stats div + div { border-left: 0; border-top: 1px solid var(--line); }
   .ghost { display: inline-block; margin-top: 12px; }
