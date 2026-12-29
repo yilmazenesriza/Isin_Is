@@ -53,6 +53,7 @@ isinis:
   mail-from: ${MAIL_FROM:isinis@isinis.com.tr}
   mail-password: ${MAIL_PASSWORD:}
   contact-to: ${CONTACT_TO:isinis@isinis.com.tr}
+  signup-notify-to: ${SIGNUP_NOTIFY_TO:yilmazenesriza@gmail.com}
   admin-email: ${ADMIN_EMAIL:}
   paytr:
     merchant-id: ${PAYTR_MERCHANT_ID:}
