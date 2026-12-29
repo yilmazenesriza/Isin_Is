@@ -6,7 +6,7 @@ import { CITIES, DEPARTMENTS, KEYWORDS, LICENSE_CLASSES, OCCUPATIONS, SKILLS } f
 import { StartSearch } from "../components/StartSearch";
 import { loadProfileDraft, saveProfileDraft } from "../draft";
 import { decimalValue, integerValue, sanitizeDecimal, sanitizeInteger } from "../numbers";
-import { EMPTY_PROFILE, type EducationLevel, type Profile, type Target } from "../types";
+import { EMPTY_PROFILE, type EducationLevel, type MerkeziNitelik, type Profile, type Target } from "../types";
 
 export function ProfilePage() {
   const { user, loading } = useAuth();
@@ -19,6 +19,8 @@ export function ProfilePage() {
   const [ready, setReady] = useState(false);
   const [fullForm, setFullForm] = useState(false);
   const [numberDrafts, setNumberDrafts] = useState<Partial<Record<NumberKey, string>>>({});
+  const [nitelikler, setNitelikler] = useState<MerkeziNitelik[]>([]);
+  const [nitelikQuery, setNitelikQuery] = useState("");
 
   useEffect(() => {
     if (loading) return;
@@ -46,6 +48,10 @@ export function ProfilePage() {
       saveProfileDraft(profile);
     }
   }, [profile, ready, user]);
+
+  useEffect(() => {
+    api.merkeziNitelikler().then(setNitelikler).catch(() => setNitelikler([]));
+  }, []);
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -181,7 +187,7 @@ export function ProfilePage() {
               </select>
               <button type="button" className="ghost" onClick={addCity} disabled={!cityPick}>Ekle</button>
             </span>
-            <small>Yalnız seçtiğin illerdeki ilanlar taranır ve eşleşen ilanlara gelir. Boş bırakırsan tüm iller gelir.</small>
+            <small>Yalnız seçtiğin illerdeki ilanlar taranır ve eşleşen ilanlara gelir. Boş bırakırsan tüm iller gelir. Merkezi atama kadroları bu seçime bağlı değildir; illeri o sayfada seçersin.</small>
           </label>
           <SuggestChips
             label="Meslekler"
@@ -226,6 +232,14 @@ export function ProfilePage() {
               {DEPARTMENTS.map((name) => <option key={name} value={name} />)}
             </datalist>
           </label>
+          <NitelikPicker
+            items={nitelikler}
+            selected={profile.osymNitelikCodes ?? []}
+            query={nitelikQuery}
+            level={profile.educationLevel}
+            onQuery={setNitelikQuery}
+            onChange={(osymNitelikCodes) => setProfile((current) => ({ ...current, osymNitelikCodes }))}
+          />
           <label>Üniversite<input value={profile.university} onChange={(event) => setProfile((current) => ({ ...current, university: event.target.value }))} /></label>
           <label>Mezuniyet yılı<input inputMode="numeric" value={shownNumber("graduationYear", profile.graduationYear)} onChange={(event) => integerField("graduationYear", event.target.value)} onBlur={() => settleInteger("graduationYear")} /></label>
           <label>KPSS P1<input inputMode="decimal" value={shownNumber("kpssP1", profile.kpssP1)} onChange={(event) => decimalField("kpssP1", event.target.value)} /></label>
@@ -302,6 +316,70 @@ export function ProfilePage() {
 type ScoreKey = "kpssP1" | "kpssP2" | "kpssP3" | "kpssOnlisans" | "kpssOrtaogretim" | "ydsScore" | "alesScore";
 type IntegerKey = "graduationYear" | "experienceYears";
 type NumberKey = ScoreKey | IntegerKey;
+
+function levelOf(education: EducationLevel): string {
+  if (education === "LISE") return "LISE";
+  if (education === "ONLISANS") return "ONLISANS";
+  return "LISANS";
+}
+
+function NitelikPicker({ items, selected, query, level, onQuery, onChange }: {
+  items: MerkeziNitelik[];
+  selected: string[];
+  query: string;
+  level: EducationLevel;
+  onQuery: (value: string) => void;
+  onChange: (codes: string[]) => void;
+}) {
+  const needle = query.trim().toLocaleLowerCase("tr");
+  const visible = items.filter((item) => {
+    if (item.levels.length > 0 && !item.levels.includes(levelOf(level))) return false;
+    if (!needle) return true;
+    const hay = `${item.code} ${item.condition} ${item.programs.join(" ")}`.toLocaleLowerCase("tr");
+    return hay.includes(needle);
+  });
+
+  function toggle(code: string) {
+    onChange(selected.includes(code) ? selected.filter((item) => item !== code) : [...selected, code]);
+  }
+
+  return (
+    <fieldset className="span license-box nitelik-box">
+      <legend>ÖSYM nitelik kodu</legend>
+      <p className="quiet">ÖSYM KPSS kılavuzlarındaki tüm nitelik kodları, öğrenim düzeyine göre. Birden fazla seçebilirsin. Seçmezsen merkezi atama bölüm/programa göre süzülür.</p>
+      {selected.length > 0 && (
+        <span className="chips">
+          {selected.map((code) => (
+            <button type="button" key={code} onClick={() => toggle(code)}>{code} <span aria-hidden>×</span></button>
+          ))}
+        </span>
+      )}
+      <input
+        value={query}
+        onChange={(event) => onQuery(event.target.value)}
+        placeholder="Kod, bölüm veya öğrenim koşulu ara"
+      />
+      {items.length > 0 && <p className="quiet">{visible.length} nitelik kodu</p>}
+      <div className="nitelik-list">
+        {visible.map((item) => (
+          <label key={item.code} className="check nitelik-item">
+            <input
+              type="checkbox"
+              checked={selected.includes(item.code)}
+              onChange={() => toggle(item.code)}
+            />
+            <span>
+              <strong>{item.code}</strong>
+              {" "}
+              {item.condition}
+            </span>
+          </label>
+        ))}
+        {items.length > 0 && visible.length === 0 && <p className="quiet">Bu aramada nitelik yok.</p>}
+      </div>
+    </fieldset>
+  );
+}
 
 function SuggestChips({ label, values, onChange, placeholder, suggestions, hint }: {
   label: string;

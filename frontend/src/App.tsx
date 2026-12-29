@@ -4,6 +4,7 @@ import { MembershipGate } from "./components/MembershipGate";
 import { Shell } from "./components/Shell";
 import { ForgotPasswordPage } from "./pages/ForgotPasswordPage";
 import { JobsPage } from "./pages/JobsPage";
+import { MerkeziAtamaPage } from "./pages/MerkeziAtamaPage";
 import { LoginPage } from "./pages/LoginPage";
 import { LogoutPage } from "./pages/LogoutPage";
 import { MatchPage } from "./pages/MatchPage";
@@ -55,6 +56,7 @@ export function App() {
           <Route path="profil" element={<ProfilePage />} />
           <Route path="sorgula" element={<QueryPage />} />
           <Route path="ilanlar" element={<JobsPage />} />
+          <Route path="merkezi-atama" element={<MerkeziAtamaPage />} />
           <Route path="ilanlar/:id" element={<MatchPage />} />
           <Route path="cv-analizi" element={<MembershipGate><CvAnalysisPage /></MembershipGate>} />
           <Route path="calisma" element={<MembershipGate><WorkflowPage /></MembershipGate>} />

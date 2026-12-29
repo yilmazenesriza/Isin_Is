@@ -1,4 +1,5 @@
 /** kamuilantakip tarzı sabit listeler — serbest yazım da kabul edilir. */
+export { DEPARTMENTS } from "./departments";
 export const CITIES = [
   "Adana", "Adıyaman", "Afyonkarahisar", "Ağrı", "Aksaray", "Amasya", "Ankara", "Antalya", "Ardahan",
   "Artvin", "Aydın", "Balıkesir", "Bartın", "Batman", "Bayburt", "Bilecik", "Bingöl", "Bitlis", "Bolu",
@@ -11,19 +12,6 @@ export const CITIES = [
   "Uşak", "Van", "Yalova", "Yozgat", "Zonguldak"
 ];
 
-export const DEPARTMENTS = [
-  "Sınıf Öğretmenliği", "Okul Öncesi Öğretmenliği", "Türkçe Öğretmenliği", "Matematik Öğretmenliği",
-  "İngilizce Öğretmenliği", "Rehberlik ve Psikolojik Danışmanlık", "Hemşirelik", "Ebelik", "Tıp",
-  "Diş Hekimliği", "Eczacılık", "Fizyoterapi ve Rehabilitasyon", "Sağlık Yönetimi", "Çocuk Gelişimi",
-  "Sosyal Hizmet", "Psikoloji", "Hukuk", "Adalet", "İktisat", "İşletme", "Maliye", "Kamu Yönetimi",
-  "Muhasebe", "Bankacılık ve Sigortacılık", "Büro Yönetimi", "İlahiyat", "Tarih", "Coğrafya",
-  "Beden Eğitimi ve Spor", "Turizm İşletmeciliği", "Aşçılık", "Gıda Teknolojisi", "Lojistik",
-  "Elektrik", "Makine", "İnşaat Teknolojisi", "Bilgisayar Mühendisliği", "Yazılım Mühendisliği",
-  "Elektrik Mühendisliği", "Elektronik Mühendisliği", "Elektrik-Elektronik Mühendisliği",
-  "Elektronik ve Haberleşme Mühendisliği", "Endüstri Mühendisliği", "Makine Mühendisliği",
-  "İnşaat Mühendisliği", "Mimarlık", "Bilişim Sistemleri Mühendisliği", "Yönetim Bilişim Sistemleri"
-];
-
 export const OCCUPATIONS = [
   "Öğretmen", "Sınıf Öğretmeni", "Okul Öncesi Öğretmeni", "Hemşire", "Ebe", "Doktor", "Eczacı",
   "Sağlık Teknikeri", "Memur", "Büro Personeli", "Zabıt Katibi", "Sekreter", "Muhasebeci",
@@ -32,7 +20,10 @@ export const OCCUPATIONS = [
   "Teknisyen", "Elektrikçi", "Kaynakçı", "Operatör", "İşçi", "Avukat", "Mimar", "Psikolog",
   "Sosyal Çalışmacı", "İnfaz ve Koruma Memuru", "İtfaiye Eri", "Veri Giriş Elemanı",
   "Elektrik-Elektronik Mühendisi", "Elektrik Mühendisi", "Makine Mühendisi", "İnşaat Mühendisi",
-  "Yazılım Geliştirme Uzmanı", "Yazılım Mühendisi", "Bilgisayar İşletmeni", "Bilgi İşlem Personeli"
+  "Yazılım Geliştirme Uzmanı", "Yazılım Mühendisi", "Bilgisayar İşletmeni", "Bilgi İşlem Personeli",
+  "Sağlık Fizikçisi", "Fizyoterapist", "Diyetisyen", "Biyolog", "Odyolog", "Perfüzyonist",
+  "Dil ve Konuşma Terapisti", "Çocuk Gelişimcisi", "Ergoterapist", "Sağlık Teknisyeni",
+  "Diğer Teknik Hizmet Personeli"
 ];
 
 export const SKILLS = [

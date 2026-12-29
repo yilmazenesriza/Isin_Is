@@ -72,6 +72,10 @@ const PAGE_SEO: Record<string, Omit<SeoFields, "path">> = {
     title: "Hesap Silme | İşin İş",
     description: "İşin İş hesabını silme bilgisi."
   },
+  "/merkezi-atama": {
+    title: "Merkezi Atama Kadroları | İşin İş",
+    description: "KPSS-2026/3 Sağlık Bakanlığı sözleşmeli kadrolarını profilinle karşılaştır. Tercih ÖSYM Aday İşlemleri Sistemi’nde yapılır."
+  },
   "/calisma": {
     title: "Kişisel Çalışma ve İş Takibi | İşin İş",
     description: "Beğendiğin ilanı iş takibine ekle. Başvuru sürecin aynı hesapta durur."

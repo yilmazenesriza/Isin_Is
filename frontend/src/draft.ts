@@ -24,6 +24,7 @@ export function profileHasSignal(profile: Profile) {
     || profile.department.trim()
     || profile.experienceSummary.trim()
     || (profile.occupations?.length ?? 0) > 0
+    || (profile.osymNitelikCodes?.length ?? 0) > 0
     || (profile.skills?.length ?? 0) > 0
     || (profile.keywords?.length ?? 0) > 0
     || profile.kpssP1 != null

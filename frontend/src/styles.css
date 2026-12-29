@@ -289,6 +289,17 @@ a.scan.compact:hover {
 .sources p, .sources small { display: block; color: var(--muted); margin: 8px 0 0; font-size: 13px; line-height: 1.4; }
 
 .stack { display: flex; flex-direction: column; gap: 10px; }
+.segment { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 16px; }
+.segment button {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 8px 14px;
+  cursor: pointer;
+  color: #ddd;
+}
+.segment button.on { background: var(--yellow); color: var(--yellow-ink); border-color: var(--yellow); }
+.row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.ghost.tiny { padding: 6px 10px; margin: 0; }
 .card {
   display: flex;
   justify-content: space-between;
@@ -478,6 +489,9 @@ a.scan.compact:hover {
 .notice-body { display: grid; gap: 8px; }
 .notice-body strong { font-size: 17px; }
 .notice-body p { margin: 0; color: #d4d4d4; line-height: 1.5; }
+.notice-body a { color: var(--yellow); }
+.notice-body a.scan,
+.notice-body a.scan:hover { color: var(--yellow-ink); }
 .notice-body .scan { justify-self: start; margin-top: 4px; }
 .callout a, .back { color: var(--yellow); }
 .panel {
@@ -578,6 +592,17 @@ textarea { resize: vertical; }
   margin: 0;
 }
 .license-box legend { padding: 0 6px; color: var(--muted); font-size: 13px; }
+.nitelik-box { display: grid; gap: 10px; }
+.nitelik-list {
+  display: grid;
+  gap: 8px;
+  max-height: 360px;
+  overflow: auto;
+  padding-right: 4px;
+}
+.nitelik-item { align-items: flex-start; }
+.nitelik-item span { line-height: 1.4; }
+.nitelik-item strong { color: var(--yellow); }
 .license-row { display: flex; flex-wrap: wrap; gap: 10px 14px; }
 .check { flex-direction: row; align-items: center; gap: 6px; color: #ddd; }
 .check input { width: auto; }

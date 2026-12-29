@@ -33,6 +33,7 @@ export interface Profile {
   experienceYears: number | null;
   experienceSummary: string;
   occupations: string[];
+  osymNitelikCodes: string[];
   ydsScore: number | null;
   alesScore: number | null;
   /** null = bilinmiyor; [] = ehliyet yok; ["B"] = B sınıfı */
@@ -103,6 +104,65 @@ export interface QueryRun {
   workplaceModes?: string;
 }
 
+export interface MerkeziReason {
+  code: string;
+  label: string;
+  detail: string;
+}
+
+export interface MerkeziCadre {
+  code: string;
+  title: string;
+  organization: string;
+  city: string | null;
+  quota: number;
+  teskilat: string;
+  employment: string;
+  kpssType: string;
+  nitelik: string[];
+  nitelikText: string;
+  note: string;
+  verdict: "UYGUN" | "KONTROL";
+  score: number;
+  reasons: MerkeziReason[];
+}
+
+export interface MerkeziAtama {
+  catalogReady: boolean;
+  code: string;
+  title: string;
+  organization: string;
+  preferenceStart: string;
+  preferenceEnd: string;
+  preferenceStartLabel: string;
+  preferenceEndLabel: string;
+  feeLabel: string;
+  maxPreferences: number;
+  guideUrl: string;
+  applyUrl: string;
+  announcementUrl: string;
+  cadreCount: number;
+  quotaTotal: number;
+  profileReady: boolean;
+  nitelikSelected: boolean;
+  level: string;
+  kpssType: string;
+  uygunCount: number;
+  kontrolCount: number;
+  matchedCount: number;
+  message: string;
+  pendingGuideTitle: string;
+  pendingGuideUrl: string;
+  cadres: MerkeziCadre[];
+}
+
+export interface MerkeziNitelik {
+  code: string;
+  condition: string;
+  programs: string[];
+  levels: string[];
+}
+
 export const SOURCE_LABEL: Record<JobSource, string> = {
   KAMUILAN: "Kamu İlan",
   KARIYER_KAPISI: "Kariyer Kapısı",
@@ -134,6 +194,7 @@ export const EMPTY_PROFILE: Profile = {
   experienceYears: null,
   experienceSummary: "",
   occupations: [],
+  osymNitelikCodes: [],
   ydsScore: null,
   alesScore: null,
   licenses: null,

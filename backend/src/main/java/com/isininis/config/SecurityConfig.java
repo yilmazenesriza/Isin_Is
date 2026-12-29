@@ -79,7 +79,7 @@ public class SecurityConfig {
                                 "/api/auth/consent-intent", "/api/contact", "/api/paytr/bildirim").permitAll()
                         .requestMatchers("/oauth2/**", "/login/oauth2/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/profile", "/api/queries/latest", "/api/queries/limit",
-                                "/api/matches", "/api/matches/**").permitAll()
+                                "/api/matches", "/api/matches/**", "/api/merkezi-atama", "/api/merkezi-atama/**").permitAll()
                         .requestMatchers(HttpMethod.PUT, "/api/profile").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/queries").permitAll()
                         .requestMatchers("/api/**").authenticated()

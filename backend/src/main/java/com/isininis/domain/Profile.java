@@ -65,6 +65,11 @@ public class Profile {
     @Column(columnDefinition = "jsonb")
     private List<String> occupations = new ArrayList<>();
 
+    /** ÖSYM merkezi atama nitelik kodları. Boşsa bölüm/program ile eşleşir. */
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(columnDefinition = "jsonb")
+    private List<String> osymNitelikCodes = new ArrayList<>();
+
     private Double ydsScore;
     private Double alesScore;
 
@@ -133,6 +138,8 @@ public class Profile {
     public void setExperienceSummary(String experienceSummary) { this.experienceSummary = experienceSummary; }
     public List<String> getOccupations() { return occupations; }
     public void setOccupations(List<String> occupations) { this.occupations = occupations; }
+    public List<String> getOsymNitelikCodes() { return osymNitelikCodes; }
+    public void setOsymNitelikCodes(List<String> osymNitelikCodes) { this.osymNitelikCodes = osymNitelikCodes; }
     public Double getYdsScore() { return ydsScore; }
     public void setYdsScore(Double ydsScore) { this.ydsScore = ydsScore; }
     public Double getAlesScore() { return alesScore; }
@@ -161,6 +168,7 @@ public class Profile {
                 || hasItems(preferredCities)
                 || notBlank(department)
                 || hasItems(occupations)
+                || hasItems(osymNitelikCodes)
                 || !skillSignals().isEmpty()
                 || hasItems(keywords)
                 || kpssP1 != null || kpssP2 != null || kpssP3 != null

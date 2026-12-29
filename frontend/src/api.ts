@@ -1,4 +1,4 @@
-import type { Match, Profile, QueryRun } from "./types";
+import type { Match, MerkeziAtama, MerkeziNitelik, Profile, QueryRun } from "./types";
 
 export interface SessionUser {
   email: string;
@@ -220,6 +220,8 @@ export const api = {
     return request<Match[]>(`/api/matches${suffix}`);
   },
   match: (id: string) => request<Match>(`/api/matches/${id}`),
+  merkeziAtama: () => request<MerkeziAtama>("/api/merkezi-atama"),
+  merkeziNitelikler: () => request<MerkeziNitelik[]>("/api/merkezi-atama/nitelikler"),
   cvAnalysisStatus: () => request<{ ready: boolean }>("/api/cv-analysis"),
   analyzeCv: async (text: string, file: File | null, targetJob: string) => {
     await ensureCsrf();

@@ -6,7 +6,7 @@ import { Notice } from "../components/Notice";
 import { registerPath } from "../next";
 import { PUBLISHED_OPTIONS, publishedLabel, queryWhen, type PublishedWindow } from "../days";
 import { ALL_SOURCES, loadStartWorkplaces } from "../startSearch";
-import { SOURCE_LABEL, type JobSource, type Profile, type QueryRun } from "../types";
+import { SOURCE_LABEL, type JobSource, type MerkeziAtama, type Profile, type QueryRun } from "../types";
 import { ALL_WORKPLACES, parseWorkplaceModes, WORKPLACE_OPTIONS, workplaceSummary, type WorkplaceMode } from "../workplace";
 
 const STATUS_LABEL: Record<string, string> = {
@@ -41,11 +41,16 @@ export function QueryPage() {
   const [error, setError] = useState("");
   const [hint, setHint] = useState("");
   const [checked, setChecked] = useState(false);
+  const [atama, setAtama] = useState<MerkeziAtama | null>(null);
   const [picked, setPicked] = useState<JobSource[]>(ALL_SOURCES);
   const [published, setPublished] = useState<PublishedWindow>("");
   const [workplaces, setWorkplaces] = useState<WorkplaceMode[]>(ALL_WORKPLACES);
   const watching = useRef(false);
   const alive = useRef(true);
+
+  useEffect(() => {
+    api.merkeziAtama().then(setAtama).catch(() => undefined);
+  }, []);
 
   useEffect(() => {
     alive.current = true;
@@ -233,6 +238,15 @@ export function QueryPage() {
       {(hint === "wait" || waiting) && !guestUsed && limit && (
         <Notice title="Biraz beklemen gerekiyor">
           Yeni sorgulama için {waitLabel(limit.remainingSeconds)} beklemen gerekiyor.
+        </Notice>
+      )}
+      {atama?.catalogReady && (
+        <Notice
+          title={atama.profileReady ? `${atama.matchedCount} merkezi atama kadrosu` : "Merkezi atama açık"}
+          actionTo="/merkezi-atama"
+          actionLabel="Kadroları gör"
+        >
+          {atama.organization} {atama.code}. Tercihler {atama.preferenceStartLabel} – {atama.preferenceEndLabel}.
         </Notice>
       )}
       {checked && !profile?.ready && hint !== "profile" && (

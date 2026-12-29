@@ -48,7 +48,7 @@ public class ProfileService {
         profile.setCity(clean(request.city(), 40));
         profile.setPreferredCities(TextKit.cleanList(request.preferredCities(), 8));
         profile.setEducationLevel(request.educationLevel() == null ? Enums.EducationLevel.LISANS : request.educationLevel());
-        profile.setDepartment(clean(request.department(), 80));
+        profile.setDepartment(clean(request.department(), 120));
         profile.setUniversity(clean(request.university(), 120));
         profile.setGraduationYear(request.graduationYear());
         profile.setKpssP1(score(request.kpssP1(), "KPSS P1"));
@@ -59,6 +59,7 @@ public class ProfileService {
         profile.setExperienceYears(years(request.experienceYears()));
         profile.setExperienceSummary(clean(request.experienceSummary(), 1500));
         profile.setOccupations(TextKit.cleanList(request.occupations(), 8));
+        profile.setOsymNitelikCodes(cleanNitelik(request.osymNitelikCodes()));
         profile.setYdsScore(score(request.ydsScore(), "YDS"));
         profile.setAlesScore(score(request.alesScore(), "ALES"));
         profile.setLicenses(cleanLicenses(request.licenses()));
@@ -143,6 +144,26 @@ public class ProfileService {
     private static final java.util.Set<String> ALLOWED_LICENSES = java.util.Set.of(
             "A", "B", "BE", "C", "CE", "D", "D1", "DE", "G"
     );
+
+    private List<String> cleanNitelik(List<String> values) {
+        java.util.LinkedHashSet<String> out = new java.util.LinkedHashSet<>();
+        if (values == null) {
+            return new java.util.ArrayList<>();
+        }
+        for (String value : values) {
+            if (value == null) {
+                continue;
+            }
+            String code = value.trim().replaceAll("[^0-9]", "");
+            if (code.length() >= 3 && code.length() <= 6) {
+                out.add(code);
+            }
+            if (out.size() >= 20) {
+                break;
+            }
+        }
+        return new java.util.ArrayList<>(out);
+    }
 
     private List<String> cleanLicenses(List<String> values) {
         if (values == null) {

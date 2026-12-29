@@ -5,7 +5,7 @@ import { JobCard } from "../components/JobCard";
 import { Notice } from "../components/Notice";
 import { registerPath } from "../next";
 import { isExpired, PUBLISHED_OPTIONS, publishedWithin, type PublishedWindow } from "../days";
-import { SOURCE_LABEL, type JobSource, type Match, type Sector } from "../types";
+import { SOURCE_LABEL, type JobSource, type Match, type MerkeziAtama, type Sector } from "../types";
 import { ALL_WORKPLACES, classifyWorkplace, parseWorkplaceModes, WORKPLACE_OPTIONS, type WorkplaceMode } from "../workplace";
 
 const sources: Array<JobSource | ""> = [
@@ -28,6 +28,11 @@ export function JobsPage() {
   const [matches, setMatches] = useState<Match[]>([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [atama, setAtama] = useState<MerkeziAtama | null>(null);
+
+  useEffect(() => {
+    api.merkeziAtama().then(setAtama).catch(() => undefined);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -172,6 +177,15 @@ export function JobsPage() {
         </fieldset>
       </div>
       {error && <p className="banner">{error}</p>}
+      {atama?.catalogReady && (
+        <Notice
+          title={atama.profileReady ? `${atama.matchedCount} merkezi atama kadrosu` : "Merkezi atama açık"}
+          actionTo="/merkezi-atama"
+          actionLabel="Kadroları gör"
+        >
+          {atama.organization} {atama.code}. Tercihler {atama.preferenceStartLabel} – {atama.preferenceEndLabel}. Tercih ÖSYM’de yapılır.
+        </Notice>
+      )}
       {!user && !loading && visible.length > 0 && (
         <Notice title="Bu listeyi kaybetme" actionTo={registerPath("/ilanlar")} actionLabel="Üye ol">
           Sonuçları hesapta tutmak ve her sabah yeni ilan almak için üye ol. Üyelik ücretsizdir.

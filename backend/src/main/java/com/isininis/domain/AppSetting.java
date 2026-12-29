@@ -12,7 +12,7 @@ public class AppSetting {
     @Column(length = 80)
     private String key;
 
-    @Column(nullable = false, length = 200)
+    @Column(nullable = false, length = 1000)
     private String value;
 
     public String getKey() { return key; }

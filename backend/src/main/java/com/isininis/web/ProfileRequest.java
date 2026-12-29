@@ -23,6 +23,7 @@ public record ProfileRequest(
         Integer experienceYears,
         String experienceSummary,
         List<String> occupations,
+        List<String> osymNitelikCodes,
         Double ydsScore,
         Double alesScore,
         List<String> licenses,
