@@ -17,6 +17,8 @@ import { SsoContinuePage } from "./pages/SsoContinuePage";
 import { ContactPage } from "./pages/ContactPage";
 import { CvAnalysisPage } from "./pages/CvAnalysisPage";
 import { WelcomePage } from "./pages/WelcomePage";
+import { GuidePage } from "./pages/GuidePage";
+import { NotFoundPage } from "./pages/NotFoundPage";
 import { BlogIndexPage } from "./pages/BlogIndexPage";
 import { BlogPostPage } from "./pages/BlogPostPage";
 import { WorkflowPage } from "./pages/WorkflowPage";
@@ -65,6 +67,12 @@ export function App() {
           <Route path="hakkimizda" element={<LegalPage doc={aboutDoc} />} />
           <Route path="yazilar" element={<BlogIndexPage />} />
           <Route path="yazilar/:slug" element={<BlogPostPage />} />
+          <Route path="is-ilanlari" element={<GuidePage />} />
+          <Route path="kamu-is-ilanlari" element={<GuidePage />} />
+          <Route path="ozel-sektor-is-ilanlari" element={<GuidePage />} />
+          <Route path="kpss-personel-alimi" element={<GuidePage />} />
+          <Route path="part-time-is-ilanlari" element={<GuidePage />} />
+          <Route path="uzaktan-is-ilanlari" element={<GuidePage />} />
           <Route path="hesap" element={<MembershipGate><AccountPage /></MembershipGate>} />
           <Route path="odeme" element={<MembershipGate><PaymentPage /></MembershipGate>} />
           <Route path="odeme/tamam" element={<MembershipGate><PaymentDonePage /></MembershipGate>} />
@@ -78,6 +86,7 @@ export function App() {
           <Route path="teslimat-iade" element={<LegalPage doc={deliveryRefundDoc} />} />
           <Route path="cerez" element={<LegalPage doc={cookieDoc} />} />
           <Route path="hesap-silme" element={<LegalPage doc={deletionDoc} />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
       <CookieNotice />

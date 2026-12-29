@@ -48,7 +48,7 @@ export const blogPosts: BlogPost[] = [
   {
     slug: "kamu-ve-ozel-is-ilanlarini-karsilastirmak",
     title: "Kamu ve özel iş ilanlarını şehir ve bölüme göre karşılaştırmak",
-    seoTitle: "Kamu ve Özel İlanları Karşılaştır",
+    seoTitle: "Kamu ve Özel İş İlanlarını Karşılaştır | İşin İş",
     description: "Kamu ve özel kaynaklardaki ilanları şehir ve bölüme göre nasıl ayıracağını, başvurudan önce neye bakacağını anlatır.",
     intro: "Aynı gün hem kamu duyurusu hem özel sektör ilanı çıkabilir. Şehir ve bölüm yazılmadan liste uzar; asıl iş, senin şartına uyanları ayırmaktır. İki tarafın dili de farklıdır.",
     sections: [
@@ -79,7 +79,7 @@ export const blogPosts: BlogPost[] = [
   {
     slug: "kpss-ehliyet-deneyim-ilan-sarti",
     title: "KPSS, ehliyet ve deneyim: ilan şartını başvurmadan önce oku",
-    seoTitle: "İlan Şartını Önce Oku | İşin İş",
+    seoTitle: "KPSS, Ehliyet ve Deneyim Şartı | İşin İş",
     description: "KPSS, ehliyet ve deneyim şartını ilan metninden okuyup profilinle nasıl karşılaştıracağını adım adım anlatır.",
     intro: "Bir ilan başlığı uyuyor gibi durabilir. Asıl eleme çoğu zaman puan türü, ehliyet sınıfı veya istenen deneyim yılında olur. Başvurmadan önce bu üç satırı okumak zaman kazandırır.",
     sections: [
@@ -112,7 +112,7 @@ export const blogPosts: BlogPost[] = [
   {
     slug: "part-time-uzaktan-is-ilan-metni",
     title: "Part time ve uzaktan iş ararken ilan metninde nelere bakmalısın",
-    seoTitle: "Part Time ve Uzaktan İş İlanları",
+    seoTitle: "Part Time ve Uzaktan İş İlanları | İşin İş",
     description: "Part time ve uzaktan iş ararken ilan metnindeki çalışma düzeni, şehir ve saat şartlarını nasıl okuyacağını anlatır.",
     intro: "Yarı zamanlı veya uzaktan yazan her ilan aynı düzeni anlatmaz. Saat, gün, şehir ve işin ofiste mi evde mi yapılacağı çoğu zaman gövde metninde durur.",
     sections: [
@@ -143,7 +143,7 @@ export const blogPosts: BlogPost[] = [
   {
     slug: "ayni-is-ilani-birden-fazla-sitede",
     title: "Aynı iş ilanı neden birden fazla sitede çıkar, nasıl ayıklanır",
-    seoTitle: "Aynı İş İlanını Tek Listede Gör",
+    seoTitle: "Aynı İş İlanını Tek Listede Gör | İşin İş",
     description: "Aynı iş ilanı birden fazla sitede çıkınca nasıl ayıklanacağını ve başvuruyu kaynağın sayfasından nasıl yapacağını anlatır.",
     intro: "Aynı pozisyon hem Kariyer.net’te hem LinkedIn’de, kamu tarafında hem kurum sayfasında hem ilan sitesinde durabilir. Ayrı ayrı bakınca aynı ilanı birkaç kez okursun.",
     sections: [

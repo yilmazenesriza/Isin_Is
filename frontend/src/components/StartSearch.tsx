@@ -67,8 +67,8 @@ export function StartSearch({ compact = false }: { compact?: boolean }) {
         <header className="mast slim">
           <div>
             <p className="eyebrow">İşin İş</p>
-            <h1>Mesleğine uyan ilanları gör</h1>
-            <p className="lede">Meslek, şehir ve çalışma düzeni yeter. Kayıt olmadan bir kez tarayabilirsin. Üyelik ücretsizdir, CV istenmez.</p>
+            <h1>Meslek ve şehre göre iş ilanlarını gör</h1>
+            <p className="lede">Kamu ve özel iş ilanları meslek, şehir ve çalışma düzenine göre taranır. Kayıt olmadan bir kez bakabilirsin. Üyelik ücretsizdir, CV istenmez.</p>
           </div>
         </header>
       )}
