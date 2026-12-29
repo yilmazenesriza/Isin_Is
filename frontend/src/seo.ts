@@ -116,6 +116,56 @@ const PAGE_SEO: Record<string, PageSeo> = {
     title: "E-posta doğrulama | İşin İş",
     description: "İşin İş hesabının e-postasını doğrula.",
     robots: "noindex,follow"
+  },
+  "/sorgula": {
+    title: "İş İlanı Sorgula | İşin İş",
+    description: "Profilindeki meslek, şehir ve çalışma düzenine göre kamu ve özel iş ilanlarını tara.",
+    robots: "noindex,follow"
+  },
+  "/ilanlar": {
+    title: "Eşleşen İş İlanları | İşin İş",
+    description: "Profilinle eşleşen kamu ve özel iş ilanlarını gör. Şartları kaynak sayfada kontrol et.",
+    robots: "noindex,follow"
+  },
+  "/hesap": {
+    title: "Hesap | İşin İş",
+    description: "İşin İş hesap bilgilerin, günlük ilan maili ve abonelik.",
+    robots: "noindex,follow"
+  },
+  "/yonetim": {
+    title: "Site Ayarları | İşin İş",
+    description: "İşin İş yönetim ayarları.",
+    robots: "noindex,follow"
+  },
+  "/yonetim/uyeler": {
+    title: "Üye Yönetimi | İşin İş",
+    description: "İşin İş üye yönetimi.",
+    robots: "noindex,follow"
+  },
+  "/cikis": {
+    title: "Çıkış | İşin İş",
+    description: "İşin İş oturumunu kapat.",
+    robots: "noindex,follow"
+  },
+  "/sso/devam": {
+    title: "Giriş devam | İşin İş",
+    description: "Kişisel çalışma alanına geçiş.",
+    robots: "noindex,follow"
+  },
+  "/odeme/tamam": {
+    title: "Ödeme tamam | İşin İş",
+    description: "İşin İş ücretli plan ödemesi tamamlandı.",
+    robots: "noindex,follow"
+  },
+  "/odeme/hata": {
+    title: "Ödeme alınamadı | İşin İş",
+    description: "İşin İş ücretli plan ödemesi tamamlanamadı.",
+    robots: "noindex,follow"
+  },
+  "/workflow": {
+    title: "Kişisel Çalışma ve İş Takibi | İşin İş",
+    description: "Beğendiğin ilanı iş takibine ekle. Başvuru sürecin aynı hesapta durur.",
+    robots: "noindex,follow"
   }
 };
 
@@ -183,7 +233,14 @@ function organizationLd(): Record<string, unknown> {
     url: `${SITE_URL}/`,
     logo: `${SITE_URL}/icon-192.png`,
     email: "isinis@isinis.com.tr",
-    areaServed: "TR"
+    areaServed: "TR",
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "Cumhuriyet Mah. 1337. Sk. No:10/5 Tüküçoğlu Apt.",
+      addressLocality: "Altınordu",
+      addressRegion: "Ordu",
+      addressCountry: "TR"
+    }
   };
 }
 
@@ -272,6 +329,17 @@ export function seoForPath(pathname: string, article?: { title: string; descript
     };
   }
 
+  if (pathname.startsWith("/ilanlar/") && pathname !== "/ilanlar/") {
+    return {
+      title: "İlan ayrıntısı | İşin İş",
+      description: "Eşleşen ilanın şartlarını ve kaynak bağlantılarını gör. Başvuruyu ilanın kendi sayfasında yap.",
+      path: pathname,
+      robots: "noindex,follow",
+      ogType: "website",
+      jsonLd: [organizationLd(), websiteLd()]
+    };
+  }
+
   const guide = guideByPath(pathname);
   if (guide) {
     return {
@@ -310,8 +378,10 @@ export function seoForPath(pathname: string, article?: { title: string; descript
   }
 
   const robots = page.robots ?? (isNoIndexPath(pathname) ? "noindex,follow" : "index,follow");
-  const jsonLd: Record<string, unknown>[] = [organizationLd(), websiteLd(), breadcrumbLd(pathname, page.title)];
-  if (pathname === "/") {
+  const jsonLd: Record<string, unknown>[] = [organizationLd(), websiteLd()];
+  if (pathname !== "/") {
+    jsonLd.push(breadcrumbLd(pathname, page.title));
+  } else {
     jsonLd.push(faqLd(HOME_FAQS));
     jsonLd.push({
       "@type": "WebPage",
@@ -373,5 +443,7 @@ export function applySeo(fields: SeoFields) {
   upsertMeta('meta[name="twitter:description"]', { name: "twitter:description", content: fields.description });
   upsertMeta('meta[name="twitter:image"]', { name: "twitter:image", content: OG_IMAGE });
   upsertMeta('link[rel="canonical"]', { rel: "canonical", href: url });
+  upsertMeta('link[rel="alternate"][hreflang="tr"]', { rel: "alternate", hreflang: "tr", href: url });
+  upsertMeta('link[rel="alternate"][hreflang="x-default"]', { rel: "alternate", hreflang: "x-default", href: url });
   upsertJsonLd(fields.jsonLd);
 }

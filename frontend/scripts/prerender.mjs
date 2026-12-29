@@ -35,20 +35,49 @@ function faqHtml(faqs) {
   return faqs.map((faq) => `<h3>${escapeHtml(faq.question)}</h3><p>${escapeHtml(faq.answer)}</p>`).join("");
 }
 
+function crumbHtml(path, title) {
+  if (path === "/") return "";
+  const items = [{ href: "/", label: "Ana sayfa" }];
+  if (path.startsWith("/yazilar/") && path !== "/yazilar") {
+    items.push({ href: "/yazilar", label: "Yazılar" });
+  }
+  if (path.startsWith("/ilanlar/") && path !== "/ilanlar") {
+    items.push({ href: "/ilanlar", label: "Eşleşen ilanlar" });
+  }
+  if (path.startsWith("/yonetim/") && path !== "/yonetim") {
+    items.push({ href: "/yonetim", label: "Yönetim" });
+  }
+  items.push({ href: path, label: title.replace(" | İşin İş", "") });
+  const links = items.map((item, index) => {
+    const piece = index === items.length - 1
+      ? `<span>${escapeHtml(item.label)}</span>`
+      : `<a href="${escapeAttr(item.href)}" title="${escapeAttr(item.label)}">${escapeHtml(item.label)}</a>`;
+    return `${index > 0 ? " · " : ""}${piece}`;
+  }).join("");
+  return `<nav aria-label="Sayfa konumu">${links}</nav>`;
+}
+
 function homeBody() {
   return `
     <main>
       <p>İşin İş</p>
       <h1>Meslek ve şehre göre iş ilanlarını gör</h1>
       <p>Kamu ve özel iş ilanlarını meslek, şehir ve çalışma düzenine göre karşılaştır. Kayıt olmadan bir kez tarayabilirsin. Üyelik ücretsizdir, CV istenmez.</p>
-      <p><a href="/is-ilanlari">İş ilanları</a> · <a href="/kamu-is-ilanlari">Kamu iş ilanları</a> · <a href="/ozel-sektor-is-ilanlari">Özel sektör iş ilanları</a> · <a href="/kpss-personel-alimi">KPSS personel alımı</a></p>
+      <p><a href="/is-ilanlari" title="Meslek ve şehre göre iş ilanları">İş ilanları</a> · <a href="/kamu-is-ilanlari" title="Kamu iş ilanları">Kamu iş ilanları</a> · <a href="/ozel-sektor-is-ilanlari" title="Özel sektör iş ilanları">Özel sektör iş ilanları</a> · <a href="/kpss-personel-alimi" title="KPSS personel alımı">KPSS personel alımı</a> · <a href="/part-time-is-ilanlari" title="Part time iş ilanları">Part time iş ilanları</a> · <a href="/uzaktan-is-ilanlari" title="Uzaktan iş ilanları">Uzaktan iş ilanları</a></p>
+      <h2>İş ilanlarına meslek, şehir ve çalışma düzeniyle bak</h2>
+      <p>Kamu iş ilanları, özel sektör ilanları, KPSS personel alımı, part time ve uzaktan işler ayrı rehberlerde anlatılır. Tarama yine profilindeki üç bilgiyle başlar. Hemşire, öğretmen, şoför, memur, muhasebe veya yazılım gibi net bir unvan, uzun bir cümleden daha iyi eşleşir.</p>
       <h2>Profilini yaz, ilanlar taransın</h2>
-      <p>Karşılaştırma meslek, şehir ve çalışma düzeniyle başlar. KPSS, ehliyet ve deneyim ilanda geçiyorsa sonra eklenir.</p>
+      <p>Karşılaştırma meslek, şehir ve çalışma düzeniyle başlar. Üye olmadan da bir kez tarayabilirsin. Formda mesleğini yaz, şehrini seç, iş yerinde, uzaktan veya hibrit düzeni işaretle. Sonuçta ilanın neden uyduğu veya hangi satırın kontrol edilmesi gerektiği görünür.</p>
+      <p>KPSS, ehliyet ve deneyim ilanda geçiyorsa sonra eklenir. Puan türü, ehliyet sınıfı ve deneyim yılı çoğu zaman ilan başlığında değil metnin içindedir.</p>
       <h2>Kamu ve özel kaynaklardaki açık pozisyonlar</h2>
-      <p>Kariyer Kapısı, Kamu İlan, Resmî Gazete, İŞKUR, ilan.gov.tr, ÇŞB Yerel Yönetimler, TÜBİTAK Kariyer, LinkedIn ve Kariyer.net taranır. İşin İş bu sitelerin veya kurumların kendisi değildir.</p>
+      <p>Kamu duyuruları Kariyer Kapısı, Kamu İlan, Resmî Gazete ve İŞKUR üzerinden okunur. ilan.gov.tr, ÇŞB Yerel Yönetimler ve TÜBİTAK Kariyer de taranır. Özel sektörde LinkedIn ve Kariyer.net üzerindeki açık ilanlar aynı karşılaştırmaya girer. İşin İş bu sitelerin veya kurumların kendisi değildir.</p>
+      <h2>Her ilanda neden uyduğunu veya neyi kontrol etmen gerektiğini gör</h2>
+      <p>Aynı pozisyon birden fazla kaynakta çıksa da eşleşenler listesinde bir kez gösterilir. Eşleşme bir işe alım kararı değildir. Şartları kaynak sayfada kontrol eder, başvuruyu orada yaparsın. Son başvuru tarihi, belge listesi ve başvuru adresi kaynakta durur.</p>
+      <h2>İşin İş nasıl çalışır, kim işletir</h2>
+      <p>İşin İş, yazdığın profili kamuya açık ilanlarla karşılaştıran bağımsız bir sitedir. İşletmeci ve adres <a href="/hakkimizda" title="İşin İş hakkında">Hakkımızda</a> sayfasındadır. Profilin işverene veya kamu kurumuna gönderilmez. CV istenmez. Uygun görünmek işe alınacağın anlamına gelmez. Soru için <a href="/iletisim" title="Bize ulaşın">Bize ulaşın</a> formunu veya isinis@isinis.com.tr adresini kullan.</p>
       <h2>Sık sorulanlar</h2>
       ${faqHtml(HOME_FAQS)}
-      <p><a href="/yazilar">İş arama yazıları</a> · <a href="/kayit">Ücretsiz üye ol</a> · <a href="/profil">Profil yaz</a></p>
+      <p><a href="/yazilar" title="İş arama yazıları">İş arama yazıları</a> · <a href="/kayit" title="Ücretsiz üye ol">Ücretsiz üye ol</a> · <a href="/profil" title="Profil yaz">Profil yaz</a> · <a href="/hakkimizda" title="İşin İş hakkında">Hakkımızda</a></p>
     </main>`;
 }
 
@@ -56,9 +85,10 @@ function guideBody(page) {
   const sections = page.sections.map((section) => (
     `<h2>${escapeHtml(section.heading)}</h2>${section.paragraphs.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join("")}`
   )).join("");
-  const related = page.related.map((item) => `<a href="${escapeAttr(item.to)}">${escapeHtml(item.label)}</a>`).join(" · ");
+  const related = page.related.map((item) => `<a href="${escapeAttr(item.to)}" title="${escapeAttr(item.label)}">${escapeHtml(item.label)}</a>`).join(" · ");
   return `
     <main>
+      ${crumbHtml(page.path, page.seoTitle)}
       <p>${escapeHtml(page.eyebrow)}</p>
       <h1>${escapeHtml(page.title)}</h1>
       <p>${escapeHtml(page.intro)}</p>
@@ -66,16 +96,17 @@ function guideBody(page) {
       <h2>Sık sorulanlar</h2>
       ${faqHtml(page.faqs)}
       <p>${related}</p>
-      <p><a href="/">İş ilanlarına bak</a> · <a href="/kayit">Ücretsiz üye ol</a></p>
+      <p><a href="/" title="İş ilanlarına bak">İş ilanlarına bak</a> · <a href="/kayit" title="Ücretsiz üye ol">Ücretsiz üye ol</a></p>
     </main>`;
 }
 
 function blogIndexBody() {
   const items = blogPosts.map((post) => (
-    `<article><h2><a href="/yazilar/${escapeAttr(post.slug)}">${escapeHtml(post.title)}</a></h2><p>${escapeHtml(post.intro)}</p></article>`
+    `<article><h2><a href="/yazilar/${escapeAttr(post.slug)}" title="${escapeAttr(post.title)}">${escapeHtml(post.title)}</a></h2><p>${escapeHtml(post.intro)}</p></article>`
   )).join("");
   return `
     <main>
+      ${crumbHtml("/yazilar", "İş arama yazıları")}
       <p>Yazılar</p>
       <h1>İş ararken ilanı profilinle karşılaştır</h1>
       <p>Bu yazılar iş arayanlar içindir. İlan şartını, son başvuru tarihini, kamu ve özel kaynakları ve sahte duyuruları başvurmadan önce nasıl okuyacağını anlatır.</p>
@@ -89,11 +120,12 @@ function blogPostBody(post) {
   )).join("");
   return `
     <main>
+      ${crumbHtml(`/yazilar/${post.slug}`, post.title)}
       <p>Yazılar</p>
       <h1>${escapeHtml(post.title)}</h1>
       <p>${escapeHtml(post.intro)}</p>
       ${sections}
-      <p><a href="/yazilar">Tüm yazılar</a> · <a href="/profil">Profilini doldur</a> · <a href="/is-ilanlari">İş ilanları</a></p>
+      <p><a href="/yazilar" title="Tüm yazılar">Tüm yazılar</a> · <a href="/profil" title="Profilini doldur">Profilini doldur</a> · <a href="/is-ilanlari" title="İş ilanları">İş ilanları</a></p>
     </main>`;
 }
 
@@ -103,6 +135,7 @@ function legalBody(doc) {
   )).join("");
   return `
     <main>
+      ${crumbHtml(`/${doc.slug}`, doc.title)}
       <p>${escapeHtml(doc.eyebrow)}</p>
       <h1>${escapeHtml(doc.title)}</h1>
       <p>${escapeHtml(doc.intro)}</p>
@@ -110,13 +143,24 @@ function legalBody(doc) {
     </main>`;
 }
 
-function simpleBody(title, description, extra = "") {
+function simpleBody(path, title, description, extra = "") {
   return `
     <main>
+      ${crumbHtml(path, title)}
       <h1>${escapeHtml(title)}</h1>
       <p>${escapeHtml(description)}</p>
       ${extra}
-      <p><a href="/">İş ilanlarına bak</a> · <a href="/yazilar">Yazılar</a></p>
+      <p><a href="/" title="İş ilanlarına bak">İş ilanlarına bak</a> · <a href="/yazilar" title="Yazılar">Yazılar</a></p>
+    </main>`;
+}
+
+function notFoundBody() {
+  return `
+    <main>
+      <p>İşin İş</p>
+      <h1>Sayfa bulunamadı</h1>
+      <p>Bu adreste bir sayfa yok. Meslek ve şehir seçerek iş ilanlarına bakabilir, yazılardan ilan okumayı öğrenebilirsin.</p>
+      <p><a href="/" title="İş ilanlarına bak">İş ilanlarına bak</a> · <a href="/yazilar" title="İş arama yazıları">Yazılar</a></p>
     </main>`;
 }
 
@@ -133,43 +177,45 @@ function bodyFor(pathname) {
   if (legal) return legalBody(legal);
   const seo = seoForPath(pathname);
   if (pathname === "/profil") {
-    return simpleBody("İlanları görmek için üç bilgi yeter", seo.description, "<p>Meslek, şehir ve çalışma düzenini yaz. KPSS, ehliyet ve deneyimi sonuçlardan sonra ekleyebilirsin.</p>");
+    return simpleBody(pathname, "İlanları görmek için üç bilgi yeter", seo.description, "<p>Meslek, şehir ve çalışma düzenini yaz. KPSS, ehliyet ve deneyimi sonuçlardan sonra ekleyebilirsin.</p>");
   }
   if (pathname === "/merkezi-atama") {
-    return simpleBody("KPSS merkezi atama kadroları", seo.description, "<p>KPSS-2026/3 Sağlık Bakanlığı sözleşmeli kadroları profilinle karşılaştırılır. Tercih ÖSYM Aday İşlemleri Sistemi’nde yapılır.</p>");
+    return simpleBody(pathname, "KPSS merkezi atama kadroları", seo.description, "<p>KPSS-2026/3 Sağlık Bakanlığı sözleşmeli kadroları profilinle karşılaştırılır. Tercih ÖSYM Aday İşlemleri Sistemi’nde yapılır.</p>");
   }
   if (pathname === "/kayit") {
-    return simpleBody("Ücretsiz üye ol", seo.description);
+    return simpleBody(pathname, "Ücretsiz üye ol", seo.description);
   }
   if (pathname === "/giris") {
-    return simpleBody("Giriş yap", seo.description);
+    return simpleBody(pathname, "Giriş yap", seo.description);
   }
   if (pathname === "/iletisim") {
-    return simpleBody("Bize ulaşın", seo.description, '<p>E-posta: <a href="mailto:isinis@isinis.com.tr">isinis@isinis.com.tr</a></p>');
+    return simpleBody(pathname, "Bize ulaşın", seo.description, '<p>E-posta: <a href="mailto:isinis@isinis.com.tr" title="İşin İş e-posta">isinis@isinis.com.tr</a></p>');
   }
-  return simpleBody(seo.title.replace(" | İşin İş", ""), seo.description);
+  return simpleBody(pathname, seo.title.replace(" | İşin İş", ""), seo.description);
 }
 
-function applyHead(template, seo) {
+function applyHead(template, seo, body) {
   const url = absoluteUrl(seo.path);
   const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@graph": seo.jsonLd });
   let html = template;
   html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(seo.title)}</title>`);
-  html = html.replace(/<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${escapeAttr(seo.description)}" />`);
-  html = html.replace(/<link rel="canonical" href="[^"]*" \/>/, `<link rel="canonical" href="${escapeAttr(url)}" />`);
-  html = html.replace(/<meta property="og:type" content="[^"]*" \/>/, `<meta property="og:type" content="${escapeAttr(seo.ogType)}" />`);
-  html = html.replace(/<meta property="og:title" content="[^"]*" \/>/, `<meta property="og:title" content="${escapeAttr(seo.title)}" />`);
-  html = html.replace(/<meta property="og:description" content="[^"]*" \/>/, `<meta property="og:description" content="${escapeAttr(seo.description)}" />`);
-  html = html.replace(/<meta property="og:url" content="[^"]*" \/>/, `<meta property="og:url" content="${escapeAttr(url)}" />`);
-  html = html.replace(/<meta name="twitter:title" content="[^"]*" \/>/, `<meta name="twitter:title" content="${escapeAttr(seo.title)}" />`);
-  html = html.replace(/<meta name="twitter:description" content="[^"]*" \/>/, `<meta name="twitter:description" content="${escapeAttr(seo.description)}" />`);
+  html = html.replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${escapeAttr(seo.description)}">`);
+  html = html.replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${escapeAttr(url)}">`);
+  html = html.replace(/<link rel="alternate" hreflang="tr" href="[^"]*">/, `<link rel="alternate" hreflang="tr" href="${escapeAttr(url)}">`);
+  html = html.replace(/<link rel="alternate" hreflang="x-default" href="[^"]*">/, `<link rel="alternate" hreflang="x-default" href="${escapeAttr(url)}">`);
+  html = html.replace(/<meta property="og:type" content="[^"]*">/, `<meta property="og:type" content="${escapeAttr(seo.ogType)}">`);
+  html = html.replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${escapeAttr(seo.title)}">`);
+  html = html.replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${escapeAttr(seo.description)}">`);
+  html = html.replace(/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${escapeAttr(url)}">`);
+  html = html.replace(/<meta name="twitter:title" content="[^"]*">/, `<meta name="twitter:title" content="${escapeAttr(seo.title)}">`);
+  html = html.replace(/<meta name="twitter:description" content="[^"]*">/, `<meta name="twitter:description" content="${escapeAttr(seo.description)}">`);
   if (!html.includes('name="robots"')) {
-    html = html.replace("</title>", `</title>\n    <meta name="robots" content="${escapeAttr(seo.robots)}" />`);
+    html = html.replace("</title>", `</title>\n    <meta name="robots" content="${escapeAttr(seo.robots)}">`);
   } else {
-    html = html.replace(/<meta name="robots" content="[^"]*" \/>/, `<meta name="robots" content="${escapeAttr(seo.robots)}" />`);
+    html = html.replace(/<meta name="robots" content="[^"]*">/, `<meta name="robots" content="${escapeAttr(seo.robots)}">`);
   }
   html = html.replace("</head>", `    <script type="application/ld+json" id="isinis-jsonld">${jsonLd}</script>\n  </head>`);
-  html = html.replace('<div id="root"></div>', `<div id="root">${bodyFor(seo.path)}</div>`);
+  html = html.replace('<div id="root"></div>', `<div id="root">${body ?? bodyFor(seo.path)}</div>`);
   return html;
 }
 
@@ -186,6 +232,11 @@ async function writeRoute(template, route, article) {
   await writeFile(file, html);
 }
 
+async function writeSpecial(template, fileName, seo, body) {
+  const html = applyHead(template, seo, body);
+  await writeFile(join(dist, fileName), html);
+}
+
 function sitemapXml(paths) {
   const urls = paths.map((path) => {
     const priority = path === "/" ? "1.0" : path.startsWith("/yazilar/") || path.includes("ilan") || path.includes("kpss") ? "0.8" : "0.6";
@@ -195,6 +246,8 @@ function sitemapXml(paths) {
 }
 
 const template = await readFile(join(dist, "index.html"), "utf8");
+await writeFile(join(dist, "app.html"), template);
+
 const routes = [
   ...INDEXABLE_PATHS,
   ...blogPosts.map((post) => `/yazilar/${post.slug}`)
@@ -211,11 +264,44 @@ const privateRoutes = [
   "/sorgula",
   "/ilanlar",
   "/odeme",
-  "/sifremi-unuttum"
+  "/odeme/tamam",
+  "/odeme/hata",
+  "/sifremi-unuttum",
+  "/sifre-yenile",
+  "/eposta-dogrula",
+  "/onay",
+  "/cikis",
+  "/sso/devam",
+  "/yonetim",
+  "/yonetim/uyeler",
+  "/workflow"
 ];
 for (const route of privateRoutes) {
   await writeRoute(template, route);
 }
+
+await writeSpecial(template, "404.html", {
+  title: "Sayfa bulunamadı | İşin İş",
+  description: "Bu adreste bir sayfa yok. İş ilanları için ana sayfadan meslek ve şehir seçebilirsin.",
+  path: "/",
+  robots: "noindex,follow",
+  ogType: "website",
+  jsonLd: seoForPath("/sayfa-bulunamadi").jsonLd
+}, notFoundBody());
+{
+  const notFoundFile = join(dist, "404.html");
+  let notFoundHtml = await readFile(notFoundFile, "utf8");
+  notFoundHtml = notFoundHtml.replace(/\s*<link rel="canonical" href="[^"]*">/, "");
+  notFoundHtml = notFoundHtml.replace(/\s*<link rel="alternate" hreflang="tr" href="[^"]*">/, "");
+  notFoundHtml = notFoundHtml.replace(/\s*<link rel="alternate" hreflang="x-default" href="[^"]*">/, "");
+  await writeFile(notFoundFile, notFoundHtml);
+}
+await writeSpecial(template, "app.html", {
+  ...seoForPath("/"),
+  title: "İşin İş",
+  robots: "noindex,follow",
+  path: "/"
+}, "<main><p>İşin İş</p></main>");
 
 const sitemap = sitemapXml(routes);
 await writeFile(join(dist, "sitemap.xml"), sitemap);
