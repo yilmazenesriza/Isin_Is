@@ -28,7 +28,7 @@ const PAGE_SEO: Record<string, PageSeo> = {
   "/": { title: HOME_TITLE, description: HOME_DESCRIPTION },
   "/profil": {
     title: "İş İlanı İçin Profil Yaz | İşin İş",
-    description: "Meslek, şehir ve çalışma düzenini yaz. KPSS, ehliyet ve deneyimi sonra ekleyebilirsin. Üye olmadan da bir kez tarayabilirsin."
+    description: "Meslek, bölüm, şehir ve çalışma düzenini yaz. KPSS, ehliyet ve deneyimi sonra ekleyebilirsin. Üye olmadan da bir kez tarayabilirsin."
   },
   "/kayit": {
     title: "Ücretsiz Üye Ol, İş İlanlarını Kaydet | İşin İş",

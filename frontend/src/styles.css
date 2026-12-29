@@ -242,6 +242,8 @@ a.scan.compact:hover {
 .start-panel { display: grid; gap: 14px; }
 .start-panel .scan { justify-self: start; margin-top: 4px; }
 .start-search.compact .start-panel { margin-top: 0; }
+.start-profile-link { margin: 0; }
+.start-profile-link a { color: var(--yellow); }
 .crumbs {
   max-width: 920px;
   margin: 0 0 18px;

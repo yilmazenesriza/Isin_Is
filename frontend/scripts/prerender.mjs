@@ -177,7 +177,7 @@ function bodyFor(pathname) {
   if (legal) return legalBody(legal);
   const seo = seoForPath(pathname);
   if (pathname === "/profil") {
-    return simpleBody(pathname, "İlanları görmek için üç bilgi yeter", seo.description, "<p>Meslek, şehir ve çalışma düzenini yaz. KPSS, ehliyet ve deneyimi sonuçlardan sonra ekleyebilirsin.</p>");
+    return simpleBody(pathname, "Bilgilerini kaydet", seo.description, "<p>Meslek, bölüm, şehir ve çalışma düzenini yaz. KPSS, ehliyet ve deneyimi sonra ekleyebilirsin. Üye olmadan da bir kez tarayabilirsin.</p>");
   }
   if (pathname === "/merkezi-atama") {
     return simpleBody(pathname, "KPSS merkezi atama kadroları", seo.description, "<p>KPSS-2026/3 Sağlık Bakanlığı sözleşmeli kadroları profilinle karşılaştırılır. Tercih ÖSYM Aday İşlemleri Sistemi’nde yapılır.</p>");

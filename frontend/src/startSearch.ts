@@ -16,17 +16,19 @@ export function loadStartWorkplaces(): WorkplaceMode[] {
   return parseWorkplaceModes(sessionStorage.getItem(WORKPLACE_KEY));
 }
 
-export async function startShortSearch(occupation: string, city: string, workplaces: WorkplaceMode[]) {
+export async function startShortSearch(occupation: string, city: string, workplaces: WorkplaceMode[], department = "") {
   const current = await api.profile().catch(() => EMPTY_PROFILE);
   const nextOccupation = occupation.trim();
   const occupations = [...(current.occupations ?? [])];
   if (nextOccupation && !occupations.some((item) => item.toLocaleLowerCase("tr") === nextOccupation.toLocaleLowerCase("tr"))) {
     occupations.unshift(nextOccupation);
   }
+  const nextDepartment = department.trim();
   const profile: Profile = {
     ...EMPTY_PROFILE,
     ...current,
     city: city.trim(),
+    department: nextDepartment || current.department,
     occupations: occupations.slice(0, 8)
   };
   await api.saveProfile(profile);

@@ -1,13 +1,14 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { api } from "../api";
-import { CITIES, OCCUPATIONS } from "../catalog";
+import { CITIES, DEPARTMENTS, OCCUPATIONS } from "../catalog";
 import { loadStartWorkplaces, startShortSearch } from "../startSearch";
 import { ALL_WORKPLACES, WORKPLACE_OPTIONS, type WorkplaceMode } from "../workplace";
 
 export function StartSearch({ compact = false }: { compact?: boolean }) {
   const navigate = useNavigate();
   const [occupation, setOccupation] = useState("");
+  const [department, setDepartment] = useState("");
   const [city, setCity] = useState("");
   const [workplaces, setWorkplaces] = useState<WorkplaceMode[]>(ALL_WORKPLACES);
   const [error, setError] = useState("");
@@ -18,6 +19,7 @@ export function StartSearch({ compact = false }: { compact?: boolean }) {
     Promise.all([api.profile().catch(() => null), api.queryLimit().catch(() => null)])
       .then(([profile, limit]) => {
         if (profile?.occupations?.[0]) setOccupation(profile.occupations[0]);
+        if (profile?.department) setDepartment(profile.department);
         if (profile?.city) setCity(profile.city);
         setWorkplaces(loadStartWorkplaces());
         setGuestUsed(Boolean(limit?.guest && limit.guestQueryUsed));
@@ -52,7 +54,7 @@ export function StartSearch({ compact = false }: { compact?: boolean }) {
     setBusy(true);
     setError("");
     try {
-      await startShortSearch(occupation, city, workplaces);
+      await startShortSearch(occupation, city, workplaces, department);
       navigate("/sorgula");
     } catch (err) {
       setError(err instanceof Error ? err.message : "İlanlar açılamadı.");
@@ -68,7 +70,7 @@ export function StartSearch({ compact = false }: { compact?: boolean }) {
           <div>
             <p className="eyebrow">İşin İş</p>
             <h1>Meslek ve şehre göre iş ilanlarını gör</h1>
-            <p className="lede">Kamu ve özel iş ilanları meslek, şehir ve çalışma düzenine göre taranır. Kayıt olmadan bir kez bakabilirsin. Üyelik ücretsizdir, CV istenmez.</p>
+            <p className="lede">Kamu ve özel iş ilanları meslek, bölüm, şehir ve çalışma düzenine göre taranır. Kayıt olmadan bir kez bakabilirsin. Üyelik ücretsizdir, CV istenmez.</p>
           </div>
         </header>
       )}
@@ -84,6 +86,17 @@ export function StartSearch({ compact = false }: { compact?: boolean }) {
           />
           <datalist id="start-occupation-list">
             {OCCUPATIONS.map((name) => <option key={name} value={name} />)}
+          </datalist>
+        </label>
+        <label>Bölüm / program
+          <input
+            list="start-department-list"
+            value={department}
+            onChange={(event) => setDepartment(event.target.value)}
+            placeholder="Sınıf Öğretmenliği, Hemşirelik, İşletme…"
+          />
+          <datalist id="start-department-list">
+            {DEPARTMENTS.map((name) => <option key={name} value={name} />)}
           </datalist>
         </label>
         <label>Şehir
@@ -110,6 +123,9 @@ export function StartSearch({ compact = false }: { compact?: boolean }) {
         <button className="scan" type="submit" disabled={busy}>
           {guestUsed ? "Eşleşen ilanları aç" : busy ? "İlanlar aranıyor…" : "İlanları göster"}
         </button>
+        <p className="quiet start-profile-link">
+          <Link to="/profil" title="İş ilanı için profil yaz">KPSS, ehliyet ve deneyimle profilini yaz</Link>
+        </p>
       </div>
     </form>
   );

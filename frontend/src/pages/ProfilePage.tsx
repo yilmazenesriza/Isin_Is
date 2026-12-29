@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { api } from "../api";
 import { useAuth } from "../auth";
 import { CITIES, DEPARTMENTS, KEYWORDS, LICENSE_CLASSES, OCCUPATIONS, SKILLS } from "../catalog";
-import { StartSearch } from "../components/StartSearch";
 import { loadProfileDraft, saveProfileDraft } from "../draft";
 import { decimalValue, integerValue, sanitizeDecimal, sanitizeInteger } from "../numbers";
 import { EMPTY_PROFILE, type EducationLevel, type MerkeziNitelik, type Profile, type Target } from "../types";
@@ -17,7 +16,6 @@ export function ProfilePage() {
   const [saving, setSaving] = useState(false);
   const [cityPick, setCityPick] = useState("");
   const [ready, setReady] = useState(false);
-  const [fullForm, setFullForm] = useState(false);
   const [numberDrafts, setNumberDrafts] = useState<Partial<Record<NumberKey, string>>>({});
   const [nitelikler, setNitelikler] = useState<MerkeziNitelik[]>([]);
   const [nitelikQuery, setNitelikQuery] = useState("");
@@ -118,24 +116,6 @@ export function ProfilePage() {
 
   if (loading) {
     return <div className="page"><p className="wait">Oturum kontrol ediliyor…</p></div>;
-  }
-
-  if (!user && !fullForm) {
-    return (
-      <div className="page">
-        <header className="mast slim">
-          <div>
-            <p className="eyebrow">1. Profil</p>
-            <h1>İlanları görmek için üç bilgi yeter</h1>
-            <p className="lede">Meslek, şehir ve çalışma düzenini yaz. KPSS, ehliyet ve deneyimi sonuçlardan sonra ekleyebilirsin.</p>
-          </div>
-        </header>
-        <StartSearch compact />
-        <p className="quiet">
-          <button className="ghost" type="button" onClick={() => setFullForm(true)}>KPSS, ehliyet ve deneyimi ekle</button>
-        </p>
-      </div>
-    );
   }
 
   return (
