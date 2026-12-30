@@ -716,3 +716,6 @@ textarea { resize: vertical; }
   .facts, .member-facts { grid-template-columns: 1fr; }
   .sources { grid-template-columns: 1fr; }
 }
+
+.list-alert { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.list-alert.floating { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + var(--cookie-offset, 0px)); width: min(720px, calc(100% - 32px)); margin: 0; z-index: 20; box-sizing: border-box; box-shadow: inset 4px 0 0 var(--danger), 0 10px 28px rgba(0, 0, 0, 0.6); }

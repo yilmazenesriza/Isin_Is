@@ -1,4 +1,4 @@
-export const LEGAL_UPDATED = "28 Aralık 2026";
+export const LEGAL_UPDATED = "30 Aralık 2026";
 export const CONTACT_EMAIL = "isinis@isinis.com.tr";
 export const SITE_NAME = "İşin İş";
 export const SITE_DOMAIN = "isinis.com.tr";
@@ -40,6 +40,7 @@ export const kvkkDoc: LegalDoc = {
         "Engelli raporu isteğe bağlıdır. Profilde yalnız «Engelli raporum var» kutusunu işaretlersen bu evet/hayır bilgisi saklanır. Rapor belgesi, engellilik oranı, tanı veya sağlık belgesi istenmez ve saklanmaz. İşaretlemezsen engelli kadro ilanları listelenmez. İşareti kaldırırsan bilgi false olarak güncellenir.",
         "Sendika üyeliği, din, siyasi düşünce, adli sicil, cinsel hayat, biyometrik veya genetik veri istenmez. Deneyim özeti ve anahtar kelime gibi serbest metinlere bunları veya sağlık ayrıntısı yazma. Yazılmışsa profilinden silebilir veya silinmesini isteyebilirsin.",
         "Eşleştirme: profiline göre üretilen ilan eşleşmeleri, puan, uygunluk sonucu ve gerekçeler; sorgulama zamanı ve kaynak tarama özeti. Üye günlük ilan mailini işaretlediyse seçtiği saatte, kaydettiği yayın tarihi, çalışma düzeni ve kaynaklara göre günlük sorgulama da çalışır. Son sorgulamadan bu yana yeni ilan varsa veya son başvurusu yaklaşan ilan bulunursa e-posta gider.",
+        "Merkezi atama tercih listesi: giriş yapmış üyenin oluşturduğu listedeki tercih kodları, bunların sırası, listenin ait olduğu kılavuz ve son güncelleme zamanı hesaba bağlı saklanır. Giriş yapmadan oluşturulan liste tarayıcıda durur; giriş yapıp merkezi atama sayfasını açınca hesaba aktarılır ve tarayıcıdan silinir. Liste ÖSYM’ye veya başka bir kuruma gönderilmez.",
         "İletişim ve destek: bize ulaşın formundaki ad, e-posta ve mesaj. Form içeriği uygulama veritabanına yazılmaz. Aynı isinis.com.tr posta hizmeti üzerinden isinis@isinis.com.tr kutusuna e-posta olarak gider.",
         "Ücretli plan: ödeme sırasında yazdığın ad soyad, telefon ve fatura adresi; sipariş numarası, tutar ve ödeme sonucu. Kart numarası ve CVV İşin İş tarafından istenmez ve saklanmaz. Ödeme PayTR üzerinde alınır.",
         "Teknik kayıtlar: oturumun kurulması ve güvenliğin sağlanması için IP adresi, tarayıcı bilgisi ve istek zamanı sunucu kayıtlarında işlenebilir. Giriş, kayıt, şifre sıfırlama ve iletişim formunda kısa bir doğrulama sorusu sorulur.",
@@ -49,7 +50,7 @@ export const kvkkDoc: LegalDoc = {
     {
       title: "3. Amaç, hukuki sebep ve açık rıza sınırı",
       paragraphs: [
-        "Hesap açma, oturum, profil kaydı, ilan eşleştirme ve kişisel çalışma alanına aynı hesapla geçiş: sözleşmenin kurulması ve ifası, KVKK m. 5/2-c.",
+        "Hesap açma, oturum, profil kaydı, tercih listesinin hesapta saklanması, ilan eşleştirme ve kişisel çalışma alanına aynı hesapla geçiş: sözleşmenin kurulması ve ifası, KVKK m. 5/2-c.",
         "Ücretli planın açılması, dönem takibi ve ödeme kaydı: sözleşmenin kurulması ve ifası, KVKK m. 5/2-c. Fatura ve muhasebe için gereken kayıtlar hukuki yükümlülük kapsamında saklanabilir.",
         "Şifre sıfırlama, iletişim formu ve KVKK başvurularını yanıtlama: talebin üzerine sözleşmenin ifası veya hukuki yükümlülük, KVKK m. 5/2-c ve m. 5/2-ç.",
         "Yetkisiz erişimi önleme, kötüye kullanımı sınırlama ve hizmet güvenliği: temel haklarına zarar vermemek kaydıyla meşru menfaat, KVKK m. 5/2-f.",
@@ -62,7 +63,7 @@ export const kvkkDoc: LegalDoc = {
     {
       title: "4. Toplama yöntemi",
       paragraphs: [
-        "Veriler; kayıt ve giriş formları, profil formu, sorgulama işlemi, iletişim formu ve sunucu istekleri üzerinden elektronik ortamda toplanır.",
+        "Veriler; kayıt ve giriş formları, profil formu, merkezi atama tercih listesi, sorgulama işlemi, iletişim formu ve sunucu istekleri üzerinden elektronik ortamda toplanır.",
         "Google ile giriş isteğe bağlıdır. Bu yolu seçersen tarayıcı Google hesap sayfasına gider. Google, giriş sonucunu İşin İş’e döndürür. Hesap e-posta ve şifre ile de açılır."
       ]
     },
@@ -90,6 +91,7 @@ export const kvkkDoc: LegalDoc = {
         headers: ["Kayıt", "Süre", "Süre sonunda"],
         rows: [
           ["Hesap ve profil", "Hesap açık olduğu sürece", "Hesap silinince aktif veritabanından kaldırılır"],
+          ["Hesaptaki merkezi atama tercih listesi", "Hesap açık olduğu sürece veya sen listeden çıkarana kadar", "Hesap silinince kaldırılır"],
           ["Eşleşme ve sorgulama kayıtları", "Hesap açık olduğu sürece", "Hesap silinince kaldırılır"],
           ["Ücretli plan sipariş kaydı", "Hesap açık olduğu sürece; fatura yükümlülüğü varsa o süre", "Hesap silinince uygulama kaydı kaldırılır; kanuni saklama varsa o kayıt ayrıca tutulabilir"],
           ["Şifre sıfırlama kaydı", "Bağlantı 30 dakika geçerlidir", "Hesap silinince kaldırılır; süresi dolan bağlantı kullanılamaz"],
@@ -98,6 +100,7 @@ export const kvkkDoc: LegalDoc = {
           ["Kayıtsız sorgu çerezi ISINIS_GUEST", "30 gün veya üye olana kadar", "Üye olunca veya süre dolunca silinir"],
           ["Giriş ve çıkış zamanları", "Hesap açık olduğu sürece", "Hesap silinince kaldırılır"],
           ["Giriş bileti", "90 saniye, tek kullanım", "Süre dolunca veya kullanılınca geçersiz olur"],
+          ["Tarayıcıdaki tercih listesi (localStorage)", "Sen silene veya giriş yapıp hesaba aktarana kadar", "Hesaba aktarılınca tarayıcıdan silinir"],
           ["Profil taslağı (sessionStorage)", "Tarayıcı sekmesi açıkken", "Sekme kapanınca silinir"],
           ["İletişim formu e-postası", "Talebin kapanmasından sonra en fazla 12 ay", "Süre sonunda posta kutusundan silinir; uyuşmazlık varsa uyuşmazlık bitene kadar tutulabilir"],
           ["KVKK başvuru yazışması", "Başvurunun sonuçlanmasından sonra en fazla 2 yıl", "Süre sonunda silinir; kanuni saklama varsa o süre uygulanır"],
@@ -180,9 +183,10 @@ export const privacyDoc: LegalDoc = {
       ]
     },
     {
-      title: "Profil taslağı",
+      title: "Profil taslağı ve tercih listesi",
       paragraphs: [
-        "Üye olmadan doldurduğun profil, tarayıcının oturum deposunda kalır. Üye olduktan sonra hesaba yazılır. Ortak kullanılan bir cihazda işin bitince çıkış yap ve sekmeyi kapat."
+        "Üye olmadan doldurduğun profil, tarayıcının oturum deposunda kalır. Üye olduktan sonra hesaba yazılır. Ortak kullanılan bir cihazda işin bitince çıkış yap ve sekmeyi kapat.",
+        "Giriş yaptığında merkezi atama tercih listen hesabında saklanır ve yalnız sen görebilirsin. Giriş yapmadan oluşturduğun liste tarayıcında kalır; giriş yapıp merkezi atama sayfasını açtığında hesabına aktarılır. Liste ÖSYM’ye gönderilmez."
       ]
     },
     {
@@ -273,8 +277,8 @@ export const cookieDoc: LegalDoc = {
       title: "Oturum deposu ve yerel depolama",
       paragraphs: [
         "sessionStorage çerez değildir; yalnızca açık sekmede durur. isinis_profile_draft üye olmadan doldurulan profil taslağını tutar. isinis_next girişten sonra dönülecek iç sayfayı tutar. isinis_ads_signup Google ile kayıt tamamlandığında dönüşümün bir kez ölçülmesini sağlar.",
-        "localStorage içinde yalnızca isinis_cookie_notice kaydı vardır. Bu kayıt çerez bildiriminin kapatıldığını hatırlar; e-posta, profil veya kimlik bilgisi içermez.",
-        "Taslağı silmek için sekmeyi kapatman yeterlidir. Yerel kaydı tarayıcı ayarlarından silebilirsin; bildirim yeniden görünür."
+        "localStorage içinde isinis_cookie_notice kaydı çerez bildiriminin kapatıldığını hatırlar. isinis-merkezi-list, giriş yapmadan oluşturduğun merkezi atama tercih listesinin kodlarını tutar ve giriş yapıp merkezi atama sayfasını açtığında hesaba aktarılarak silinir. isinis_www_tercih_checked, www.isinis.com.tr adresinde kalmış eski bir tercih listesinin kontrol edilip taşındığını hatırlar. Bu kayıtlar e-posta, profil veya kimlik bilgisi içermez.",
+        "Taslağı silmek için sekmeyi kapatman yeterlidir. Yerel kayıtları tarayıcı ayarlarından silebilirsin; bildirim yeniden görünür ve hesaba aktarılmamış tercih listesi silinir."
       ]
     },
     {
@@ -316,7 +320,7 @@ export const deletionDoc: LegalDoc = {
       title: "Siteden silme",
       paragraphs: [
         "Giriş yaptıktan sonra Hesap sayfasını aç. Verilerini indirmek veya hesabı silmek için hesap e-postanı yazman gerekir. Şifreli hesapta ayrıca şifre istenir. Yalnız Google ile açılmış hesapta Google ile yeniden doğrulama istenir.",
-        "Başarılı silmede hesap, profil, eşleşmeler, sorgulama kayıtları, ödeme sipariş kayıtları ve şifre sıfırlama kayıtları aktif veritabanından kaldırılır. Oturum kapanır. Fatura için kanunen saklanması gereken kayıt varsa o süre uygulanır."
+        "Başarılı silmede hesap, profil, merkezi atama tercih listeleri, eşleşmeler, sorgulama kayıtları, ödeme sipariş kayıtları ve şifre sıfırlama kayıtları aktif veritabanından kaldırılır. Oturum kapanır. Fatura için kanunen saklanması gereken kayıt varsa o süre uygulanır."
       ]
     },
     {

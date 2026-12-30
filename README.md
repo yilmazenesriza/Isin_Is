@@ -373,6 +373,18 @@ Base path: `/api`. The examples below use the Docker Compose address `http://loc
 | GET | `/api/matches/{id}` | Get one match |
 | GET | `/api/open?url=...` | Open a Kamu İlan (`kamuilan.sbb.gov.tr`) announcement PDF through the backend |
 
+### Merkezi atama preference list
+
+Signed-in members keep their preference list in the `merkezi_preference_lists` table, one row per account and guide. Guests keep it in `localStorage` (`isinis-merkezi-list`); it is merged into the account the next time they open `/merkezi-atama` signed in.
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/merkezi-atama/tercihler` | The member's list and its `revision` |
+| PUT | `/api/merkezi-atama/tercihler` | Replace the list (`account`, `codes`, `revision`); `409` with the current list if `revision` is stale |
+| POST | `/api/merkezi-atama/tercihler/aktar` | Append browser-kept codes (`account`, `codes`) |
+
+Lists left in `www.isinis.com.tr` storage before the `www` redirect are moved through `/tercih-aktar/`. This needs the exception in `deploy/nginx-www-tercih-aktar.conf` on the host Nginx.
+
 ### Profile
 
 **`PUT /api/profile`**: request body fields (all optional unless noted):

@@ -1,11 +1,13 @@
 package com.isininis.auth;
 
 import com.isininis.domain.JobMatch;
+import com.isininis.domain.MerkeziPreferenceList;
 import com.isininis.domain.Profile;
 import com.isininis.domain.UserAccount;
 import com.isininis.domain.UserLoginEvent;
 import com.isininis.repo.JobMatchRepository;
 import com.isininis.repo.EmailVerificationTokenRepository;
+import com.isininis.repo.MerkeziPreferenceListRepository;
 import com.isininis.repo.PasswordResetTokenRepository;
 import com.isininis.repo.PaymentOrderRepository;
 import com.isininis.repo.ProfileRepository;
@@ -34,13 +36,15 @@ public class AccountService {
     private final EmailVerificationTokenRepository verifications;
     private final PaymentOrderRepository payments;
     private final UserLoginEventRepository loginEvents;
+    private final MerkeziPreferenceListRepository preferences;
     private final AuthService auth;
     private final PasswordEncoder passwords;
 
     public AccountService(CurrentUser currentUser, UserAccountRepository users, ProfileRepository profiles,
                           JobMatchRepository matches, QueryRunRepository runs, PasswordResetTokenRepository resets,
                           EmailVerificationTokenRepository verifications, PaymentOrderRepository payments,
-                          UserLoginEventRepository loginEvents, AuthService auth, PasswordEncoder passwords) {
+                          UserLoginEventRepository loginEvents, MerkeziPreferenceListRepository preferences,
+                          AuthService auth, PasswordEncoder passwords) {
         this.currentUser = currentUser;
         this.users = users;
         this.profiles = profiles;
@@ -50,6 +54,7 @@ public class AccountService {
         this.verifications = verifications;
         this.payments = payments;
         this.loginEvents = loginEvents;
+        this.preferences = preferences;
         this.auth = auth;
         this.passwords = passwords;
     }
@@ -105,6 +110,15 @@ public class AccountService {
             }
         }
         body.put("matches", matchRows);
+        List<Map<String, Object>> preferenceRows = new ArrayList<>();
+        for (MerkeziPreferenceList list : preferences.findByUserIdOrderByUpdatedAtDesc(user.getId())) {
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("catalog", list.getCatalogCode());
+            row.put("codes", list.codeList());
+            row.put("updatedAt", list.getUpdatedAt());
+            preferenceRows.add(row);
+        }
+        body.put("merkeziPreferences", preferenceRows);
         return body;
     }
 
@@ -123,6 +137,7 @@ public class AccountService {
         verifications.deleteByUserId(user.getId());
         payments.deleteByUserId(user.getId());
         loginEvents.deleteByUserId(user.getId());
+        preferences.deleteByUserId(user.getId());
         users.delete(user);
         auth.logout(request);
     }

@@ -156,6 +156,23 @@ export interface MerkeziAtama {
   cadres: MerkeziCadre[];
 }
 
+export interface MerkeziSavedCadre {
+  code: string;
+  title: string;
+  organization: string;
+  city: string | null;
+}
+
+export interface MerkeziPreferences {
+  account: string;
+  codes: string[];
+  revision: number;
+  cadres: MerkeziSavedCadre[];
+  conflict: boolean;
+  added: number;
+  skipped: string[];
+}
+
 export interface MerkeziNitelik {
   code: string;
   condition: string;

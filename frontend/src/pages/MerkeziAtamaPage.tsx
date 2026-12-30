@@ -4,20 +4,9 @@ import { api } from "../api";
 import { useAuth } from "../auth";
 import { Notice } from "../components/Notice";
 import { daysLeft } from "../days";
-import { registerPath } from "../next";
+import { useMerkeziList } from "../merkeziList";
+import { loginPath, registerPath } from "../next";
 import type { MerkeziAtama, MerkeziCadre } from "../types";
-
-const LIST_KEY = "isinis-merkezi-list";
-
-function loadList(): string[] {
-  try {
-    const raw = window.localStorage.getItem(LIST_KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed.filter((item) => typeof item === "string") : [];
-  } catch {
-    return [];
-  }
-}
 
 function levelLabel(level: string): string {
   if (level === "LISE") return "Ortaöğretim";
@@ -26,7 +15,7 @@ function levelLabel(level: string): string {
 }
 
 export function MerkeziAtamaPage() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const [data, setData] = useState<MerkeziAtama | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -35,7 +24,9 @@ export function MerkeziAtamaPage() {
   const [cityPick, setCityPick] = useState("");
   const [verdict, setVerdict] = useState("");
   const [tab, setTab] = useState<"kadrolar" | "liste">("kadrolar");
-  const [picked, setPicked] = useState<string[]>(() => loadList());
+  const list = useMerkeziList(user?.email ?? null, authLoading, data?.catalogReady ? data.maxPreferences : undefined);
+  const picked = list.codes;
+  const listReady = list.status === "ready";
   const [copied, setCopied] = useState("");
   const [shown, setShown] = useState(40);
 
@@ -55,10 +46,6 @@ export function MerkeziAtamaPage() {
       cancelled = true;
     };
   }, []);
-
-  useEffect(() => {
-    window.localStorage.setItem(LIST_KEY, JSON.stringify(picked));
-  }, [picked]);
 
   const byCode = useMemo(() => {
     const map = new Map<string, MerkeziCadre>();
@@ -91,10 +78,9 @@ export function MerkeziAtamaPage() {
     setShown(40);
   }, [query, citiesPicked, verdict, data]);
 
-  const listed = picked.map((code) => byCode.get(code)).filter((item): item is MerkeziCadre => Boolean(item));
 
   function toggle(code: string) {
-    setPicked((current) => {
+    list.update((current) => {
       if (current.includes(code)) return current.filter((item) => item !== code);
       if (current.length >= (data?.maxPreferences ?? 30)) return current;
       return [...current, code];
@@ -102,7 +88,7 @@ export function MerkeziAtamaPage() {
   }
 
   function move(code: string, direction: -1 | 1) {
-    setPicked((current) => {
+    list.update((current) => {
       const index = current.indexOf(code);
       const next = index + direction;
       if (index < 0 || next < 0 || next >= current.length) return current;
@@ -123,7 +109,7 @@ export function MerkeziAtamaPage() {
     }
   }
 
-  if (loading) {
+  if (loading || authLoading) {
     return <div className="page wide"><p className="wait">Merkezi atama kadroları yükleniyor…</p></div>;
   }
   if (error || !data) {
@@ -181,9 +167,23 @@ export function MerkeziAtamaPage() {
           Kadrolar · {visible.length}
         </button>
         <button type="button" className={tab === "liste" ? "on" : ""} onClick={() => setTab("liste")}>
-          Tercih listem · {picked.length}/{data.maxPreferences}
+          Tercih listem · {listReady || !data.catalogReady ? picked.length : "…"}/{data.maxPreferences}
         </button>
       </div>
+
+      {list.status === "error" && (
+        <div className="banner list-alert" role="alert">
+          <span>Tercih listen açılamadı. {list.loadError}</span>
+          <button className="ghost tiny" type="button" onClick={list.retry}>Yeniden dene</button>
+        </div>
+      )}
+      {list.saveError && (
+        <div className="banner list-alert floating" role="alert">
+          <span>Son değişikliğin kaydedilemedi. {list.saveError}</span>
+          {user && <button className="ghost tiny" type="button" onClick={list.retry}>Yeniden dene</button>}
+        </div>
+      )}
+      {list.notice && <p className="banner ok" role="status">{list.notice}</p>}
 
       {tab === "kadrolar" ? (
         <>
@@ -238,6 +238,7 @@ export function MerkeziAtamaPage() {
                   cadre={cadre}
                   listed={picked.includes(cadre.code)}
                   full={picked.length >= data.maxPreferences && !picked.includes(cadre.code)}
+                  locked={!listReady || list.merging}
                   onToggle={() => toggle(cadre.code)}
                 />
               ))}
@@ -254,28 +255,47 @@ export function MerkeziAtamaPage() {
             <button className="scan" type="button" onClick={copyCodes} disabled={picked.length === 0}>Kodları kopyala</button>
             <a className="ghost" href={data.applyUrl} target="_blank" rel="noreferrer">ÖSYM AİS’te yaz</a>
             {!user && <Link className="ghost" to={registerPath("/merkezi-atama")}>Üye ol</Link>}
+            {!user && <Link className="ghost" to={loginPath("/merkezi-atama")}>Giriş yap</Link>}
           </div>
           {copied && <p className="quiet">{copied}</p>}
-          {listed.length === 0
-            ? <p className="empty">Liste boş. Kadroyu “Listeye ekle” ile buraya alırsın. Liste yalnız bu tarayıcıda durur ve ÖSYM’ye gönderilmez.</p>
-            : listed.map((cadre, index) => (
-              <article className="card" key={cadre.code}>
-                <div>
-                  <div className="meta">
-                    <span className="pill">{index + 1}</span>
-                    <span className="pill">Kod {cadre.code}</span>
-                    {cadre.city && <span className="quiet">{cadre.city}</span>}
+          {listReady && (
+            <p className="quiet" role="status">
+              {user
+                ? list.saving
+                  ? "Listen hesabına kaydediliyor…"
+                  : list.saveError
+                    ? "Son değişiklikler henüz hesabına kaydedilmedi."
+                    : "Liste hesabında saklanır, başka cihazdan da açılır. ÖSYM’ye gönderilmez."
+                : "Liste yalnız bu tarayıcıda durur. Giriş yaparsan hesabına aktarılır. ÖSYM’ye gönderilmez."}
+            </p>
+          )}
+          {!listReady
+            ? list.status === "loading" && data.catalogReady && <p className="wait">Tercih listen yükleniyor…</p>
+            : picked.length === 0
+              ? <p className="empty">Liste boş. Kadroyu “Listeye ekle” ile buraya alırsın.</p>
+              : picked.map((code, index) => {
+                const matched = byCode.get(code);
+                const cadre = matched ?? list.saved[code];
+                return (
+                <article className="card" key={code}>
+                  <div>
+                    <div className="meta">
+                      <span className="pill">{index + 1}</span>
+                      <span className="pill">Kod {code}</span>
+                      {cadre?.city && <span className="quiet">{cadre.city}</span>}
+                      {!matched && <span className="pill warn">Şu an sana uyan kadrolar arasında değil</span>}
+                    </div>
+                    {cadre && <h3>{cadre.title}</h3>}
+                    {cadre && <p className="org">{cadre.organization}</p>}
                   </div>
-                  <h3>{cadre.title}</h3>
-                  <p className="org">{cadre.organization}</p>
-                </div>
-                <div className="row-actions">
-                  <button className="ghost tiny" type="button" onClick={() => move(cadre.code, -1)}>Yukarı</button>
-                  <button className="ghost tiny" type="button" onClick={() => move(cadre.code, 1)}>Aşağı</button>
-                  <button className="ghost tiny" type="button" onClick={() => toggle(cadre.code)}>Çıkar</button>
-                </div>
-              </article>
-            ))}
+                  <div className="row-actions">
+                    <button className="ghost tiny" type="button" disabled={list.merging} onClick={() => move(code, -1)}>Yukarı</button>
+                    <button className="ghost tiny" type="button" disabled={list.merging} onClick={() => move(code, 1)}>Aşağı</button>
+                    <button className="ghost tiny" type="button" disabled={list.merging} onClick={() => toggle(code)}>Çıkar</button>
+                  </div>
+                </article>
+                );
+              })}
         </section>
       )}
     </div>
@@ -286,11 +306,13 @@ function CadreCard({
   cadre,
   listed,
   full,
+  locked,
   onToggle
 }: {
   cadre: MerkeziCadre;
   listed: boolean;
   full: boolean;
+  locked: boolean;
   onToggle: () => void;
 }) {
   const kontrol = cadre.verdict === "KONTROL";
@@ -316,7 +338,7 @@ function CadreCard({
         ))}
         {cadre.note && <p className="quiet">{cadre.note}</p>}
       </div>
-      <button className={listed ? "ghost" : "scan compact"} type="button" onClick={onToggle} disabled={full}>
+      <button className={listed ? "ghost" : "scan compact"} type="button" onClick={onToggle} disabled={full || locked}>
         {listed ? "Listeden çıkar" : full ? "Liste dolu" : "Listeye ekle"}
       </button>
     </article>

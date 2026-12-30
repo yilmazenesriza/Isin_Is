@@ -78,6 +78,7 @@ public class SecurityConfig {
                                 "/api/auth/verify-email", "/api/auth/resend-verification",
                                 "/api/auth/consent-intent", "/api/contact", "/api/paytr/bildirim").permitAll()
                         .requestMatchers("/oauth2/**", "/login/oauth2/**").permitAll()
+                        .requestMatchers("/api/merkezi-atama/tercihler", "/api/merkezi-atama/tercihler/**").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/profile", "/api/queries/latest", "/api/queries/limit",
                                 "/api/matches", "/api/matches/**", "/api/merkezi-atama", "/api/merkezi-atama/**").permitAll()
                         .requestMatchers(HttpMethod.PUT, "/api/profile").permitAll()

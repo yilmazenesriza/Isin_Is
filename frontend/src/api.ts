@@ -1,4 +1,4 @@
-import type { Match, MerkeziAtama, MerkeziNitelik, Profile, QueryRun } from "./types";
+import type { Match, MerkeziAtama, MerkeziNitelik, MerkeziPreferences, Profile, QueryRun } from "./types";
 
 export interface SessionUser {
   email: string;
@@ -105,7 +105,7 @@ async function ensureCsrf(): Promise<void> {
   await fetch("/api/auth/providers", { credentials: "include" });
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+async function request<T>(path: string, init?: RequestInit, acceptConflict = false): Promise<T> {
   const method = (init?.method ?? "GET").toUpperCase();
   if (method !== "GET" && method !== "HEAD") {
     await ensureCsrf();
@@ -125,6 +125,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const body = await response.json().catch(() => ({}));
   if (response.status === 401) {
     throw new Error(body.message || "Giriş yapman gerekiyor.");
+  }
+  if (acceptConflict && response.status === 409 && body.conflict) {
+    return body as T;
   }
   if (!response.ok) {
     throw new Error(body.message || "İstek tamamlanamadı.");
@@ -221,6 +224,18 @@ export const api = {
   },
   match: (id: string) => request<Match>(`/api/matches/${id}`),
   merkeziAtama: () => request<MerkeziAtama>("/api/merkezi-atama"),
+  merkeziPreferences: () => request<MerkeziPreferences>("/api/merkezi-atama/tercihler"),
+  saveMerkeziPreferences: (account: string, codes: string[], revision: number) =>
+    request<MerkeziPreferences>("/api/merkezi-atama/tercihler", {
+      method: "PUT",
+      keepalive: true,
+      body: JSON.stringify({ account, codes, revision })
+    }, true),
+  mergeMerkeziPreferences: (account: string, codes: string[]) =>
+    request<MerkeziPreferences>("/api/merkezi-atama/tercihler/aktar", {
+      method: "POST",
+      body: JSON.stringify({ account, codes })
+    }),
   merkeziNitelikler: () => request<MerkeziNitelik[]>("/api/merkezi-atama/nitelikler"),
   cvAnalysisStatus: () => request<{ ready: boolean }>("/api/cv-analysis"),
   analyzeCv: async (text: string, file: File | null, targetJob: string) => {
